@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-11-29 17:52+0800\n"
+"POT-Creation-Date: 2026-12-01 17:12+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Translators <>\n"
 "Language-Team: Thai\n"
@@ -323,34 +323,34 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "หรือ"
 
-#: src/pages/components/GeneralOptions.tsx:230
+#: src/pages/components/GeneralOptions.tsx:235
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "ถามตำแหน่งบันทึกไฟล์"
 
-#: src/pages/components/GeneralOptions.tsx:280
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "สร้างโฟลเดอร์ย่อย"
 
-#: src/pages/components/GeneralOptions.tsx:282
+#: src/pages/components/GeneralOptions.tsx:287
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
 "can be separated with \"/\"."
 msgstr "สร้างโฟลเดอร์ย่อยภายใต้โฟลเดอร์ดาวน์โหลดเริ่มต้น คั่นด้วย \"/\""
 
-#: src/pages/components/GeneralOptions.tsx:247
+#: src/pages/components/GeneralOptions.tsx:252
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "รูปแบบชื่อไฟล์"
 
-#: src/pages/components/GeneralOptions.tsx:321
+#: src/pages/components/GeneralOptions.tsx:326
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "จัดกลุ่มไฟล์"
 
-#: src/pages/components/GeneralOptions.tsx:322
+#: src/pages/components/GeneralOptions.tsx:327
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "จัดกลุ่มไฟล์ตามแอตทริบิวต์ที่เลือก"
@@ -365,7 +365,7 @@ msgctxt "options:general"
 msgid "Invalid pattern. The pattern must include `Tweet ID` + `Serial` or `Hash`."
 msgstr "รูปแบบไม่ถูกต้อง ต้องมี `Tweet ID` + `Serial` หรือ `Hash`"
 
-#: src/pages/components/GeneralOptions.tsx:231
+#: src/pages/components/GeneralOptions.tsx:236
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
@@ -374,22 +374,22 @@ msgstr ""
 "แสดงหน้าต่างเลือกตำแหน่งบันทึกหรือไม่เมื่อเริ่มดาวน์โหลด\n"
 "แนะนำ: ปิดใช้งาน"
 
-#: src/pages/components/GeneralOptions.tsx:248
+#: src/pages/components/GeneralOptions.tsx:253
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "เลือกข้อมูลที่จะรวมในชื่อไฟล์"
 
-#: src/pages/components/GeneralOptions.tsx:405
+#: src/pages/components/GeneralOptions.tsx:410
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "รีเซ็ต"
 
-#: src/pages/components/GeneralOptions.tsx:413
+#: src/pages/components/GeneralOptions.tsx:418
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "บันทึก"
 
-#: src/pages/components/GeneralOptions.tsx:330
+#: src/pages/components/GeneralOptions.tsx:335
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -424,6 +424,11 @@ msgstr "วันเวลา_ดาวน์โหลด"
 msgctxt "options:general:filenameToken"
 msgid "Hash"
 msgstr "แฮช"
+
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Platform"
+msgstr "แพลตฟอร์ม"
 
 #: src/pages/components/GeneralOptions.tsx:75
 msgctxt "options:general:filenameToken"

@@ -337,6 +337,12 @@ exports[`unit test for GeneralOptions component can render properly 1`] = `
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -867,6 +873,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                   data-testid="pattern-token-tweet-timestamp"
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
+                </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
                 </div>
               </div>
             </div>
@@ -1399,6 +1411,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -1928,6 +1946,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                   data-testid="pattern-token-tweet-timestamp"
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
+                </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
                 </div>
               </div>
             </div>
@@ -2460,6 +2484,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -2991,6 +3021,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -3520,6 +3556,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                   data-testid="pattern-token-tweet-timestamp"
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
+                </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-platform"
+                >
+                  Translated&lt;options:general:filenameToken_Platform&gt;
                 </div>
               </div>
             </div>

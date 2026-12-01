@@ -3,7 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import Platform from '#enums/platform'
 import { ValueObject } from './base'
+import type { NamableMediaFile } from './namableMediaFile'
 import type { TweetUser } from './tweetUser'
 
 type TweetMediaFileProps = {
@@ -24,7 +26,42 @@ type TweetMediaFileProps = {
   ext: string
 }
 
-export class TweetMediaFile extends ValueObject<TweetMediaFileProps> {
+export class TweetMediaFile
+  extends ValueObject<TweetMediaFileProps>
+  implements NamableMediaFile
+{
+  get account(): string {
+    return this.props.tweetUser.mapBy(props => props.screenName)
+  }
+
+  get accountId(): string {
+    return this.props.tweetUser.mapBy(props => props.userId)
+  }
+
+  get postId(): string {
+    return this.props.tweetId
+  }
+
+  get serial(): number {
+    return this.props.serial
+  }
+
+  get hash(): string {
+    return this.props.hash
+  }
+
+  get ext(): string {
+    return this.props.ext
+  }
+
+  get createdAt(): Date {
+    return this.props.createdAt
+  }
+
+  get platform(): Platform {
+    return Platform.X
+  }
+
   get isVideo(): boolean {
     return this.props.type === 'video'
   }

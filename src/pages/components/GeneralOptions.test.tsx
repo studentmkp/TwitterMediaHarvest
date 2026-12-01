@@ -196,4 +196,30 @@ describe('unit test for GeneralOptions component', () => {
       unmount()
     })
   })
+
+  it('lets the user add the {platform} token to the filename pattern', async () => {
+    jest.spyOn(mockDownloadSettingsRepo, 'get').mockResolvedValue({
+      aggressiveMode: false,
+      askWhereToSave: false,
+      enableAria2: false,
+    })
+
+    const { container, findByTestId, unmount } = render(
+      <GeneralOptions
+        filenameSettingsRepo={new MockFilenameSettingRepository()}
+        downloadSettingsRepo={mockDownloadSettingsRepo}
+      />
+    )
+
+    const user = userEvent.setup()
+    await user.click(await findByTestId('pattern-token-platform'))
+
+    await waitFor(() =>
+      expect(container.textContent).toContain(
+        'tweetUser-1145141919810-02-x.jpg'
+      )
+    )
+
+    unmount()
+  })
 })
