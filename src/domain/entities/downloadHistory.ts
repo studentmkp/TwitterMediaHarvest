@@ -5,11 +5,23 @@
  */
 import { DownloadHistoryTweetUser } from '#domain/valueObjects/downloadHistoryTweetUser'
 import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
 import { Entity, EntityId } from './base'
 
-export class DownloadHistoryId extends EntityId<string> {}
+export class DownloadHistoryId extends EntityId<string> {
+  /**
+   * X keeps the bare tweet id so existing history stays valid;
+   * other platforms are prefixed with the platform, e.g. `threads:<shortcode>`.
+   */
+  static fromPost(platform: Platform, postId: string) {
+    return new DownloadHistoryId(
+      platform === Platform.X ? postId : `${platform}:${postId}`
+    )
+  }
+}
 
 type DownloadHistoryProps = {
+  platform: Platform
   tweetUser: DownloadHistoryTweetUser
   mediaType: MediaType
   hashtags: string[]

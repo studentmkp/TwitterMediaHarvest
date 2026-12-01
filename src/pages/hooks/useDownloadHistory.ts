@@ -11,6 +11,7 @@ import {
 } from '#domain/valueObjects/portableDownloadHistory'
 import { V5PortableDownloadHistoryItemProps } from '#domain/valueObjects/portableDownloadHistoryItem'
 import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import type { ObjectUrl } from '#utils/url'
 import type {
@@ -260,6 +261,7 @@ const portableHistoryItemSchema: Joi.ObjectPropertiesSchema<V5PortableDownloadHi
     thumbnail: Joi.string(),
     tweetTime: Joi.date(),
     downloadTime: Joi.date(),
+    platform: Joi.string<Platform>().valid(Platform.X, Platform.Threads),
   })
 
 const portableHistorySchema: Joi.ObjectSchema<V5JsonSchema> = Joi.object({
