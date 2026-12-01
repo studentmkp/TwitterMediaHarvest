@@ -34,4 +34,12 @@ type DownloadHistoryProps = {
 export class DownloadHistory extends Entity<
   DownloadHistoryId,
   DownloadHistoryProps
-> {}
+> {
+  /** The id of the post on its platform, without the platform prefix. */
+  get postId(): string {
+    const prefix = `${this.props.platform}:`
+    return this.id.value.startsWith(prefix)
+      ? this.id.value.slice(prefix.length)
+      : this.id.value
+  }
+}

@@ -4,14 +4,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type { DomainEventHandler } from '#domain/eventPublisher'
+import Platform from '#enums/platform'
+import { makePostUrl } from '#helpers/postUrl'
 import { tabs } from 'webextension-polyfill'
-
-const threadsPostUrl = ({ username, shortcode }: ThreadsPostEvent) =>
-  `https://www.threads.com/@${username}/post/${shortcode}`
 
 /** The Threads counterpart of `openFailedTweetInNewTab`. */
 export const openFailedThreadsPostInNewTab: DomainEventHandler<
   ThreadsPostEvent
 > = async event => {
-  await tabs.create({ url: threadsPostUrl(event) })
+  await tabs.create({
+    url: makePostUrl(Platform.Threads, {
+      postId: event.shortcode,
+      username: event.username,
+    }),
+  })
 }
