@@ -54,13 +54,15 @@ describe('Threads observer', () => {
   })
 
   it.each([
-    { name: 'home', path: '/' },
+    { name: 'home feed', path: '/' },
     { name: 'profile', path: '/@zuck' },
-  ])('adds no button on $name', ({ path }) => {
+    { name: 'profile reposts', path: '/@zuck/reposts' },
+    { name: 'search results', path: '/search?q=cat&serp_type=default' },
+  ])('adds buttons on the $name', ({ path }) => {
     setPath(path)
-    document.body.innerHTML = postHtml()
+    document.body.innerHTML = postHtml() + postHtml({ href: '/@a/post/B1' })
     addHarvestButtons()
-    expect(buttons()).toHaveLength(0)
+    expect(buttons()).toHaveLength(2)
   })
 
   it('adds one button however often it runs', () => {

@@ -8,14 +8,15 @@ import { parseThreadsPosts } from './post'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const readTestData = (shortcode: string): unknown =>
+const readFixture = (name: string): unknown =>
   JSON.parse(
     fs
-      .readFileSync(
-        path.resolve(__dirname, 'test-data', `post-${shortcode}.json`)
-      )
+      .readFileSync(path.resolve(__dirname, 'test-data', `${name}.json`))
       .toString()
   )
+
+const readTestData = (shortcode: string): unknown =>
+  readFixture(`post-${shortcode}`)
 
 const CDN_IMAGE = 'https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/'
 
@@ -100,6 +101,175 @@ describe('parseThreadsPosts', () => {
     const posts = parseThreadsPosts(readTestData('DfaNgswkQPG'))
 
     expect(posts.map(post => post.shortcode)).not.toContain('DfaNaPTxfS5')
+  })
+})
+
+type GraphqlFixture = {
+  data: { searchResults: { edges: { node: unknown }[] } }
+}
+
+/** A post with media: its shortcode, author and the type of each media. */
+const summarize = (data: unknown) =>
+  parseThreadsPosts(data)
+    .filter(post => post.hasMedia)
+    .map(post => ({
+      shortcode: post.shortcode,
+      username: post.author.mapBy(props => props.username),
+      types: post.medias.map(media => media.mapBy(props => props.type)),
+    }))
+
+describe('parseThreadsPosts with GraphQL responses', () => {
+  it.each([
+    {
+      name: 'home feed',
+      fixture: 'graphql-home-feed',
+      expected: [
+        {
+          shortcode: 'DgZvjmYknMc',
+          username: 'xiongxiongland',
+          types: [ThreadsMediaType.Video],
+        },
+      ],
+    },
+    {
+      name: 'search results',
+      fixture: 'graphql-search',
+      expected: [
+        {
+          shortcode: 'DgZytDKmKGj',
+          username: 'viratshah',
+          types: [
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+          ],
+        },
+        {
+          shortcode: 'DfPnU6XjVJL',
+          username: 'nine_photolife',
+          types: [ThreadsMediaType.Video],
+        },
+        {
+          shortcode: 'DgZsrcEm9Ge',
+          username: 'gabriel.baciu',
+          types: [ThreadsMediaType.Image],
+        },
+      ],
+    },
+    {
+      name: 'profile reposts',
+      fixture: 'graphql-profile-reposts',
+      expected: [
+        {
+          shortcode: 'CylrUVnrFbi',
+          username: 'whatsapp',
+          types: [ThreadsMediaType.Video],
+        },
+        {
+          shortcode: 'CwP2yyiL15R',
+          username: 'zuck',
+          types: [ThreadsMediaType.Image],
+        },
+      ],
+    },
+  ])('finds the posts with media in the $name', ({ fixture, expected }) => {
+    expect(summarize(readFixture(fixture))).toEqual(expected)
+  })
+
+  it.each([
+    { name: 'video', repost: 'Cym3ahWLLS_', original: 'CylrUVnrFbi' },
+    { name: 'image', repost: 'CwRC9pVvJrk', original: 'CwP2yyiL15R' },
+  ])(
+    'takes the media of a reposted $name from the original post',
+    ({ repost, original }) => {
+      const posts = parseThreadsPosts(readFixture('graphql-profile-reposts'))
+      const find = (shortcode: string) =>
+        posts.find(post => post.shortcode === shortcode)
+
+      expect(find(repost)?.hasMedia).toBe(false)
+      expect(find(original)?.hasMedia).toBe(true)
+    }
+  )
+
+  it.each([
+    {
+      name: 'a post without a user',
+      corrupt: (post: Record<string, unknown>) => {
+        post.user = null
+      },
+    },
+    {
+      name: 'a post with a text timestamp',
+      corrupt: (post: Record<string, unknown>) => {
+        post.taken_at = 'yesterday'
+      },
+    },
+  ])('skips only $name', ({ corrupt }) => {
+    const data = readFixture('graphql-search') as GraphqlFixture
+    const node = data.data.searchResults.edges[0]!.node as {
+      thread: { thread_items: { post: Record<string, unknown> }[] }
+    }
+    corrupt(node.thread.thread_items[0]!.post)
+
+    expect(summarize(data).map(post => post.shortcode)).toEqual([
+      'DfPnU6XjVJL',
+      'DgZsrcEm9Ge',
+    ])
+  })
+
+  it.each([
+    {
+      name: 'without a media type',
+      corrupt: (items: Record<string, unknown>[]) => {
+        delete items[1]!.media_type
+      },
+    },
+    {
+      name: 'that is null',
+      corrupt: (items: unknown[]) => {
+        items[1] = null
+      },
+    },
+  ])(
+    'skips only a carousel item $name and keeps the rest of the post',
+    ({ corrupt }) => {
+      const data = readFixture('graphql-search') as GraphqlFixture
+      const node = data.data.searchResults.edges[0]!.node as {
+        thread: {
+          thread_items: {
+            post: { carousel_media: Record<string, unknown>[] }
+          }[]
+        }
+      }
+      corrupt(node.thread.thread_items[0]!.post.carousel_media)
+
+      const carousel = parseThreadsPosts(data).find(
+        post => post.shortcode === 'DgZytDKmKGj'
+      )
+
+      expect(
+        carousel?.medias.map(media =>
+          media.mapBy(({ index, type }) => ({ index, type }))
+        )
+      ).toEqual([
+        { index: 0, type: ThreadsMediaType.Image },
+        { index: 2, type: ThreadsMediaType.Image },
+      ])
+    }
+  )
+
+  it.each([
+    { name: 'null', node: null },
+    { name: 'a string', node: 'unavailable' },
+    { name: 'an unknown shape', node: { thread: { items: 1 } } },
+  ])('skips a result that is $name', ({ node }) => {
+    const data = readFixture('graphql-search') as GraphqlFixture
+    data.data.searchResults.edges[0]!.node = node
+
+    expect(summarize(data).map(post => post.shortcode)).toEqual([
+      'DfPnU6XjVJL',
+      'DgZsrcEm9Ge',
+    ])
   })
 })
 
@@ -230,6 +400,62 @@ describe('parseThreadsPosts with crafted data', () => {
     expect(parseThreadsPosts(data).map(post => post.shortcode)).toEqual(
       expected
     )
+  })
+
+  it.each([
+    {
+      name: 'a repost takes none of its own media',
+      data: makePost({
+        code: 'REPOST',
+        media_type: 1,
+        image_versions2: {
+          candidates: [makeImage(640, 640, 'https://cdn.example/copy.jpg')],
+        },
+        text_post_app_info: {
+          share_info: {
+            reposted_post: makePost({
+              code: 'ORIGINAL',
+              image_versions2: {
+                candidates: [makeImage(640, 640, 'https://cdn.example/o.jpg')],
+              },
+            }),
+          },
+        },
+      }),
+      expected: { REPOST: [], ORIGINAL: ['https://cdn.example/o.jpg'] },
+    },
+    {
+      name: 'a post takes none of the media of the post it quotes',
+      data: makePost({
+        code: 'QUOTING',
+        image_versions2: {
+          candidates: [makeImage(640, 640, 'https://cdn.example/own.jpg')],
+        },
+        text_post_app_info: {
+          share_info: {
+            quoted_post: makePost({
+              code: 'QUOTED',
+              image_versions2: {
+                candidates: [makeImage(640, 640, 'https://cdn.example/q.jpg')],
+              },
+            }),
+          },
+        },
+      }),
+      expected: {
+        QUOTING: ['https://cdn.example/own.jpg'],
+        QUOTED: ['https://cdn.example/q.jpg'],
+      },
+    },
+  ])('$name', ({ data, expected }) => {
+    const urls = Object.fromEntries(
+      parseThreadsPosts(data).map(post => [
+        post.shortcode,
+        post.medias.map(media => media.mapBy(props => props.url)),
+      ])
+    )
+
+    expect(urls).toEqual(expected)
   })
 
   it.each([

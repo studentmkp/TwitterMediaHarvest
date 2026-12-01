@@ -52,8 +52,15 @@ const postSchema: Joi.ObjectSchema<Post> = Joi.object({
   caption: Joi.object({ text: Joi.string().allow(null, '') })
     .unknown(true)
     .allow(null),
-  carousel_media: Joi.array().items(mediaItemSchema).allow(null),
+  // Items are validated one by one in `mediaItemsOf`, so a broken item is
+  // skipped instead of failing the whole post.
+  carousel_media: Joi.array().allow(null),
 }).unknown(true)
+
+const asMediaItem = (item: unknown): MediaItem | undefined => {
+  const { value, error } = mediaItemSchema.validate(item)
+  return error ? undefined : value
+}
 
 /** Cheap check before running the schema on every object of a payload. */
 const looksLikePost = (node: Record<string, unknown>) =>
@@ -116,14 +123,24 @@ const sourceOf = (
   }
 }
 
-const mediaItemsOf = (post: Post): MediaItem[] =>
-  post.media_type === ThreadsMediaCode.Carousel
-    ? (post.carousel_media ?? [])
+/**
+ * A repost shows a copy of the original's thumbnail. Its media are those of
+ * the original post, which is parsed on its own.
+ */
+const isRepost = (post: Post) =>
+  Boolean(post.text_post_app_info?.share_info?.reposted_post)
+
+/** In display order; a broken carousel item stays as a gap to keep indexes. */
+const mediaItemsOf = (post: Post): (MediaItem | undefined)[] => {
+  if (isRepost(post)) return []
+  return post.media_type === ThreadsMediaCode.Carousel
+    ? (post.carousel_media ?? []).map(asMediaItem)
     : [post]
+}
 
 const parseMedias = (post: Post): ThreadsMedia[] =>
   mediaItemsOf(post).flatMap((item, index) => {
-    const source = sourceOf(item)
+    const source = item && sourceOf(item)
     if (!source) return []
 
     return ThreadsMedia.create({
