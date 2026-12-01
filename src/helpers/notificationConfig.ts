@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { ThreadsPostRef } from '#domain/events/ThreadsPostInteracted'
 import type { Factory } from '#domain/factories/base'
 import type { PropsOf } from '#domain/valueObjects/base'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
@@ -82,6 +83,25 @@ export class MediaDownloadNotificationConfig {
           DownloadNotificationButton.retryDownload(),
         ],
       ]),
+      requireInteraction: true,
+    })
+  }
+}
+
+export class ThreadsDownloadFailedNotificationConfig {
+  /** Clicking the notification opens the post (no buttons needed). */
+  static error(
+    post: ThreadsPostRef,
+    eventTime: Date
+  ): Notifications.CreateNotificationOptions {
+    return createNotificationOptions({
+      title: getText('Download failed', 'notification:download'),
+      message: getText(
+        'Media in {{account}}({{post-id}}) could not be downloaded. Please refresh the page and try again.',
+        'notification:download',
+        { account: post.username, 'post-id': post.shortcode }
+      ),
+      eventTime: eventTime.getTime(),
       requireInteraction: true,
     })
   }

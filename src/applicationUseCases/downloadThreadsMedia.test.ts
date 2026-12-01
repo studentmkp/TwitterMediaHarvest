@@ -92,10 +92,49 @@ describe('DownloadThreadsMedia', () => {
   ])('fails when $name', async ({ result }) => {
     jest.spyOn(threadsPostCache, 'get').mockResolvedValue(result)
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    const publish = jest.spyOn(eventPublisher, 'publish')
 
     await expect(makeUseCase().process(command)).resolves.toBe(false)
     expect(downloaderBuilder).not.toHaveBeenCalled()
     expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'threads:download:failed',
+        shortcode: 'DfaNgswkQPG',
+        username: 'zuck',
+      })
+    )
+  })
+
+  it.each([
+    {
+      name: 'download settings cannot be read',
+      breakRepo: () =>
+        jest
+          .spyOn(downloadSettingsRepo, 'get')
+          .mockRejectedValue(new Error('storage is gone')),
+    },
+    {
+      name: 'filename setting cannot be read',
+      breakRepo: () =>
+        jest
+          .spyOn(filenameSettingRepo, 'get')
+          .mockRejectedValue(new Error('storage is gone')),
+    },
+  ])('fails when $name', async ({ breakRepo }) => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    breakRepo()
+    const publish = jest.spyOn(eventPublisher, 'publish')
+
+    await expect(makeUseCase().process(command)).resolves.toBe(false)
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'threads:download:failed',
+        shortcode: 'DfaNgswkQPG',
+        username: 'zuck',
+      })
+    )
   })
 
   it('records the post in the download history', async () => {
@@ -201,6 +240,24 @@ describe('DownloadThreadsMedia', () => {
 
     await expect(makeUseCase().process(command)).resolves.toBe(isOk)
   })
+
+  it.each([
+    { name: 'fails', isOk: false, expected: ['threads:download:failed'] },
+    { name: 'succeeds', isOk: true, expected: [] },
+  ])(
+    'publishes $expected when the downloader $name',
+    async ({ isOk, expected }) => {
+      jest
+        .spyOn(threadsPostCache, 'get')
+        .mockResolvedValue(toSuccessResult(post))
+      const publish = jest.spyOn(eventPublisher, 'publish')
+      downloader.isOk = isOk
+
+      await makeUseCase().process(command)
+
+      expect(publish.mock.calls.map(([event]) => event.name)).toEqual(expected)
+    }
+  )
 
   it('publishes the downloader events', async () => {
     jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
