@@ -25,6 +25,7 @@ describe('parseThreadsPosts', () => {
     {
       name: 'single image post',
       shortcode: 'DgIVbi0JQPd',
+      fixture: 'post-DgIVbi0JQPd',
       expected: {
         id: '4037571317722317789',
         createdAt: new Date(1795536030 * 1000),
@@ -41,6 +42,7 @@ describe('parseThreadsPosts', () => {
     {
       name: 'single video post',
       shortcode: 'DeZtrvAEfEr',
+      fixture: 'post-DeZtrvAEfEr',
       expected: {
         id: '4006434261020307755',
         createdAt: new Date(1791824229 * 1000),
@@ -57,6 +59,7 @@ describe('parseThreadsPosts', () => {
     {
       name: 'carousel with images and a video',
       shortcode: 'DfaNgswkQPG',
+      fixture: 'post-DfaNgswkQPG',
       expected: {
         id: '4024588638696309702',
         createdAt: new Date(1793988374 * 1000),
@@ -84,8 +87,74 @@ describe('parseThreadsPosts', () => {
         ],
       },
     },
-  ])('parses the $name', ({ shortcode, expected }) => {
-    const posts = parseThreadsPosts(readTestData(shortcode))
+    {
+      name: 'single image post (logged out)',
+      shortcode: 'DgIVbi0JQPd',
+      fixture: 'post-DgIVbi0JQPd-logged-out',
+      expected: {
+        id: '4037571317722317789',
+        createdAt: new Date(1795536030 * 1000),
+        author: { userId: '63082166531', username: 'threads' },
+        medias: [
+          {
+            index: 0,
+            type: ThreadsMediaType.Image,
+            url: 'https://scontent-tpe5-1.cdninstagram.com/v/t51.82787-15/930679142_17999593377102532_4421480358532265263_n.jpg',
+          },
+        ],
+      },
+    },
+    {
+      name: 'single video post (logged out)',
+      shortcode: 'DeZtrvAEfEr',
+      fixture: 'post-DeZtrvAEfEr-logged-out',
+      expected: {
+        id: '4006434261020307755',
+        createdAt: new Date(1791824229 * 1000),
+        author: { userId: '63055343223', username: 'zuck' },
+        medias: [
+          {
+            index: 0,
+            type: ThreadsMediaType.Video,
+            // Logged out, Threads serves this video at 720p instead of 1080p.
+            url: 'https://scontent-tpe5-1.cdninstagram.com/o1/v/t2/f2/m367/AQN7Na2HUAVHIXI4-dTbtc_J8JtI3AEY8DnI80rUyNNqC6g_EyJoiMi_Yct5A0Ebxn8epHvaoZruUh9ngcEZBV4dKX0wfh4Rd6kra5X0vA.mp4',
+          },
+        ],
+      },
+    },
+    {
+      name: 'carousel with images and a video (logged out)',
+      shortcode: 'DfaNgswkQPG',
+      fixture: 'post-DfaNgswkQPG-logged-out',
+      expected: {
+        id: '4024588638696309702',
+        createdAt: new Date(1793988374 * 1000),
+        author: { userId: '63055343223', username: 'zuck' },
+        medias: [
+          {
+            index: 0,
+            type: ThreadsMediaType.Image,
+            url:
+              CDN_IMAGE +
+              '885671063_17996255874103224_4387771183586852277_n.webp',
+          },
+          {
+            index: 1,
+            type: ThreadsMediaType.Image,
+            url:
+              CDN_IMAGE +
+              '892323556_17996255865103224_2046473187771648446_n.webp',
+          },
+          {
+            index: 2,
+            type: ThreadsMediaType.Video,
+            url: 'https://scontent-tpe5-1.cdninstagram.com/o1/v/t16/f2/m84/AQNSqsRJ_lsT8oJHCaTlZHIaksG19beD-59EBfSVWMK9vHYgnqkikjqiwzuM-MA7rlgdKqq9JjAD2uU0OAY6pu-HmjoSllcdJGT9b70.mp4',
+          },
+        ],
+      },
+    },
+  ])('parses the $name', ({ shortcode, fixture, expected }) => {
+    const posts = parseThreadsPosts(readFixture(fixture))
     const post = posts.find(post => post.shortcode === shortcode)
 
     expect(post).toBeDefined()
@@ -270,6 +339,68 @@ describe('parseThreadsPosts with GraphQL responses', () => {
       'DfPnU6XjVJL',
       'DgZsrcEm9Ge',
     ])
+  })
+})
+
+describe('parseThreadsPosts with logged-out GraphQL responses', () => {
+  it.each([
+    {
+      name: 'profile',
+      fixture: 'graphql-profile-logged-out',
+      expected: [
+        {
+          shortcode: 'DfXrtSmEX0m',
+          username: 'zuck',
+          types: [ThreadsMediaType.Video],
+        },
+        {
+          shortcode: 'DfNR0zhEdWv',
+          username: 'zuck',
+          types: [
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+          ],
+        },
+        {
+          shortcode: 'DeZtp-TkQHh',
+          username: 'zuck',
+          types: [ThreadsMediaType.Image],
+        },
+        {
+          shortcode: 'DeZtrvAEfEr',
+          username: 'zuck',
+          types: [ThreadsMediaType.Video],
+        },
+      ],
+    },
+    {
+      name: 'home feed',
+      fixture: 'graphql-home-feed-logged-out',
+      expected: [
+        {
+          shortcode: 'DgZRAWKmd5T',
+          username: 'www91104',
+          types: [ThreadsMediaType.Image],
+        },
+        {
+          shortcode: 'DgYwfAgEg6j',
+          username: 'dear1.10',
+          types: [ThreadsMediaType.Image],
+        },
+        {
+          shortcode: 'DgX9ppyH3-S',
+          username: '_tyy.l',
+          types: [
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+            ThreadsMediaType.Image,
+          ],
+        },
+      ],
+    },
+  ])('finds the posts with media in the $name', ({ fixture, expected }) => {
+    expect(summarize(readFixture(fixture))).toEqual(expected)
   })
 })
 

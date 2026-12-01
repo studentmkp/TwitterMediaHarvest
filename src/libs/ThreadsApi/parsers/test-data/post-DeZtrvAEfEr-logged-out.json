@@ -1,0 +1,333 @@
+{
+  "require": [
+    [
+      "ScheduledServerJS",
+      "handle",
+      null,
+      [
+        {
+          "__bbox": {
+            "require": [
+              [
+                "RelayPrefetchedStreamCache",
+                "next",
+                [],
+                [
+                  "adp_BarcelonaPostPageTargetQueryRelayPreloader_6b0ee58c6632a0c31254751",
+                  {
+                    "__bbox": {
+                      "complete": true,
+                      "result": {
+                        "data": {
+                          "media": {
+                            "pk": "4006434261020307755",
+                            "id": "4006434261020307755_63055343223",
+                            "logging_info_token": null,
+                            "user": {
+                              "pk": "63055343223",
+                              "profile_pic_url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg",
+                              "friendship_status": null,
+                              "username": "zuck",
+                              "id": "63055343223",
+                              "is_meta_ai_bot": false,
+                              "has_onboarded_to_text_post_app": true,
+                              "interop_messaging_user_fbid": "17906313105103224",
+                              "full_name": "Mark Zuckerberg",
+                              "transparency_label": null,
+                              "transparency_product": null,
+                              "transparency_product_enabled": false,
+                              "is_verified": true,
+                              "text_post_app_is_private": false,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null
+                            },
+                            "text_post_app_info": {
+                              "show_header_follow": false,
+                              "is_reply": true,
+                              "id": "XDTTextPostAppMediaInfo:18131558410804574",
+                              "best_of_threads_attachment_info": null,
+                              "ultra_carousel_card_type": null,
+                              "is_markup": false,
+                              "hush_info": null,
+                              "attachment_tombstone_info": null,
+                              "profile_update_attachment_info": null,
+                              "chat_quote_attachment_info": null,
+                              "custom_feed_preview_info": null,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null,
+                              "link_preview_attachment": null,
+                              "link_preview_response": null,
+                              "linked_inline_media": null,
+                              "snippet_attachment_info": null,
+                              "search_trend_info_from_link_preview": null,
+                              "game_score_share_info": null,
+                              "public_view_count_card_attachment_info": null,
+                              "community_emoji_update_attachment_info": null,
+                              "community_entity_card_info": null,
+                              "community_champion_card_attachment_info": null,
+                              "community_voting_progress_attachment_info": null,
+                              "community_founding_member_card_attachment_info": null,
+                              "prompt_card_attachment_info": null,
+                              "scorecard_attachment_info": null,
+                              "sport_team_allegiance_card_attachment_info": null,
+                              "stitched_attachment_info": null,
+                              "ama_info": null,
+                              "is_ghost_post": false,
+                              "reply_approval_info": {
+                                "pending_reply_status": null,
+                                "pending_reply_count": null,
+                                "ignored_reply_count": null
+                              },
+                              "share_info": {
+                                "can_quote_attachment": "author_limited_quote",
+                                "quoted_attachment_post": null,
+                                "quoted_post": null,
+                                "quoted_attachment_author_attribution_allowed": true,
+                                "quoted_attachment_post_unavailable": false,
+                                "reposted_post": null
+                              },
+                              "tappable_elements": [],
+                              "is_spoiler_media": false,
+                              "self_thread_info": null,
+                              "is_pinched": false,
+                              "ghost_post_exp_time_ms": null,
+                              "ghost_post_approximate_like_count_str": null,
+                              "ghost_post_reply_type": null,
+                              "ghost_post_approximate_reply_count_str": null,
+                              "reshare_count": null,
+                              "direct_reply_count": 130,
+                              "repost_count": 41,
+                              "quote_count": 6,
+                              "can_reply": false,
+                              "gen_ai_reply_bot_on_media_deny_reason": "UNAVAILABLE",
+                              "reply_control": "everyone",
+                              "tag_header": null,
+                              "buddy_application_form_info": null,
+                              "root_post_author": {
+                                "profile_pic_url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg",
+                                "id": "63055343223",
+                                "username": "zuck",
+                                "pk": "63055343223"
+                              },
+                              "buddy_application_form_reply_info": null,
+                              "special_effects_enabled_str": "",
+                              "algo_tweaks_info": null,
+                              "text_fragments": {
+                                "fragments": [
+                                  {
+                                    "fragment_type": "plaintext",
+                                    "link_fragment": null,
+                                    "mention_fragment": null,
+                                    "plaintext": "It's been just over a year since we started Meta Superintelligence Labs. Muse Spark was our first family of models, and now Muse Wonder is a much larger and more advanced class of models that brings us to the frontier. \nWe're releasing two models today. Muse Wonder for fast frontier performance and Muse Wonder Full for the full version of the model.",
+                                    "looking_for_recs_fragment": null,
+                                    "cashtag_fragment": null,
+                                    "inline_sticker_fragment": null,
+                                    "math_fragment": null,
+                                    "linkified_web_url": null,
+                                    "linkified_in_app_url": null,
+                                    "styling_info": null
+                                  }
+                                ]
+                              },
+                              "reply_to_author": {
+                                "profile_pic_url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg",
+                                "username": "zuck",
+                                "id": "63055343223"
+                              },
+                              "reply_to_post_id": "4006434140014576097",
+                              "system_status_message": null,
+                              "private_reply_partner": null,
+                              "community_badge": null,
+                              "author_context_pill": null,
+                              "is_liked_by_root_author": false,
+                              "pinned_post_info": {
+                                "is_pinned_to_parent_post": false,
+                                "is_pinned_to_profile": false
+                              },
+                              "related_trends_info": null,
+                              "is_post_unavailable": false,
+                              "post_tombstone_info": null,
+                              "best_of_threads_info": null,
+                              "show_podcast_link": false,
+                              "fediverse_info": null,
+                              "is_ama_post": null,
+                              "is_reply_approval_enabled": null,
+                              "can_private_reply": false,
+                              "ai_summary": null,
+                              "ai_title": null
+                            },
+                            "media_type": 2,
+                            "original_height": 1080,
+                            "original_width": 1920,
+                            "image_versions2": {
+                              "candidates": [
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 360,
+                                  "width": 640
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 270,
+                                  "width": 480
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 180,
+                                  "width": 320
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 135,
+                                  "width": 240
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 360,
+                                  "width": 360
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 360,
+                                  "width": 360
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 360,
+                                  "width": 360
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 360,
+                                  "width": 360
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 320,
+                                  "width": 320
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 240,
+                                  "width": 240
+                                },
+                                {
+                                  "url": "https://scontent-tpe5-1.cdninstagram.com/v/t51.71878-15/843458448_2045298256099953_8644614754157170636_n.jpg",
+                                  "height": 150,
+                                  "width": 150
+                                }
+                              ]
+                            },
+                            "video_versions": [
+                              {
+                                "type": 101,
+                                "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t2/f2/m367/AQN7Na2HUAVHIXI4-dTbtc_J8JtI3AEY8DnI80rUyNNqC6g_EyJoiMi_Yct5A0Ebxn8epHvaoZruUh9ngcEZBV4dKX0wfh4Rd6kra5X0vA.mp4",
+                                "height": 720,
+                                "width": 1280,
+                                "__typename": "XDTVideoVersion"
+                              },
+                              {
+                                "type": 102,
+                                "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t2/f2/m367/AQN7Na2HUAVHIXI4-dTbtc_J8JtI3AEY8DnI80rUyNNqC6g_EyJoiMi_Yct5A0Ebxn8epHvaoZruUh9ngcEZBV4dKX0wfh4Rd6kra5X0vA.mp4",
+                                "height": 720,
+                                "width": 1280,
+                                "__typename": "XDTVideoVersion"
+                              },
+                              {
+                                "type": 103,
+                                "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t2/f2/m367/AQN7Na2HUAVHIXI4-dTbtc_J8JtI3AEY8DnI80rUyNNqC6g_EyJoiMi_Yct5A0Ebxn8epHvaoZruUh9ngcEZBV4dKX0wfh4Rd6kra5X0vA.mp4",
+                                "height": 720,
+                                "width": 1280,
+                                "__typename": "XDTVideoVersion"
+                              }
+                            ],
+                            "giphy_media_info": null,
+                            "code": "DeZtrvAEfEr",
+                            "carousel_media": null,
+                            "caption_add_on": null,
+                            "text_app_glimmer_post_info": null,
+                            "accessibility_caption": null,
+                            "permalink": "https://www.threads.com/@zuck/post/DeZtrvAEfEr",
+                            "canonical_url": null,
+                            "usertags": null,
+                            "product_type": "feed",
+                            "is_dash_eligible": 1,
+                            "number_of_qualities": 8,
+                            "video_dash_manifest": null,
+                            "has_audio": true,
+                            "is_paid_partnership": false,
+                            "audio": null,
+                            "caption": {
+                              "text": "It's been just over a year since we started Meta Superintelligence Labs. Muse Spark was our first family of models, and now Muse Wonder is a much larger and more advanced class of models that brings us to the frontier. \nWe're releasing two models today. Muse Wonder for fast frontier performance and Muse Wonder Full for the full version of the model.",
+                              "can_translate": null,
+                              "has_translation": null,
+                              "pk": "18131558422804574",
+                              "text_translation": null
+                            },
+                            "caption_is_edited": false,
+                            "transcription_data": null,
+                            "text_app_music_info": null,
+                            "fbid": "18131558410804574",
+                            "audience": null,
+                            "like_count": 1011,
+                            "additional_like_count": null,
+                            "__isXDTTextAppMediaInterface": "XDTMediaDict",
+                            "media_overlay_info": null,
+                            "sharing_friction_info": {
+                              "should_have_sharing_friction": false,
+                              "sharing_friction_payload": null
+                            },
+                            "has_viewer_saved": null,
+                            "original_lang_for_translations": null,
+                            "detected_language": "en",
+                            "source_type": null,
+                            "metaPlace": null,
+                            "meta_place": null,
+                            "gen_ai_detection_method": {
+                              "detection_method": "NONE"
+                            },
+                            "has_high_risk_gen_ai_inform_treatment": null,
+                            "ai_label_info": null,
+                            "injected": null,
+                            "taken_at": 1791824229,
+                            "organic_tracking_token": "eyJ2ZXJzaW9uIjo2LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiQXB6c0VCRVBhb2gxUV9rbWIxRGlEeHY0MDA2NDM0MjYxMDIwMzA3NzU1Iiwic2VydmVyX3Rva2VuIjoiMTc5NjEzODM4MDQ2M3w0MDA2NDM0MjYxMDIwMzA3NzU1fDYzMDU1MzQzMjIzfDg3Y2ViMGMzNjY2MTgzYjM3N2FkMGIyMWIyYjczNDEwMDIzN2VjZjVkZTIxMWE2ZmI1ODYyYjc1MzliZDBjMDIifSwic2lnbmF0dXJlIjoiIn0=",
+                            "triage_comments": {
+                              "count_up_to": 0
+                            },
+                            "like_and_view_counts_disabled": false,
+                            "is_fb_only": null,
+                            "is_internal_only": null
+                          },
+                          "viewer": {
+                            "user": null
+                          }
+                        },
+                        "extensions": {
+                          "is_final": true
+                        }
+                      },
+                      "sequence_number": 0
+                    }
+                  }
+                ]
+              ],
+              [
+                "CometResourceScheduler",
+                "registerHighPriHashes",
+                null,
+                [["g+CzcU6", "lCtt29i", "vcyH51y"]]
+              ]
+            ],
+            "phd2_indexes": ":645"
+          }
+        },
+        {
+          "__bbox": null
+        },
+        {
+          "__bbox": null
+        }
+      ]
+    ]
+  ]
+}

@@ -574,7 +574,9 @@ service worker
         </li>
         <li>
           <strong>通知</strong>：通知 ID 用
-          <code>threads_&lt;shortcode&gt;@&lt;username&gt;</code>（帶上 username，快取沒有資料時點通知也能組出貼文網址；shortcode 和 username 都不含 <code>@</code>），點通知時在新分頁打開那篇貼文。
+          <code>threads_&lt;shortcode&gt;@&lt;username&gt;</code>（帶上
+          username，快取沒有資料時點通知也能組出貼文網址；shortcode 和 username
+          都不含 <code>@</code>），點通知時在新分頁打開那篇貼文。
         </li>
       </ul>
 
@@ -630,8 +632,8 @@ service worker
           的 content script
         </li>
         <li>
-          寫 <code>downloadThreadsMedia</code> use case、失敗通知和「在新分頁開啟」（aria2
-          的 referrer 之後再做，見 #8）
+          寫 <code>downloadThreadsMedia</code> use
+          case、失敗通知和「在新分頁開啟」（aria2 的 referrer 之後再做，見 #8）
         </li>
         <li>
           改下載紀錄頁的 UI、CSP，加上使用統計的 <code>__FORK__</code> flag
@@ -650,8 +652,15 @@ service worker
         </li>
         <li>
           <strong>未登入時的資料可能比較少</strong
-          >：可能有些欄位缺漏。如果實作時發現未登入拿不到影片網址，就退回只支援已登入的使用者（Q4
-          已經同意這個退路）。
+          >：已確認（#10）未登入也拿得到影片和圖片網址，不需要退路。單篇貼文頁的資料一樣嵌在
+          HTML 裡；個人頁捲動時打的 GraphQL、未登入首頁的
+          <code>BarcelonaLoggedOutFeedContainerQuery</code>
+          也都有媒體，parser
+          不用改。差別是未登入時有些影片的最高解析度比較低（例如 @zuck
+          一部登入時有 1080p 的影片，未登入只給 720p；parser
+          仍然選得到的最高畫質，不是 bug），以及 Threads 會跳出登入和 cookie
+          的視窗。未登入的 fixture 放在
+          <code>test-data/*-logged-out.json</code>。
         </li>
         <li>
           <strong>和上游衝突</strong>：會跟上游衝突的地方集中在第 4
@@ -692,7 +701,10 @@ service worker
         <tr>
           <td>Q4</td>
           <td>登入狀態</td>
-          <td>登入和未登入都支援（未登入拿不到網址時，退回只支援已登入）</td>
+          <td>
+            登入和未登入都支援（未登入拿不到網址時，退回只支援已登入；#10
+            已確認未登入拿得到，不需要退路）
+          </td>
         </tr>
         <tr>
           <td>Q5</td>
@@ -803,8 +815,8 @@ service worker
           <td>Q23</td>
           <td>通知</td>
           <td>
-            新增 <code>threads_&lt;code&gt;@&lt;username&gt;</code> 格式的通知 ID，和對應的
-            handler
+            新增 <code>threads_&lt;code&gt;@&lt;username&gt;</code> 格式的通知
+            ID，和對應的 handler
           </td>
         </tr>
         <tr>
