@@ -7,7 +7,12 @@ import { CheckDownloadWasTriggeredBySelf } from '#domain/useCases/checkDownloadW
 import AlarmName from '#enums/AlarmName'
 import { getEventPublisher } from '#infra/eventPublisher'
 import { init as initMonitor } from '#monitor'
-import { clientRepo, downloadRepo, tweetResponseCache } from '#provider'
+import {
+  clientRepo,
+  downloadRepo,
+  threadsPostCache,
+  tweetResponseCache,
+} from '#provider'
 import { getRuntimeId } from '#utils/runtime'
 import handleDownloadChanged from './handlers/handleDownloadChanged'
 import handleNotificationButtonClicked from './handlers/handleNotificationButtonClicked'
@@ -66,6 +71,7 @@ alarms.onAlarm.addListener(async alarm => {
     /* eslint-disable no-console */
     if (__DEV__) console.time(timeInfo)
     await tweetResponseCache.evictExpired()
+    await threadsPostCache.evictExpired()
     if (__DEV__) console.timeEnd(timeInfo)
     /* eslint-enable no-console */
   }

@@ -1,0 +1,7 @@
+@use '../downloadButton' as *
+
+.mh-threads-harvester
+  cursor: pointer
+  +download-button-svg
+  [role="button"]:hover svg
+    fill: $harvest-yellow
