@@ -640,7 +640,7 @@
                             "ai_label_info": null,
                             "injected": null,
                             "taken_at": 1793988374,
-                            "organic_tracking_token": "eyJ2ZXJzaW9uIjo2LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiQW9wTHh3RHZwOGNJQnhfR1FJRlRSYWY0MDI0NTg4NjM4Njk2MzA5NzAyIiwic2VydmVyX3Rva2VuIjoiMTc5NjEzODM4NzYxMHw0MDI0NTg4NjM4Njk2MzA5NzAyfDYzMDU1MzQzMjIzfGY2ZTIzZDgwZjlhMjg3ZmEwMWQxYWI4YjAwYzlhOTJiMTg1MzUxNDBkYmZiYjY5NGYwOTI0OWY4MGIwOWE4YjAifSwic2lnbmF0dXJlIjoiIn0=",
+                            "organic_tracking_token": null,
                             "triage_comments": {
                               "count_up_to": 0
                             },
