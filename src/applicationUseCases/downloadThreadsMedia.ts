@@ -5,6 +5,7 @@
  */
 import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
+import ThreadsDownloadFailed from '#domain/events/ThreadsDownloadFailed'
 import { threadsPostToDownloadHistory } from '#domain/factories/threadsPostToDownloadHistory'
 import { threadsPostToThreadsMediaFiles } from '#domain/factories/threadsPostToThreadsMediaFiles'
 import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
@@ -44,6 +45,9 @@ export type InfraProvider = {
 /**
  * Download the media of a Threads post that a page has already loaded
  * (see `CaptureThreadsResponseAndCache`).
+ *
+ * @fires ThreadsDownloadFailed - When the post is not cached, has no media,
+ * or the browser refuses a download. Refreshing the page fills the cache.
  */
 export class DownloadThreadsMedia implements AsyncUseCase<
   DownloadThreadsMediaCommand,
@@ -57,9 +61,21 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     )
     // eslint-disable-next-line no-console
     if (error) console.error(error)
-    if (!post?.hasMedia) return false
+    const isOk = post?.hasMedia
+      ? await this.processDownload(command, post)
+      : false
 
-    return this.processDownload(command, post)
+    if (!isOk) await this.publishFailure(command)
+    return isOk
+  }
+
+  private async publishFailure({
+    postId,
+    username,
+  }: DownloadThreadsMediaCommand) {
+    await this.infra.eventPublisher.publish(
+      new ThreadsDownloadFailed({ shortcode: postId, username })
+    )
   }
 
   private async processDownload(
@@ -70,8 +86,8 @@ export class DownloadThreadsMedia implements AsyncUseCase<
 
     const { askWhereToSave } = await this.infra.downloadSettingsRepo.get()
     const downloader = this.infra.downloaderBuilder({
-      // The downloader still speaks in tweets: its failure notification and
-      // download record (not the history) follow once Threads has its own (#7).
+      // The downloader still speaks in tweets, so a download interrupted after
+      // dispatch is reported through the X notification.
       targetTweet: new TweetInfo({ tweetId: postId, screenName: username }),
       shouldPrompt: askWhereToSave,
     })

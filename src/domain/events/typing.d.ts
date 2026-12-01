@@ -34,7 +34,9 @@ interface DomainEventMap {
   'notification:filenameOverwritten:self:clicked': IDomainEvent
   'notification:filenameOverwritten:ignoreButton:clicked': IDomainEvent
   'notification:filenameOverwritten:diagnoseButton:clicked': IDomainEvent
+  'notification:threadsDownloadFailed:self:clicked': ThreadsPostEvent
   'api:twitter:failed': TweetApiErrorEvent
+  'threads:download:failed': ThreadsPostEvent
   'parse:tweet:failed': TweetInfoEvent
   'client:synced': IDomainEvent
   'tweetSolution:quota:insufficient': QuotaEvent
@@ -97,6 +99,11 @@ interface TweetInfoEvent extends IDomainEvent {
 
 interface TweetApiErrorEvent extends TweetInfoEvent {
   readonly code: number
+}
+
+interface ThreadsPostEvent extends IDomainEvent {
+  readonly shortcode: string
+  readonly username: string
 }
 
 interface FilenameOverwrittenEvent extends IDomainEvent {
