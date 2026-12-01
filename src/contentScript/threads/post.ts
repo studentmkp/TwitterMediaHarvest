@@ -21,9 +21,6 @@ export const parsePostPath = (pathname: string): ThreadsPostRef | undefined => {
     : undefined
 }
 
-export const isPostPage = (pathname: string = location.pathname) =>
-  parsePostPath(pathname) !== undefined
-
 /** Elements of the post itself, not of a post quoted in it. */
 const ownElements = <T extends Element>(container: Element, selector: string) =>
   [...container.querySelectorAll<T>(selector)].filter(

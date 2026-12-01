@@ -6,7 +6,6 @@ import {
   findActionBar,
   getPostRef,
   hasMedia,
-  isPostPage,
   parsePostPath,
 } from './post'
 import { postHtml, quoteHtml } from './test-utils/postHtml'
@@ -42,7 +41,6 @@ describe('Threads post DOM', () => {
     { name: 'search', path: '/search', expected: undefined },
   ])('parses $name', ({ path, expected }) => {
     expect(parsePostPath(path)).toEqual(expected)
-    expect(isPostPage(path)).toBe(expected !== undefined)
   })
 
   it.each([

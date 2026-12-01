@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spec：Media Harvest 支援 Threads 下載</title>
+    <style>
+      :root {
+        --bg: #fbfbfa;
+        --fg: #1f2328;
+        --muted: #656d76;
+        --line: #d8dee4;
+        --accent: #0b6bcb;
+        --card: #ffffff;
+        --code: #f3f4f6;
+        --ok: #1a7f37;
+        --warn: #9a6700;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --fg: #e6edf3;
+          --muted: #9198a1;
+          --line: #30363d;
+          --accent: #4493f8;
+          --card: #161b22;
+          --code: #1f2630;
+          --ok: #3fb950;
+          --warn: #d29922;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.7 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Noto Sans TC',
+          'Microsoft JhengHei',
+          sans-serif;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 48px 24px 96px;
+      }
+      h1 {
+        font-size: 2rem;
+        margin: 0 0 4px;
+        line-height: 1.3;
+      }
+      h2 {
+        font-size: 1.35rem;
+        margin: 48px 0 12px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin: 28px 0 8px;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 24px;
+      }
+      code {
+        font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--code);
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+      pre {
+        background: var(--code);
+        padding: 14px 16px;
+        border-radius: 8px;
+        overflow-x: auto;
+        line-height: 1.5;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+      td:first-child {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+      .summary {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        border-radius: 8px;
+        padding: 16px 20px;
+      }
+      .summary p {
+        margin: 0;
+      }
+      nav ol {
+        columns: 2;
+        padding-left: 1.2em;
+        margin: 0;
+      }
+      nav a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      ol.phases > li {
+        margin-bottom: 10px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-left: 6px;
+      }
+      .yes {
+        color: var(--ok);
+      }
+      .later {
+        color: var(--warn);
+      }
+      ul {
+        padding-left: 1.3em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Spec：Media Harvest 支援 Threads 下載</h1>
+      <div class="meta">
+        狀態：設計定案，尚未實作 · 2026-12-01 ·
+        分支：<code>feat/threads-support</code>（尚未建立）
+      </div>
+
+      <div class="summary">
+        <p>
+          在個人 fork 中，讓 Media Harvest 也能下載 Threads 貼文裡的影片和圖片。
+          因為之後還要持續合併上游的更新，所以<strong>X 的程式碼盡量不動</strong
+          >：Threads 用平行的新模組實作，
+          只在檔名規則和下載紀錄這兩個共用的接點做小幅的一般化。
+        </p>
+      </div>
+
+      <nav>
+        <h2 style="border: 0; margin-top: 32px">目錄</h2>
+        <ol>
+          <li><a href="#scope">範圍</a></li>
+          <li><a href="#principles">設計原則</a></li>
+          <li><a href="#glossary">詞彙</a></li>
+          <li><a href="#arch">架構</a></li>
+          <li><a href="#data">資料取得</a></li>
+          <li><a href="#storage">ID 與下載紀錄</a></li>
+          <li><a href="#filename">檔名規則</a></li>
+          <li><a href="#ui">UI 與通知</a></li>
+          <li><a href="#stats">使用統計</a></li>
+          <li><a href="#testing">測試、文件、翻譯</a></li>
+          <li><a href="#phases">實作順序</a></li>
+          <li><a href="#risks">風險與待確認事項</a></li>
+          <li><a href="#decisions">決策紀錄</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="scope">1. 範圍</h2>
+      <table>
+        <tr>
+          <th>項目</th>
+          <th>決定</th>
+        </tr>
+        <tr>
+          <td>媒體類型</td>
+          <td>影片和圖片，包含輪播裡混在一起的情況</td>
+        </tr>
+        <tr>
+          <td>發布方式</td>
+          <td>只放在個人 fork，不上架到商店</td>
+        </tr>
+        <tr>
+          <td>瀏覽器</td>
+          <td>只支援 Chrome（MV3，<code>src/manifest.json</code>）</td>
+        </tr>
+        <tr>
+          <td>網域</td>
+          <td>
+            <code>threads.com</code>、<code>threads.net</code>（包含
+            <code>www.</code>）
+          </td>
+        </tr>
+        <tr>
+          <td>頁面</td>
+          <td>所有會出現貼文的頁面：首頁動態、單篇貼文頁、個人頁、搜尋結果</td>
+        </tr>
+        <tr>
+          <td>登入狀態</td>
+          <td>登入和未登入都要支援</td>
+        </tr>
+      </table>
+
+      <h3>第一版功能</h3>
+      <ul>
+        <li class="yes">✅ 在貼文動作列放一個下載按鈕</li>
+        <li class="yes">✅ 用瀏覽器下載</li>
+        <li class="yes">✅ 用 aria2 下載（referrer 依平台設定）</li>
+        <li class="yes">✅ 寫入下載紀錄，按鈕顯示「已下載過」</li>
+        <li class="yes">✅ 下載失敗時跳通知</li>
+        <li class="later">⏳ 之後再做：鍵盤快捷鍵、自動顯示敏感內容（NSFW）</li>
+      </ul>
+
+      <h3>下載哪些媒體</h3>
+      <ul>
+        <li>只下載這篇貼文自己的媒體，不包含被引用的貼文。行為跟 X 版一致。</li>
+        <li>純轉發的貼文，下載原貼文的媒體。</li>
+        <li>
+          影片選 <code>video_versions</code> 裡解析度最高的；圖片選
+          <code>image_versions2</code> 裡最大的。
+        </li>
+      </ul>
+
+      <h2 id="principles">2. 設計原則</h2>
+      <ul>
+        <li>
+          <strong>減少跟上游的衝突</strong>：盡量新增檔案，少改現有的 X
+          程式碼。需要改上游檔案時，只做「加一個介面」這種小改動。
+        </li>
+        <li>
+          <strong>遵守 DDD</strong>：Threads 的 domain
+          物件裡不放任何基礎設施相關的邏輯，例如 CDN 網址的格式。
+        </li>
+        <li>
+          <strong>遵守 CLAUDE.md</strong>：共用的字串一律定義成
+          <code>export const enum</code>；測試先寫，多個案例用
+          <code>it.each</code>；指令一律用 <code>yarn</code>。
+        </li>
+        <li>
+          <strong>不主動呼叫 Meta 的 API</strong
+          >：只讀頁面已經載入的資料，降低被擋下的風險。
+        </li>
+      </ul>
+
+      <h2 id="glossary">3. 詞彙（之後會寫進 <code>CONTEXT.md</code>）</h2>
+      <table>
+        <tr>
+          <th>詞彙</th>
+          <th>定義</th>
+          <th>X</th>
+          <th>Threads</th>
+        </tr>
+        <tr>
+          <td>Platform</td>
+          <td>
+            媒體來自哪個平台。定義為
+            <code
+              >export const enum Platform { X = 'x', Threads = 'threads' }</code
+            >
+          </td>
+          <td><code>x</code></td>
+          <td><code>threads</code></td>
+        </tr>
+        <tr>
+          <td>Post</td>
+          <td>泛指任何平台上的一篇貼文</td>
+          <td>Tweet</td>
+          <td>Threads post</td>
+        </tr>
+        <tr>
+          <td>Tweet</td>
+          <td>只用來指 X 的貼文，既有程式碼繼續沿用這個詞</td>
+          <td>✓</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Post ID</td>
+          <td>一篇貼文的識別碼</td>
+          <td>tweet id（數字）</td>
+          <td>shortcode（例如 <code>C8abcXYZ</code>）</td>
+        </tr>
+        <tr>
+          <td>Author</td>
+          <td>發文者</td>
+          <td>screenName、userId</td>
+          <td>username、user pk</td>
+        </tr>
+        <tr>
+          <td>Media</td>
+          <td>貼文裡的一個圖片或影片</td>
+          <td>TweetMedia</td>
+          <td>ThreadsMedia</td>
+        </tr>
+        <tr>
+          <td>Media File</td>
+          <td>一個 Media 對應要下載的那個檔案</td>
+          <td>TweetMediaFile</td>
+          <td>ThreadsMediaFile</td>
+        </tr>
+      </table>
+
+      <h2 id="arch">4. 架構</h2>
+      <pre><code>threads.com 頁面
+ ├─ threads-inject.js   (MAIN world, document_start)
+ │    攔截 /graphql/query、/api/graphql 的回應
+ │    解析第一次載入時嵌在 HTML 裡的 JSON
+ │    ─ DOM event ─▶
+ └─ threads-main.js     (isolated world, document_end)
+      ThreadsObserver → 找出貼文 → 在動作列插入按鈕
+      ─ CaptureThreadsResponseMessage ─▶ service worker
+      ─ DownloadThreadsMediaMessage({postId, username}) ─▶ service worker
+      ─ CheckDownloadHistoryMessage({tweetId: 'threads:&lt;code&gt;'}) ─▶ （沿用現有的訊息）
+
+service worker
+ ├─ captureThreadsResponseAndCache → ThreadsPost → threads-response 快取 (24h)
+ └─ downloadThreadsMedia
+      快取 → ThreadsPost → ThreadsMediaFile (implements NamableMediaFile)
+      → FilenameSetting.makeFilename（共用）→ DownloadTarget（共用）
+      → 瀏覽器下載 / aria2 下載（共用）
+      → 寫入下載紀錄（platform = threads）
+      快取裡沒有資料 → 跳失敗通知（threads_&lt;code&gt;），請使用者重新整理</code></pre>
+
+      <h3>新增的模組</h3>
+      <table>
+        <tr>
+          <th>層</th>
+          <th>內容</th>
+        </tr>
+        <tr>
+          <td>domain</td>
+          <td>
+            <code>Platform</code> enum、<code>NamableMediaFile</code>
+            介面、<code>ThreadsPost</code>、<code>ThreadsMedia</code>、<code>ThreadsMediaFile</code>、<code>ThreadsAuthor</code>、對應的
+            factory
+          </td>
+        </tr>
+        <tr>
+          <td>applicationUseCases</td>
+          <td>
+            <code>captureThreadsResponseAndCache</code>、<code
+              >downloadThreadsMedia</code
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>infra</td>
+          <td>
+            <code>threadsResponseCache</code>（CacheStorage
+            <code>threads-response</code>，key 是
+            <code>http://mediaharvest.local/threads/&lt;shortcode&gt;</code
+            >）、Threads 回應的 parser（例如
+            <code>src/libs/ThreadsApi/parsers</code>，回應用 Joi 驗證）
+          </td>
+        </tr>
+        <tr>
+          <td>contentScript</td>
+          <td>
+            <code>src/contentScript/threads/</code>：observer、按鈕、從貼文 href
+            解析出 <code>/@user/post/&lt;code&gt;</code>
+          </td>
+        </tr>
+        <tr>
+          <td>injections</td>
+          <td><code>src/injections/injectThreadsFetch.ts</code></td>
+        </tr>
+        <tr>
+          <td>messages</td>
+          <td>
+            <code>DownloadThreadsMediaMessage</code>、<code
+              >CaptureThreadsResponseMessage</code
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>serviceWorker</td>
+          <td>
+            上面兩個訊息的 handler；Threads
+            版本的「在新分頁開啟失敗貼文」handler
+          </td>
+        </tr>
+        <tr>
+          <td>build</td>
+          <td>
+            webpack 新增 <code>threads-main</code>、<code>threads-inject</code>
+            兩個 entry；manifest 新增兩個 content script
+          </td>
+        </tr>
+      </table>
+
+      <h3>需要修改的上游檔案（控制在最少）</h3>
+      <ul>
+        <li>
+          <code>src/domain/valueObjects/filenameSetting.ts</code>：<code
+            >makeFilename</code
+          >
+          改成接收 <code>NamableMediaFile</code>
+        </li>
+        <li>
+          <code>src/domain/valueObjects/tweetMediaFile.ts</code>：實作
+          <code>NamableMediaFile</code>
+        </li>
+        <li>
+          <code>src/enums/patternToken.ts</code>：新增
+          <code>{platform}</code> token
+        </li>
+        <li>
+          <code>src/libs/idb/download/*</code>：升到 v4 的 migration、schema
+        </li>
+        <li>
+          <code>src/manifest.json</code
+          >：host_permissions、content_scripts、CSP（<code>connect-src</code>、<code>img-src</code>）
+        </li>
+        <li>
+          <code>src/pages/components/History.tsx</code
+          >：依平台產生連結，加上平台標示
+        </li>
+        <li>
+          <code>src/helpers/notificationId.ts</code>：新增
+          <code>threads_&lt;code&gt;</code> 格式
+        </li>
+        <li>
+          <code>src/infra/useCases/aria2DownloadMediaFile.ts</code>：referrer
+          依平台設定
+        </li>
+        <li>使用統計的 sync：用 build flag 跳過（見第 9 節）</li>
+      </ul>
+
+      <h2 id="data">5. 資料取得</h2>
+      <ul>
+        <li>
+          <strong>攔截回應</strong>：在 MAIN world 包裝 <code>fetch</code> 和
+          <code>XMLHttpRequest</code>，把 Threads 的 GraphQL 回應交給 isolated
+          world，再送到 service worker 解析並存進快取。
+        </li>
+        <li>
+          <strong>嵌在 HTML 裡的 JSON</strong
+          >：直接打開單篇貼文時，資料是放在頁面第一次載入的
+          <code>&lt;script type="application/json"&gt;</code>
+          裡，要另外解析這部分。
+        </li>
+        <li>
+          <strong>不主動呼叫 API</strong>：不使用
+          <code>lsd</code
+          >、<code>fb_dtsg</code>、<code>doc_id</code>。快取裡沒有資料時，跳出通知請使用者重新整理頁面。
+        </li>
+        <li>
+          parser 要能容忍 Meta
+          調整回應結構：找不到預期的欄位時，忽略那一筆資料，不要整批失敗。
+        </li>
+      </ul>
+
+      <h2 id="storage">6. ID 與下載紀錄</h2>
+      <ul>
+        <li>Threads 用 <strong>shortcode</strong> 當 Post ID。</li>
+        <li>
+          IndexedDB <code>download</code> 從 v3 升到 <strong>v4</strong>：
+          <ul>
+            <li>
+              <code>history</code> store 的 keyPath 維持
+              <code>tweetId</code>。Threads 的資料存成
+              <code>threads:&lt;shortcode&gt;</code>，X 的資料維持原樣。
+            </li>
+            <li>
+              新增 <code>platform</code> 欄位和
+              <code>byPlatform</code> 索引。遷移時，舊資料一律補上
+              <code>x</code>。
+            </li>
+            <li>
+              <code>record</code> 和 <code>hashtag</code> 兩個 store
+              也用同樣的前綴規則。
+            </li>
+          </ul>
+        </li>
+        <li>
+          匯出和匯入格式（V5）新增一個選填的
+          <code>platform</code> 欄位；欄位不存在時視為
+          <code>x</code>，所以舊的匯出檔還是能匯入。
+        </li>
+        <li>
+          檢查是否下載過時沿用 <code>CheckDownloadHistoryMessage</code>。它的
+          schema 是 <code>Joi.string()</code>，可以接受帶前綴的 ID（已確認）。
+        </li>
+      </ul>
+
+      <h2 id="filename">7. 檔名規則</h2>
+      <ul>
+        <li>X 和 Threads 共用同一份設定：下載資料夾和檔名規則都是同一套。</li>
+        <li>
+          新增 <code>{platform}</code> token，值是 <code>x</code> 或
+          <code>threads</code>，由使用者自己決定要不要放進檔名規則。
+        </li>
+        <li>
+          現有的 token 都不改名，因為這些字串已經存在使用者的設定裡。用在
+          Threads 時，對應如下：
+          <table>
+            <tr>
+              <th>Token</th>
+              <th>Threads 的值</th>
+            </tr>
+            <tr>
+              <td><code>{account}</code></td>
+              <td>username</td>
+            </tr>
+            <tr>
+              <td><code>{accountId}</code></td>
+              <td>user pk</td>
+            </tr>
+            <tr>
+              <td><code>{tweetId}</code></td>
+              <td>shortcode</td>
+            </tr>
+            <tr>
+              <td><code>{serial}</code></td>
+              <td>這個媒體在輪播裡的序號</td>
+            </tr>
+            <tr>
+              <td><code>{hash}</code></td>
+              <td>CDN 網址裡的檔名（不含副檔名）</td>
+            </tr>
+            <tr>
+              <td><code>{tweetDate}</code> 等</td>
+              <td>貼文的發布時間</td>
+            </tr>
+          </table>
+        </li>
+        <li>
+          設定頁的 token 說明要提醒使用者：這些 token 同樣適用於
+          Threads，可以加上 <code>{platform}</code> 來區分平台。
+        </li>
+      </ul>
+
+      <h2 id="ui">8. UI 與通知</h2>
+      <ul>
+        <li>
+          <strong>按鈕</strong
+          >：放在動作列的最後面，也就是愛心、回覆、轉發、分享之後。圖示沿用現有的下載圖示，大小和顏色跟
+          Threads 其他圖示一致。有三種狀態：下載中、已下載、失敗，配色跟 X
+          版一致。
+        </li>
+        <li>
+          <strong>下載紀錄頁</strong>：每一列加上平台標示。Threads 的貼文連結是
+          <code
+            >https://www.threads.com/@&lt;username&gt;/post/&lt;code&gt;</code
+          >。第一版不做依平台篩選。
+        </li>
+        <li>
+          <strong>CSP</strong>：<code>img-src</code> 加上
+          <code>*.cdninstagram.com</code
+          >、<code>*.fbcdn.net</code>，縮圖才顯示得出來。
+        </li>
+        <li>
+          <strong>通知</strong>：通知 ID 用
+          <code>threads_&lt;shortcode&gt;</code>，點通知時在新分頁打開那篇貼文。
+        </li>
+      </ul>
+
+      <h2 id="stats">9. 使用統計</h2>
+      <p>
+        fork 版不應該把資料送到原作者的 AWS 後端，所以用一個 build flag（例如
+        <code>__FORK__</code>），在 sync
+        那一步直接跳過，<strong>整個關掉同步</strong>。本地的統計邏輯不改。
+      </p>
+
+      <h2 id="testing">10. 測試、文件、翻譯</h2>
+      <ul>
+        <li>
+          <strong>單元測試</strong>：Jest。用實際抓下來的 Threads 回應當
+          fixture（登入和未登入各一份，只抓公開貼文），放在 parser 旁邊的
+          <code>test-data/</code>。多個案例一律用 <code>it.each</code>。
+        </li>
+        <li><strong>E2E</strong>：不寫打真實 Threads 網站的 e2e 測試。</li>
+        <li>
+          <strong>fixture 怎麼來</strong>：我用 Claude in Chrome 抓公開的貼文。
+        </li>
+        <li>
+          <strong>文件</strong>：新建 <code>CONTEXT.md</code>，內容是第 3
+          節的詞彙；CHANGELOG 寫在 <code>[Unreleased]</code> 底下。
+        </li>
+        <li>
+          <strong>翻譯</strong
+          >：新增的字串先翻英文和繁體中文，其他語言先顯示英文。
+        </li>
+      </ul>
+
+      <h2 id="phases">11. 實作順序</h2>
+      <p>
+        從 <code>main</code> 拉出新分支
+        <code>feat/threads-support</code>，分階段 commit，每一步都先寫測試：
+      </p>
+      <ol class="phases">
+        <li>
+          新增 <code>Platform</code> enum、<code>NamableMediaFile</code>
+          介面、<code>{platform}</code> token、IndexedDB v4 遷移、匯出格式的
+          <code>platform</code> 欄位
+        </li>
+        <li>
+          抓 fixture，寫 Threads 回應的 parser，和 <code>ThreadsPost</code> 等
+          value object 及 factory
+        </li>
+        <li>
+          寫 inject、capture 流程，<code>threads-response</code>
+          快取，以及對應的訊息和 handler
+        </li>
+        <li>
+          寫 content script 的 observer 和按鈕，加上 webpack entry 和 manifest
+          的 content script
+        </li>
+        <li>
+          寫 <code>downloadThreadsMedia</code> use case、aria2 的
+          referrer、失敗通知和「在新分頁開啟」
+        </li>
+        <li>
+          改下載紀錄頁的 UI、CSP，加上使用統計的 <code>__FORK__</code> flag
+        </li>
+        <li>
+          補上翻譯（英文、繁體中文）、建立 <code>CONTEXT.md</code>、更新
+          CHANGELOG
+        </li>
+      </ol>
+
+      <h2 id="risks">12. 風險與待確認事項</h2>
+      <ul>
+        <li>
+          <strong>Threads 的 DOM 和 GraphQL 結構會變動</strong>：selector 和
+          parser 有可能突然失效。對策是用 fixture 測試，加上容錯的解析方式。
+        </li>
+        <li>
+          <strong>未登入時的資料可能比較少</strong
+          >：可能有些欄位缺漏。如果實作時發現未登入拿不到影片網址，就退回只支援已登入的使用者（Q4
+          已經同意這個退路）。
+        </li>
+        <li>
+          <strong>和上游衝突</strong>：會跟上游衝突的地方集中在第 4
+          節列出的那幾個上游檔案，合併上游時要特別留意這些檔案。
+        </li>
+        <li>
+          <strong>服務條款</strong>：只在個人 fork
+          使用，不上架，不做大量或自動化的下載。
+        </li>
+        <li>
+          <strong>反向遷移</strong>：v4 的資料庫無法降回
+          v3。如果再切回上游原版，舊版程式碼讀到新版資料庫時會出錯。
+        </li>
+      </ul>
+
+      <h2 id="decisions">13. 決策紀錄</h2>
+      <table>
+        <tr>
+          <th>#</th>
+          <th>問題</th>
+          <th>決定</th>
+        </tr>
+        <tr>
+          <td>Q1</td>
+          <td>媒體範圍</td>
+          <td>影片和圖片都下載</td>
+        </tr>
+        <tr>
+          <td>Q2</td>
+          <td>產品形態</td>
+          <td>只放在個人 fork，不上架</td>
+        </tr>
+        <tr>
+          <td>Q3</td>
+          <td>怎麼觸發下載</td>
+          <td>在貼文動作列放一個下載按鈕</td>
+        </tr>
+        <tr>
+          <td>Q4</td>
+          <td>登入狀態</td>
+          <td>登入和未登入都支援（未登入拿不到網址時，退回只支援已登入）</td>
+        </tr>
+        <tr>
+          <td>Q5</td>
+          <td>瀏覽器</td>
+          <td>只支援 Chrome</td>
+        </tr>
+        <tr>
+          <td>Q6</td>
+          <td>設定</td>
+          <td>共用同一份設定，但檔名可以分辨平台</td>
+        </tr>
+        <tr>
+          <td>Q7</td>
+          <td>下載紀錄</td>
+          <td>記在同一份紀錄，並標示平台</td>
+        </tr>
+        <tr>
+          <td>Q8</td>
+          <td>上游更新</td>
+          <td>會持續合併上游的更新，所以盡量少改 X 的程式碼</td>
+        </tr>
+        <tr>
+          <td>Q9</td>
+          <td>資料取得</td>
+          <td>
+            攔截 GraphQL 回應，加上解析嵌在 HTML 裡的 JSON；不主動呼叫 API
+          </td>
+        </tr>
+        <tr>
+          <td>Q10</td>
+          <td>Post ID</td>
+          <td>shortcode</td>
+        </tr>
+        <tr>
+          <td>Q11</td>
+          <td>檔名</td>
+          <td>新增 <code>{platform}</code> token，現有的 token 都不改名</td>
+        </tr>
+        <tr>
+          <td>Q12</td>
+          <td>下載紀錄的 key</td>
+          <td>
+            Threads 存成 <code>threads:&lt;code&gt;</code>，加上
+            <code>platform</code> 欄位和索引，升到 IndexedDB v4
+          </td>
+        </tr>
+        <tr>
+          <td>Q13</td>
+          <td>第一版功能</td>
+          <td>按鈕、瀏覽器下載、aria2、下載紀錄、失敗通知</td>
+        </tr>
+        <tr>
+          <td>Q14</td>
+          <td>下載哪些媒體</td>
+          <td>
+            只下載貼文自己的媒體（純轉發時下載原貼文的媒體），影片和圖片都選畫質最高的版本
+          </td>
+        </tr>
+        <tr>
+          <td>Q15</td>
+          <td>網域和頁面</td>
+          <td>.com 和 .net 都要，涵蓋所有會出現貼文的頁面</td>
+        </tr>
+        <tr>
+          <td>Q16</td>
+          <td>測試和文件</td>
+          <td>用 fixture 寫單元測試，不寫打真實網站的 e2e；新建 CONTEXT.md</td>
+        </tr>
+        <tr>
+          <td>Q17</td>
+          <td>Domain 層</td>
+          <td>
+            平行的 Threads 模組，加上共用的 <code>NamableMediaFile</code> 介面
+          </td>
+        </tr>
+        <tr>
+          <td>Q18</td>
+          <td>Content script 進入點</td>
+          <td>
+            另外加 <code>threads-main.js</code> 和
+            <code>threads-inject.js</code> 兩個 entry
+          </td>
+        </tr>
+        <tr>
+          <td>Q19</td>
+          <td>訊息</td>
+          <td>Threads 有自己的訊息；檢查是否下載過時沿用現有的訊息</td>
+        </tr>
+        <tr>
+          <td>Q20</td>
+          <td>快取</td>
+          <td>另外開一個 <code>threads-response</code>，TTL 24 小時</td>
+        </tr>
+        <tr>
+          <td>Q21</td>
+          <td>詞彙</td>
+          <td>Platform、Post、Post ID、Author、Media（見第 3 節）</td>
+        </tr>
+        <tr>
+          <td>Q22</td>
+          <td>下載紀錄頁 UI</td>
+          <td>加上平台標示，第一版不做篩選</td>
+        </tr>
+        <tr>
+          <td>Q23</td>
+          <td>通知</td>
+          <td>
+            新增 <code>threads_&lt;code&gt;</code> 格式的通知 ID，和對應的
+            handler
+          </td>
+        </tr>
+        <tr>
+          <td>Q24</td>
+          <td>按鈕</td>
+          <td>放在動作列最後面，有三種狀態</td>
+        </tr>
+        <tr>
+          <td>Q25</td>
+          <td>翻譯</td>
+          <td>先翻英文和繁體中文</td>
+        </tr>
+        <tr>
+          <td>Q26</td>
+          <td>分支和順序</td>
+          <td>開新分支 <code>feat/threads-support</code>，分 7 個階段</td>
+        </tr>
+        <tr>
+          <td>Q27</td>
+          <td>使用統計</td>
+          <td>fork 版用 <code>__FORK__</code> flag 整個關掉同步</td>
+        </tr>
+      </table>
+    </main>
+  </body>
+</html>
