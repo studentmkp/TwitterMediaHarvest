@@ -25,10 +25,22 @@ describe('unit test for indexedDB portable download history repository', () => {
       tweetIds: new Set(['1145141919810']),
     })
 
-    completeTx()
+    await completeTx()
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    const { tx, completeTx } = await downloadIDB.prepareTransaction(
+      ['hashtag', 'history'],
+      'readwrite'
+    )
+    try {
+      await Promise.all([
+        tx.objectStore('history').clear(),
+        tx.objectStore('hashtag').clear(),
+      ])
+    } finally {
+      await completeTx()
+    }
     jest.resetAllMocks()
   })
 
@@ -55,7 +67,7 @@ describe('unit test for indexedDB portable download history repository', () => {
     const historyCount = await tx.objectStore('history').count()
     const hashtags = await tx.objectStore('hashtag').getAllKeys()
 
-    completeTx()
+    await completeTx()
 
     // Check the existing items was not affected.
     expect(historyCount).toBeGreaterThanOrEqual(
@@ -94,8 +106,8 @@ describe('unit test for indexedDB portable download history repository', () => {
   )
 
   it.each([
-    { name: 'x', platform: Platform.X, postId: '1145141919810' },
-    { name: 'threads', platform: Platform.Threads, postId: 'C8abcXYZ' },
+    { name: 'x', platform: Platform.X, postId: '2233445566778' },
+    { name: 'threads', platform: Platform.Threads, postId: 'D9defUVW' },
   ])(
     'should keep platform $name when importing history',
     async ({ platform, postId }) => {
@@ -108,13 +120,16 @@ describe('unit test for indexedDB portable download history repository', () => {
 
       expect(importError).toBeUndefined()
       const client = await downloadIDB.connect()
-      const keys = await client.getAllKeysFromIndex(
-        'history',
-        'byPlatform',
-        platform
-      )
-      client.close()
-      expect(keys).toContain(id.value)
+      try {
+        const keys = await client.getAllKeysFromIndex(
+          'history',
+          'byPlatform',
+          platform
+        )
+        expect(keys).toContain(id.value)
+      } finally {
+        client.close()
+      }
     }
   )
 })
