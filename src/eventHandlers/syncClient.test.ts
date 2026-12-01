@@ -118,17 +118,21 @@ describe('unit test for handler to sync client', () => {
       const { acquire: lockCtx } = makeAcquirer(lock)
       const handler = syncClient(lockCtx)(clientRepo)
 
-      jest
+      const mockGet = jest
         .spyOn(clientRepo, 'get')
         .mockResolvedValue({ value: generateClient(0), error: undefined })
       const mockSync = jest
         .spyOn(clientRepo, 'sync')
         .mockImplementation(jest.fn())
+      const mockPublishAll = jest.spyOn(publisher, 'publishAll')
 
       await handler(new TestEvent('download:status:completed'), publisher)
 
-      expect(mockSync).toHaveBeenCalledTimes(synced ? 1 : 0)
-      expect(lockCtx).toHaveBeenCalledTimes(synced ? 1 : 0)
+      const expectedCalls = synced ? 1 : 0
+      expect(lockCtx).toHaveBeenCalledTimes(expectedCalls)
+      expect(mockGet).toHaveBeenCalledTimes(expectedCalls)
+      expect(mockSync).toHaveBeenCalledTimes(expectedCalls)
+      expect(mockPublishAll).toHaveBeenCalledTimes(expectedCalls)
     })
   })
 })

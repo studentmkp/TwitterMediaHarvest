@@ -78,7 +78,7 @@ export default (env, argv) => {
   // babel.config picks dev/prod JSX runtime from this.
   process.env.BABEL_ENV ??= isProduction ? 'production' : 'development'
   const isSelfSign = env['self-sign'] ?? false
-  const isFork = Boolean(env.fork)
+  const isFork = env.fork === true || env.fork === 'true'
   const BROWSER = env.target
   const BROWSER_DIR = isSelfSign ? BROWSER + '-signed' : BROWSER
   const OUTPUT_DIR = resolve(process.cwd(), 'build', BROWSER_DIR)
