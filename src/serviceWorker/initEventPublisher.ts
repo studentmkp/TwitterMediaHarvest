@@ -12,8 +12,10 @@ import {
   initClient,
   notifyDownloadInterrupted,
   notifyFilenameIsOverwritten,
+  notifyThreadsDownloadFailed,
   notifyTweetApiError,
   openDiagnosticsPageInNewTab,
+  openFailedThreadsPostInNewTab,
   openFailedTweetInNewTab,
   openTweetOfFailedDownloadInNewTab,
   recordDispatchedDownloadConfiguration,
@@ -121,6 +123,13 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
     .register(
       'notification:tweetFetchError:viewButton:clicked',
       openFailedTweetInNewTab
+    )
+    .register('threads:download:failed', [
+      notifyThreadsDownloadFailed(notifier),
+    ])
+    .register(
+      'notification:threadsDownloadFailed:self:clicked',
+      openFailedThreadsPostInNewTab
     )
     .register('client:synced', setUser)
     .register('download:status:failed:browser', [
