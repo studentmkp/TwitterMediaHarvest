@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-11-29 17:52+0800\n"
+"POT-Creation-Date: 2026-12-01 17:12+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Contributors <>\n"
 "Language-Team: Portuguese (Brazil) <>\n"
@@ -332,17 +332,17 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "ou"
 
-#: src/pages/components/GeneralOptions.tsx:230
+#: src/pages/components/GeneralOptions.tsx:235
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "Perguntar onde salvar os arquivos."
 
-#: src/pages/components/GeneralOptions.tsx:280
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "Criar subdiretório"
 
-#: src/pages/components/GeneralOptions.tsx:282
+#: src/pages/components/GeneralOptions.tsx:287
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
@@ -351,17 +351,17 @@ msgstr ""
 "Criar subdiretório dentro do diretório de download padrão. Os subdiretórios "
 "podem ser separados com \"/\"."
 
-#: src/pages/components/GeneralOptions.tsx:247
+#: src/pages/components/GeneralOptions.tsx:252
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "Padrão de nome de arquivo"
 
-#: src/pages/components/GeneralOptions.tsx:321
+#: src/pages/components/GeneralOptions.tsx:326
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "Agrupar arquivos"
 
-#: src/pages/components/GeneralOptions.tsx:322
+#: src/pages/components/GeneralOptions.tsx:327
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "Agrupar arquivos pelo atributo selecionado."
@@ -376,7 +376,7 @@ msgctxt "options:general"
 msgid "Invalid pattern. The pattern must include `Tweet ID` + `Serial` or `Hash`."
 msgstr "Padrão inválido. O padrão deve incluir `Tweet ID` + `Serial` ou `Hash`."
 
-#: src/pages/components/GeneralOptions.tsx:231
+#: src/pages/components/GeneralOptions.tsx:236
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
@@ -385,22 +385,22 @@ msgstr ""
 "Exibir ou não o seletor de arquivos ao iniciar o download. Recomenda-se "
 "desativar esta opção."
 
-#: src/pages/components/GeneralOptions.tsx:248
+#: src/pages/components/GeneralOptions.tsx:253
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "Você pode escolher quais informações incluir no nome do arquivo."
 
-#: src/pages/components/GeneralOptions.tsx:405
+#: src/pages/components/GeneralOptions.tsx:410
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "Redefinir"
 
-#: src/pages/components/GeneralOptions.tsx:413
+#: src/pages/components/GeneralOptions.tsx:418
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "Salvar"
 
-#: src/pages/components/GeneralOptions.tsx:330
+#: src/pages/components/GeneralOptions.tsx:335
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -435,6 +435,11 @@ msgstr "Download_DataHora"
 msgctxt "options:general:filenameToken"
 msgid "Hash"
 msgstr "Hash"
+
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Platform"
+msgstr "Plataforma"
 
 #: src/pages/components/GeneralOptions.tsx:75
 msgctxt "options:general:filenameToken"

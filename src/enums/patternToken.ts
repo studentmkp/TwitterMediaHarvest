@@ -18,6 +18,7 @@ const enum PatternToken {
   TweetDatetime = '{tweetDatetime}',
   UnderscoreTweetDatetime = '{underscroeTweetDatetime}',
   TweetTimestamp = '{tweetTimestamp}',
+  Platform = '{platform}',
 }
 
 export default PatternToken

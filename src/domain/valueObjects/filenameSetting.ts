@@ -4,9 +4,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import PatternToken from '#enums/patternToken'
-import { propsExtractor } from '#utils/valuObject'
 import { ValueObject } from './base'
-import { TweetMediaFile } from './tweetMediaFile'
+import type { NamableMediaFile } from './namableMediaFile'
 import { posix as path } from 'path'
 import sanitize from 'sanitize-filename'
 
@@ -77,18 +76,11 @@ export class FilenameSetting extends ValueObject<FilenameSettingProps> {
   }
 
   makeFilename(
-    mediaFile: TweetMediaFile,
+    mediaFile: NamableMediaFile,
     options?: MakeFilenameOptions
   ): string {
-    const { screenName, id, createdAt, userId, hash, serial } = mediaFile.mapBy(
-      props => ({
-        id: props.tweetId,
-        createdAt: props.createdAt,
-        hash: props.hash,
-        serial: props.serial,
-        ...props.tweetUser.mapBy(propsExtractor('screenName', 'userId')),
-      })
-    )
+    const { account, accountId, postId, createdAt, hash, serial, platform } =
+      mediaFile
     const currentDate = new Date()
 
     if (this.props.filenamePattern.length === 0)
@@ -96,15 +88,15 @@ export class FilenameSetting extends ValueObject<FilenameSettingProps> {
 
     const filename = this.props.filenamePattern
       .join('-')
-      .replace(PatternToken.Account, screenName)
-      .replace(PatternToken.TweetId, id)
+      .replace(PatternToken.Account, account)
+      .replace(PatternToken.TweetId, postId)
       .replace(PatternToken.Serial, String(serial).padStart(2, '0'))
       .replace(PatternToken.Hash, hash)
       .replace(PatternToken.Date, makeDateString(currentDate))
       .replace(PatternToken.Datetime, makeDatetimeString(currentDate))
       .replace(PatternToken.TweetDate, makeDateString(createdAt))
       .replace(PatternToken.TweetDatetime, makeDatetimeString(createdAt))
-      .replace(PatternToken.AccountId, userId)
+      .replace(PatternToken.AccountId, accountId)
       .replace(
         PatternToken.UnderscoreDateTime,
         makeUnderscoreDatetimeString(currentDate)
@@ -115,29 +107,25 @@ export class FilenameSetting extends ValueObject<FilenameSettingProps> {
       )
       .replace(PatternToken.TweetTimestamp, createdAt.getTime().toString())
       .replace(PatternToken.Timestamp, currentDate.getTime().toString())
+      .replace(PatternToken.Platform, platform)
 
     return path.format({
       dir: options?.noDir
         ? undefined
         : this.makeAggregationDirectory(mediaFile),
       name: filename,
-      ext: mediaFile.mapBy(props => props.ext),
+      ext: mediaFile.ext,
     })
   }
 
-  makeAggregationDirectory(mediaFile: TweetMediaFile): string {
+  makeAggregationDirectory(mediaFile: NamableMediaFile): string {
     const baseDir = this.props.noSubDirectory ? '' : this.props.directory
 
     if (!this.props.fileAggregation) return baseDir
 
     switch (this.props.groupBy) {
       case AggregationToken.Account:
-        return path.join(
-          baseDir,
-          mediaFile.mapBy(props =>
-            props.tweetUser.mapBy(props => props.screenName)
-          )
-        )
+        return path.join(baseDir, mediaFile.account)
 
       // It shouldn't happen unless someone modified the settings manually.
       /* istanbul ignore next */
