@@ -7,6 +7,23 @@ import type { IThreadsPostCache } from '#domain/repositories/threadsPost'
 import type { AsyncUseCase } from '#domain/useCases/base'
 import { parseThreadsPosts } from '#libs/ThreadsApi/parsers/post'
 
+const tryParse = (text: string): unknown[] => {
+  try {
+    return [JSON.parse(text)]
+  } catch {
+    return []
+  }
+}
+
+/**
+ * A streamed GraphQL response sends one JSON document per line.
+ * Lines that are not JSON are skipped.
+ */
+const parseJsonDocuments = (body: string): unknown[] => {
+  const whole = tryParse(body)
+  return whole.length > 0 ? whole : body.split('\n').flatMap(tryParse)
+}
+
 export interface CaptureThreadsResponseAndCacheCommand {
   /** JSON text that contains Threads posts. */
   body: string
@@ -25,14 +42,11 @@ export class CaptureThreadsResponseAndCache implements AsyncUseCase<
   async process({
     body,
   }: CaptureThreadsResponseAndCacheCommand): Promise<UnsafeTask> {
-    let data: unknown
-    try {
-      data = JSON.parse(body)
-    } catch (error) {
-      return error as Error
-    }
+    const documents = parseJsonDocuments(body)
+    if (documents.length === 0)
+      return new SyntaxError('Threads response is not JSON')
 
-    const posts = parseThreadsPosts(data).filter(post => post.hasMedia)
+    const posts = parseThreadsPosts(documents).filter(post => post.hasMedia)
     if (posts.length === 0) return undefined
 
     // eslint-disable-next-line no-console

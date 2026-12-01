@@ -4,13 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { BUTTON_CLASS, makeHarvestButton } from './button'
-import {
-  POST_CONTAINER,
-  findActionBar,
-  getPostRef,
-  hasMedia,
-  isPostPage,
-} from './post'
+import { POST_CONTAINER, findActionBar, getPostRef, hasMedia } from './post'
 
 const addButton = (container: Element) => {
   if (!hasMedia(container)) return
@@ -26,11 +20,11 @@ const addButton = (container: Element) => {
 }
 
 /**
- * Add a download button to every post with media on a post page.
+ * Add a download button to every post with media on the page: a post page,
+ * the feed, a profile or search results.
  * Posts already done are skipped, so it is safe to run again.
  */
 export const addHarvestButtons = (root: ParentNode = document) => {
-  if (!isPostPage()) return
   root.querySelectorAll(POST_CONTAINER).forEach(addButton)
 }
 

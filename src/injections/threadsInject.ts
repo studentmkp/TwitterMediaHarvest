@@ -8,8 +8,38 @@ import { ThreadsEvent } from '../contentScript/threads/event'
 /** The server renders the page data into these JSON scripts. */
 const DATA_SCRIPT = 'script[type="application/json"][data-sjs]'
 
-/** Only scripts with media are worth sending. */
+/** Only bodies with media are worth sending. */
 const POST_MARKER = '"media_type"'
+
+/**
+ * Paths of the GraphQL requests the Threads web app makes as the user
+ * scrolls a feed, a profile or search results.
+ */
+export const enum ThreadsGraphqlPath {
+  Query = '/graphql/query',
+  Api = '/api/graphql',
+}
+
+const graphqlPaths: ReadonlySet<string> = new Set([
+  ThreadsGraphqlPath.Query,
+  ThreadsGraphqlPath.Api,
+])
+
+/** Never throws, so the page's own requests are never broken. */
+export const isThreadsGraphqlUrl = (url: unknown): boolean => {
+  try {
+    return graphqlPaths.has(new URL(String(url), location.href).pathname)
+  } catch {
+    return false
+  }
+}
+
+const dispatchResponse = (body: string) => {
+  if (!body.includes(POST_MARKER)) return
+  document.dispatchEvent(
+    new CustomEvent(ThreadsEvent.Response, { detail: { body } })
+  )
+}
 
 export const collectPostData = (root: ParentNode = document): string[] =>
   [...root.querySelectorAll<HTMLScriptElement>(DATA_SCRIPT)]
@@ -17,10 +47,46 @@ export const collectPostData = (root: ParentNode = document): string[] =>
     .filter(body => body.includes(POST_MARKER))
 
 export const dispatchPostData = (root: ParentNode = document) => {
-  for (const body of collectPostData(root))
-    document.dispatchEvent(
-      new CustomEvent(ThreadsEvent.Response, { detail: { body } })
-    )
+  collectPostData(root).forEach(dispatchResponse)
+}
+
+/*
+ * Responses are only read, never requested: the page sends its own requests
+ * and this script sends none.
+ */
+
+function captureXhrResponse(this: XMLHttpRequest) {
+  if (this.status !== 200) return
+  if (this.responseType !== '' && this.responseType !== 'text') return
+  dispatchResponse(this.responseText)
+}
+
+XMLHttpRequest.prototype.open = new Proxy(XMLHttpRequest.prototype.open, {
+  apply(target, thisArg: XMLHttpRequest, args: [string, string | URL]) {
+    if (isThreadsGraphqlUrl(args[1]))
+      thisArg.addEventListener('load', captureXhrResponse)
+    else thisArg.removeEventListener('load', captureXhrResponse)
+    return Reflect.apply(target, thisArg, args)
+  },
+})
+
+const urlOf = (input: RequestInfo | URL): unknown =>
+  input instanceof Request ? input.url : input
+
+if (typeof window.fetch === 'function') {
+  window.fetch = new Proxy(window.fetch, {
+    apply(target, thisArg, args: Parameters<typeof fetch>) {
+      const response: Promise<Response> = Reflect.apply(target, thisArg, args)
+
+      if (isThreadsGraphqlUrl(urlOf(args[0])))
+        response
+          .then(res => (res.status === 200 ? res.clone().text() : ''))
+          .then(dispatchResponse)
+          .catch(() => undefined)
+
+      return response
+    },
+  })
 }
 
 if (document.readyState === 'loading') {
