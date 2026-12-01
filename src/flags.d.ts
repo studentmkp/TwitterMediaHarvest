@@ -10,3 +10,5 @@ declare const __CHROMIUM__: boolean
 declare const __SAFARI__: boolean
 declare const __LOGGING__: boolean
 declare const __METRICS__: boolean
+/** Fork build: disables syncing usage statistics to the upstream backend. */
+declare const __FORK__: boolean

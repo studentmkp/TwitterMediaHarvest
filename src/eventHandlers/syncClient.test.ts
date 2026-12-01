@@ -101,4 +101,34 @@ describe('unit test for handler to sync client', () => {
     ).rejects.toBe(error)
     expect(release).toHaveBeenCalledOnce()
   })
+
+  describe('__FORK__ build flag', () => {
+    const globals = globalThis as unknown as { __FORK__: boolean }
+    const originalFlag = globals.__FORK__
+
+    afterEach(() => {
+      globals.__FORK__ = originalFlag
+    })
+
+    it.each([
+      { name: 'skips syncing in a fork build', isFork: true, synced: false },
+      { name: 'syncs in an upstream build', isFork: false, synced: true },
+    ])('$name', async ({ isFork, synced }) => {
+      globals.__FORK__ = isFork
+      const { acquire: lockCtx } = makeAcquirer(lock)
+      const handler = syncClient(lockCtx)(clientRepo)
+
+      jest
+        .spyOn(clientRepo, 'get')
+        .mockResolvedValue({ value: generateClient(0), error: undefined })
+      const mockSync = jest
+        .spyOn(clientRepo, 'sync')
+        .mockImplementation(jest.fn())
+
+      await handler(new TestEvent('download:status:completed'), publisher)
+
+      expect(mockSync).toHaveBeenCalledTimes(synced ? 1 : 0)
+      expect(lockCtx).toHaveBeenCalledTimes(synced ? 1 : 0)
+    })
+  })
 })

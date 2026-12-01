@@ -11,6 +11,9 @@ export const syncClient =
   (acquireLock: LockAcquirer) =>
   (clientRepo: IClientRepository): DomainEventHandler<IDomainEvent> =>
   async (_, publisher) => {
+    // Fork builds must not send usage statistics to the upstream backend.
+    if (__FORK__) return
+
     let events: IDomainEvent[]
     {
       await using handle = await acquireLock()
