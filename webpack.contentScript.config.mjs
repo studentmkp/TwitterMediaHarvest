@@ -15,6 +15,8 @@ export default (env, argv) => {
     entry: {
       main: resolve('./src/contentScript/main.ts'),
       inject: resolve('./src/injections/injectFetch.ts'),
+      'threads-main': resolve('./src/contentScript/threadsMain.ts'),
+      'threads-inject': resolve('./src/injections/threadsInject.ts'),
     },
     plugins: [new MiniCssExtractPlugin()],
     module: {
