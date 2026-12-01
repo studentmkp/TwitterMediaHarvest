@@ -44,4 +44,10 @@ export type Post = MediaItem & {
   user: User
   caption?: { text?: string | null } | null
   carousel_media?: MediaItem[] | null
+  text_post_app_info?: {
+    share_info?: {
+      /** Set on a repost: the post that was reposted. */
+      reposted_post?: unknown
+    } | null
+  } | null
 }

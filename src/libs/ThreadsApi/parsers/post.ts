@@ -116,10 +116,19 @@ const sourceOf = (
   }
 }
 
-const mediaItemsOf = (post: Post): MediaItem[] =>
-  post.media_type === ThreadsMediaCode.Carousel
+/**
+ * A repost shows a copy of the original's thumbnail. Its media are those of
+ * the original post, which is parsed on its own.
+ */
+const isRepost = (post: Post) =>
+  Boolean(post.text_post_app_info?.share_info?.reposted_post)
+
+const mediaItemsOf = (post: Post): MediaItem[] => {
+  if (isRepost(post)) return []
+  return post.media_type === ThreadsMediaCode.Carousel
     ? (post.carousel_media ?? [])
     : [post]
+}
 
 const parseMedias = (post: Post): ThreadsMedia[] =>
   mediaItemsOf(post).flatMap((item, index) => {

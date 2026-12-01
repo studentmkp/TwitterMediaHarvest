@@ -8,16 +8,21 @@ import { CaptureThreadsResponseAndCache } from './captureThreadsResponseAndCache
 import fs from 'node:fs'
 import path from 'node:path'
 
-const readTestData = (shortcode: string) =>
+const readFixture = (name: string) =>
   fs
     .readFileSync(
       path.resolve(
         __dirname,
         '../libs/ThreadsApi/parsers/test-data',
-        `post-${shortcode}.json`
+        `${name}.json`
       )
     )
     .toString()
+
+const readTestData = (shortcode: string) => readFixture(`post-${shortcode}`)
+
+/** One JSON document per line, as a streamed GraphQL response sends them. */
+const oneLine = (body: string) => JSON.stringify(JSON.parse(body))
 
 const textPost = JSON.stringify({
   pk: '1',
@@ -49,6 +54,44 @@ describe('CaptureThreadsResponseAndCache', () => {
 
     const saved = saveAll.mock.calls[0]!.map(post => post.shortcode)
     expect(saved).toContain(shortcode)
+  })
+
+  it.each([
+    {
+      name: 'home feed',
+      body: readFixture('graphql-home-feed'),
+      expected: ['DgZvjmYknMc'],
+    },
+    {
+      name: 'search results',
+      body: readFixture('graphql-search'),
+      expected: ['DgZytDKmKGj', 'DfPnU6XjVJL', 'DgZsrcEm9Ge'],
+    },
+    {
+      name: 'profile reposts',
+      body: readFixture('graphql-profile-reposts'),
+      expected: ['CylrUVnrFbi', 'CwP2yyiL15R'],
+    },
+    {
+      name: 'streamed response',
+      body: [
+        oneLine(readFixture('graphql-home-feed')),
+        oneLine(readFixture('graphql-profile-reposts')),
+        '',
+      ].join('\n'),
+      expected: ['DgZvjmYknMc', 'CylrUVnrFbi', 'CwP2yyiL15R'],
+    },
+    {
+      name: 'streamed response with a broken line',
+      body: [oneLine(readFixture('graphql-home-feed')), '{"data":'].join('\n'),
+      expected: ['DgZvjmYknMc'],
+    },
+  ])('caches the posts with media of a $name', async ({ body, expected }) => {
+    const saveAll = jest.spyOn(cache, 'saveAll').mockResolvedValue(undefined)
+
+    await expect(useCase.process({ body })).resolves.toBeUndefined()
+
+    expect(saveAll.mock.calls[0]!.map(post => post.shortcode)).toEqual(expected)
   })
 
   it('does not cache posts without media', async () => {
