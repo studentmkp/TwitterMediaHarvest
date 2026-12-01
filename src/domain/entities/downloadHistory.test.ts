@@ -1,5 +1,7 @@
+import MediaType from '#enums/mediaType'
 import Platform from '#enums/platform'
-import { DownloadHistoryId } from './downloadHistory'
+import { generateTweetUser } from '#utils/test/tweetUser'
+import { DownloadHistory, DownloadHistoryId } from './downloadHistory'
 
 describe('unit test for download history id', () => {
   it.each([
@@ -17,5 +19,34 @@ describe('unit test for download history id', () => {
     },
   ])('$name', ({ platform, postId, expected }) => {
     expect(DownloadHistoryId.fromPost(platform, postId).value).toBe(expected)
+  })
+})
+
+describe('unit test for download history', () => {
+  it.each([
+    {
+      name: 'gives the bare tweet id for x',
+      platform: Platform.X,
+      postId: '1145141919810',
+    },
+    {
+      name: 'strips the platform prefix for threads',
+      platform: Platform.Threads,
+      postId: 'C8abcXYZ',
+    },
+  ])('$name', ({ platform, postId }) => {
+    const history = new DownloadHistory(
+      DownloadHistoryId.fromPost(platform, postId),
+      {
+        platform,
+        downloadTime: new Date(),
+        hashtags: [],
+        mediaType: MediaType.Image,
+        tweetTime: new Date(),
+        tweetUser: generateTweetUser(),
+      }
+    )
+
+    expect(history.postId).toBe(postId)
   })
 })

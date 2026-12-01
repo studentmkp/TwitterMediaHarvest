@@ -10,6 +10,7 @@ import type { Filter } from '#domain/useCases/searchDownloadHistory'
 import type { SearchTweetIdsByHashTags } from '#domain/useCases/searchTweetIdsByHashtags'
 import type { DownloadHistoryTweetUser } from '#domain/valueObjects/downloadHistoryTweetUser'
 import type MediaType from '#enums/mediaType'
+import type Platform from '#enums/platform'
 import { setDuration } from '#helpers/time'
 import { isErrorResult, toSuccessResult } from '#utils/result'
 import type { AsyncUseCase } from '../domain/useCases/base'
@@ -23,6 +24,9 @@ export type User = {
 
 export type DownloadHistoryInfo = {
   id: string
+  /** Tweet id on X, shortcode on Threads. */
+  postId: string
+  platform: Platform
   user: User
   mediaType: MediaType
   thumbnail?: string
@@ -189,6 +193,8 @@ const downloadHistoryToInfo: Factory<
     tweetTime: props.tweetTime,
     mediaType: props.mediaType,
     id: id.value,
+    postId: downloadHistory.postId,
+    platform: props.platform,
   }))
 
 const makeMediaTypeFilter = (expectedMediaType: MediaType | '*'): Filter =>
