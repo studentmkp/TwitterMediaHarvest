@@ -339,7 +339,7 @@ service worker
       → FilenameSetting.makeFilename（共用）→ DownloadTarget（共用）
       → 瀏覽器下載 / aria2 下載（共用）
       → 寫入下載紀錄（platform = threads）
-      快取裡沒有資料 → 跳失敗通知（threads_&lt;code&gt;），請使用者重新整理</code></pre>
+      快取裡沒有資料 → 跳失敗通知（threads_&lt;code&gt;@&lt;username&gt;），請使用者重新整理</code></pre>
 
       <h3>新增的模組</h3>
       <table>
@@ -437,7 +437,7 @@ service worker
         </li>
         <li>
           <code>src/helpers/notificationId.ts</code>：新增
-          <code>threads_&lt;code&gt;</code> 格式
+          <code>threads_&lt;code&gt;@&lt;username&gt;</code> 格式
         </li>
         <li>
           <code>src/infra/useCases/aria2DownloadMediaFile.ts</code>：referrer
@@ -571,7 +571,7 @@ service worker
         </li>
         <li>
           <strong>通知</strong>：通知 ID 用
-          <code>threads_&lt;shortcode&gt;</code>，點通知時在新分頁打開那篇貼文。
+          <code>threads_&lt;shortcode&gt;@&lt;username&gt;</code>（帶上 username，快取沒有資料時點通知也能組出貼文網址；shortcode 和 username 都不含 <code>@</code>），點通知時在新分頁打開那篇貼文。
         </li>
       </ul>
 
@@ -797,7 +797,7 @@ service worker
           <td>Q23</td>
           <td>通知</td>
           <td>
-            新增 <code>threads_&lt;code&gt;</code> 格式的通知 ID，和對應的
+            新增 <code>threads_&lt;code&gt;@&lt;username&gt;</code> 格式的通知 ID，和對應的
             handler
           </td>
         </tr>
