@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-11-29 17:52+0800\n"
+"POT-Creation-Date: 2026-12-01 17:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -333,17 +333,17 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "ou"
 
-#: src/pages/components/GeneralOptions.tsx:230
+#: src/pages/components/GeneralOptions.tsx:235
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "Perguntar onde guardar os ficheiros."
 
-#: src/pages/components/GeneralOptions.tsx:280
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "Criar subpasta"
 
-#: src/pages/components/GeneralOptions.tsx:282
+#: src/pages/components/GeneralOptions.tsx:287
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
@@ -352,17 +352,17 @@ msgstr ""
 "Criar uma subpasta dentro da pasta de transferências predefinida. As "
 "subpastas podem ser separadas com \"/\"."
 
-#: src/pages/components/GeneralOptions.tsx:247
+#: src/pages/components/GeneralOptions.tsx:252
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "Padrão do nome do ficheiro"
 
-#: src/pages/components/GeneralOptions.tsx:321
+#: src/pages/components/GeneralOptions.tsx:326
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "Agrupar ficheiros"
 
-#: src/pages/components/GeneralOptions.tsx:322
+#: src/pages/components/GeneralOptions.tsx:327
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "Agrupar ficheiros pelo atributo selecionado."
@@ -379,7 +379,7 @@ msgstr ""
 "Padrão inválido. O padrão tem de incluir `ID do tweet` + `N.º de série` ou "
 "`Hash`."
 
-#: src/pages/components/GeneralOptions.tsx:231
+#: src/pages/components/GeneralOptions.tsx:236
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
@@ -388,22 +388,22 @@ msgstr ""
 "Mostrar ou não a janela de seleção de ficheiro ao iniciar a transferência. "
 "Recomenda-se desativar esta opção."
 
-#: src/pages/components/GeneralOptions.tsx:248
+#: src/pages/components/GeneralOptions.tsx:253
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "Pode escolher que informações incluir no nome do ficheiro."
 
-#: src/pages/components/GeneralOptions.tsx:405
+#: src/pages/components/GeneralOptions.tsx:410
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "Repor"
 
-#: src/pages/components/GeneralOptions.tsx:413
+#: src/pages/components/GeneralOptions.tsx:418
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "Guardar"
 
-#: src/pages/components/GeneralOptions.tsx:330
+#: src/pages/components/GeneralOptions.tsx:335
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -438,6 +438,11 @@ msgstr "Data_hora_da_transferência"
 msgctxt "options:general:filenameToken"
 msgid "Hash"
 msgstr "Hash"
+
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Platform"
+msgstr "Plataforma"
 
 #: src/pages/components/GeneralOptions.tsx:75
 msgctxt "options:general:filenameToken"

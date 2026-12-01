@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-11-29 17:52+0800\n"
+"POT-Creation-Date: 2026-12-01 17:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -318,34 +318,34 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "或"
 
-#: src/pages/components/GeneralOptions.tsx:230
+#: src/pages/components/GeneralOptions.tsx:235
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "是否在下载时询问保存位置。"
 
-#: src/pages/components/GeneralOptions.tsx:280
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "创建子文件夹"
 
-#: src/pages/components/GeneralOptions.tsx:282
+#: src/pages/components/GeneralOptions.tsx:287
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
 "can be separated with \"/\"."
 msgstr "在默认下载目录下创建子文件夹。使用 \"/\" 分隔多个子目录。"
 
-#: src/pages/components/GeneralOptions.tsx:247
+#: src/pages/components/GeneralOptions.tsx:252
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "文件名模板"
 
-#: src/pages/components/GeneralOptions.tsx:321
+#: src/pages/components/GeneralOptions.tsx:326
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "分组文件"
 
-#: src/pages/components/GeneralOptions.tsx:322
+#: src/pages/components/GeneralOptions.tsx:327
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "按选定属性分组文件。"
@@ -360,29 +360,29 @@ msgctxt "options:general"
 msgid "Invalid pattern. The pattern must include `Tweet ID` + `Serial` or `Hash`."
 msgstr "无效的模板。模板必须包含 `推文 ID` + `序列号` 或 `Hash`。"
 
-#: src/pages/components/GeneralOptions.tsx:231
+#: src/pages/components/GeneralOptions.tsx:236
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
 "disable this option."
 msgstr "是否在触发下载时显示文件选择器。建议关闭此选项。"
 
-#: src/pages/components/GeneralOptions.tsx:248
+#: src/pages/components/GeneralOptions.tsx:253
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "选择要包含在文件名中的信息。"
 
-#: src/pages/components/GeneralOptions.tsx:405
+#: src/pages/components/GeneralOptions.tsx:410
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "重置"
 
-#: src/pages/components/GeneralOptions.tsx:413
+#: src/pages/components/GeneralOptions.tsx:418
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "保存"
 
-#: src/pages/components/GeneralOptions.tsx:330
+#: src/pages/components/GeneralOptions.tsx:335
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -417,6 +417,11 @@ msgstr "下载_日期时间"
 msgctxt "options:general:filenameToken"
 msgid "Hash"
 msgstr "Hash"
+
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Platform"
+msgstr "平台"
 
 #: src/pages/components/GeneralOptions.tsx:75
 msgctxt "options:general:filenameToken"

@@ -1,6 +1,8 @@
 import PatternToken from '#enums/patternToken'
+import Platform from '#enums/platform'
 import { generateTweetMediaFile } from '#utils/test/tweetMediaFile'
 import { AggregationToken, FilenameSetting } from './filenameSetting'
+import type { NamableMediaFile } from './namableMediaFile'
 import { faker } from '@faker-js/faker/locale/en'
 
 describe('unit test for filename settings', () => {
@@ -179,6 +181,75 @@ describe('unit test for filename settings', () => {
     expect(filename).toBe(
       `${screenName}-${tweetId}-${String(serial).padStart(2, '0')}${ext}`
     )
+  })
+
+  it.each([
+    {
+      name: '{platform} alone',
+      pattern: [PatternToken.Platform, PatternToken.Hash],
+      expected: `x-${mediaFile.hash}${ext}`,
+    },
+    {
+      name: '{platform} mixed with other tokens',
+      pattern: [
+        PatternToken.Platform,
+        PatternToken.Account,
+        PatternToken.TweetId,
+        PatternToken.Serial,
+      ],
+      expected: `x-${screenName}-${tweetId}-${padTwo(serial)}${ext}`,
+    },
+  ])('fills $name with `x` for X media', ({ pattern, expected }) => {
+    const filenameSetting = new FilenameSetting({
+      ...baseSettings,
+      filenamePattern: pattern,
+    })
+
+    expect(filenameSetting.makeFilename(mediaFile, { noDir: true })).toBe(
+      expected
+    )
+  })
+
+  describe('accepts any NamableMediaFile', () => {
+    const namable: NamableMediaFile = {
+      account: 'someone',
+      accountId: '42',
+      postId: 'C8abcXYZ',
+      serial: 3,
+      hash: 'cdnfilename',
+      ext: '.mp4',
+      createdAt: new Date(2024, 0, 2, 3, 4, 5),
+      platform: Platform.Threads,
+    }
+
+    it.each([
+      {
+        name: 'platform, account, post id and serial',
+        pattern: [
+          PatternToken.Platform,
+          PatternToken.Account,
+          PatternToken.TweetId,
+          PatternToken.Serial,
+        ],
+        expected: 'sub/someone/threads-someone-C8abcXYZ-03.mp4',
+      },
+      {
+        name: 'account id, hash and post datetime',
+        pattern: [
+          PatternToken.AccountId,
+          PatternToken.Hash,
+          PatternToken.TweetDatetime,
+        ],
+        expected: 'sub/someone/42-cdnfilename-20240102030405.mp4',
+      },
+    ])('$name', ({ pattern, expected }) => {
+      const filenameSetting = new FilenameSetting({
+        ...baseSettings,
+        filenamePattern: pattern,
+      })
+
+      expect(filenameSetting.makeFilename(namable)).toBe(expected)
+    })
   })
 
   it('should handle empty filename pattern', () => {
