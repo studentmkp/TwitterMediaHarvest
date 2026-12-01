@@ -8,6 +8,7 @@ import {
   DownloadHistoryId,
 } from '#domain/entities/downloadHistory'
 import type { Tweet } from '#domain/valueObjects/tweet'
+import Platform from '#enums/platform'
 import type { Factory } from './base'
 
 export const tweetToDownloadHistory: Factory<
@@ -25,8 +26,9 @@ export const tweetToDownloadHistory: Factory<
     createdAt: props.createdAt,
   }))
 
-  const downloadHistoryId = new DownloadHistoryId(id)
+  const downloadHistoryId = DownloadHistoryId.fromPost(Platform.X, id)
   return new DownloadHistory(downloadHistoryId, {
+    platform: Platform.X,
     mediaType: tweet.mediaType,
     downloadTime: new Date(),
     hashtags: hashtags,

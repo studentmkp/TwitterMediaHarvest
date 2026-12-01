@@ -18,6 +18,7 @@ export const downloadHistoryToIDBItem: Factory<
     ...props.tweetUser.mapBy(props => props),
     hashtags: new Set(props.hashtags ?? []),
     mediaType: props.mediaType,
+    platform: props.platform,
     tweetId: id.value,
     tweetTime: props.tweetTime,
     downloadTime: props.downloadTime,
@@ -30,6 +31,7 @@ export const dbItemToDownloadHistory: Factory<
 > = item => {
   const id = new DownloadHistoryId(item.tweetId)
   const history = new DownloadHistory(id, {
+    platform: item.platform,
     downloadTime: item.downloadTime,
     // Old history item might be lack of hashtags, provide an emptry set as fallback.
     hashtags: Array.from(item.hashtags ?? makeHashtagSet()),
@@ -55,6 +57,7 @@ export const downloadHistoryDBItemToProtableHistoryItem: Factory<
     // Old history item might be lack of hashtags, provide an emptry set as fallback.
     hashtags: Array.from(item.hashtags ?? makeHashtagSet()),
     mediaType: item.mediaType,
+    platform: item.platform,
     screenName: item.screenName,
     thumbnail: item.thumbnail ?? '',
     tweetId: item.tweetId,

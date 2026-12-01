@@ -1,4 +1,5 @@
 import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
 import { downloadIDB } from '#libs/idb/download/db'
 import type { DownloadHistoryItem } from '#libs/idb/download/schema'
 import { SearchDownloadHistoryFromIDB } from './searchDownloadHistoryFromIDB'
@@ -15,6 +16,7 @@ describe('integrated test for searching download history from indexedDB.', () =>
         downloadTime: faker.date.recent(),
         hashtags: new Set(['a', 'b', 'c']),
         mediaType: MediaType.Mixed,
+        platform: Platform.X,
         thumbnail: faker.image.url(),
         tweetId: '1',
         tweetTime: faker.date.recent(),

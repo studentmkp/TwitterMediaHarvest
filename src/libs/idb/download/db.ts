@@ -7,6 +7,7 @@ import { BaseIDB, type IDBMirgration, versionRange } from '../base'
 import migrate1 from './migrations/version1'
 import migrate2 from './migrations/version2'
 import migrate3 from './migrations/version3'
+import migrate4 from './migrations/version4'
 import type { DownloadDBSchema, DownloadDBVersion } from './schema'
 
 export class DownloadIDB extends BaseIDB<DownloadDBSchema, DownloadDBVersion> {
@@ -20,9 +21,10 @@ const migrations: Map<
   [1, migrate1],
   [2, migrate2],
   [3, migrate3],
+  [4, migrate4],
 ])
 
-export const downloadIDB = new DownloadIDB(3).onUpgrade(
+export const downloadIDB = new DownloadIDB(4).onUpgrade(
   (database, oldVersion, newVersion, transaction, event) => {
     for (const version of versionRange<DownloadDBVersion>(
       oldVersion,

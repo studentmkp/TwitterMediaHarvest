@@ -1,3 +1,8 @@
+import {
+  DownloadHistory,
+  DownloadHistoryId,
+} from '#domain/entities/downloadHistory'
+import Platform from '#enums/platform'
 import { downloadIDB } from '#libs/idb/download/db'
 import { generateDownloadHistory } from '#utils/test/downloadHistory'
 import { generateDownloadHistoryItem } from '#utils/test/downloadHistoryItem'
@@ -58,4 +63,58 @@ describe('unit test for indexedDB portable download history repository', () => {
     )
     expect(hashtags).toContain('beast')
   })
+  it.each([
+    { name: 'x', platform: Platform.X, tweetId: '1145141919810' },
+    {
+      name: 'threads',
+      platform: Platform.Threads,
+      tweetId: 'threads:C8abcXYZ',
+    },
+  ])(
+    'should include platform $name in exported items',
+    async ({ platform, tweetId }) => {
+      const { tx, completeTx } = await downloadIDB.prepareTransaction(
+        'history',
+        'readwrite'
+      )
+      tx.objectStore('history').put({
+        ...generateDownloadHistoryItem(),
+        tweetId,
+        platform,
+      })
+      await completeTx()
+
+      const { value: exported, error } = await repo.export(blob => blob.text())
+
+      expect(error).toBeUndefined()
+      expect(JSON.parse(exported as string).items).toContainEqual(
+        expect.objectContaining({ tweetId, platform })
+      )
+    }
+  )
+
+  it.each([
+    { name: 'x', platform: Platform.X, postId: '1145141919810' },
+    { name: 'threads', platform: Platform.Threads, postId: 'C8abcXYZ' },
+  ])(
+    'should keep platform $name when importing history',
+    async ({ platform, postId }) => {
+      const id = DownloadHistoryId.fromPost(platform, postId)
+      const history = generateDownloadHistory().mapBy(
+        (_, props) => new DownloadHistory(id, { ...props, platform })
+      )
+
+      const importError = await repo.import([history])
+
+      expect(importError).toBeUndefined()
+      const client = await downloadIDB.connect()
+      const keys = await client.getAllKeysFromIndex(
+        'history',
+        'byPlatform',
+        platform
+      )
+      client.close()
+      expect(keys).toContain(id.value)
+    }
+  )
 })
