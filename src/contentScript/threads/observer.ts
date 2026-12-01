@@ -3,7 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { BUTTON_CLASS, makeHarvestButton } from './button'
+import {
+  BUTTON_CLASS,
+  checkHarvestButtonStatus,
+  makeHarvestButton,
+} from './button'
 import { POST_CONTAINER, findActionBar, getPostRef, hasMedia } from './post'
 
 const addButton = (container: Element) => {
@@ -16,7 +20,9 @@ const addButton = (container: Element) => {
   const sampleSlot = bar.lastElementChild
   if (!ref || !sampleSlot) return
 
-  bar.appendChild(makeHarvestButton(sampleSlot, ref))
+  const button = makeHarvestButton(sampleSlot, ref)
+  bar.appendChild(button)
+  checkHarvestButtonStatus(button, ref)
 }
 
 /**
