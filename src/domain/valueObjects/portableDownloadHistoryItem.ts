@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import MediaType from '#enums/mediaType'
+import type Platform from '#enums/platform'
 import { ValueObject } from './base'
 
 export type V5PortableDownloadHistoryItemProps = {
@@ -16,6 +17,8 @@ export type V5PortableDownloadHistoryItemProps = {
   thumbnail: string
   userId: string
   hashtags: string[]
+  /** Optional so that files exported before Threads support stay importable. Absent means X. */
+  platform?: Platform
 }
 
 export class V5PortableDownloadHistoryItem extends ValueObject<V5PortableDownloadHistoryItemProps> {}

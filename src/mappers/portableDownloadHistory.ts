@@ -11,6 +11,7 @@ import type { Factory } from '#domain/factories/base'
 import { DownloadHistoryTweetUser } from '#domain/valueObjects/downloadHistoryTweetUser'
 import type { V5PortableHistory } from '#domain/valueObjects/portableDownloadHistory'
 import { V5PortableDownloadHistoryItem } from '#domain/valueObjects/portableDownloadHistoryItem'
+import Platform from '#enums/platform'
 
 export const v5PortableDownloadHistoryToDownloadHistories: Factory<
   V5PortableHistory,
@@ -27,6 +28,7 @@ export const v5PortableDownloadHistoryItemToDownloadHistory: Factory<
   portableDownloadHistoryItem.mapBy(
     props =>
       new DownloadHistory(new DownloadHistoryId(props.tweetId), {
+        platform: props.platform ?? Platform.X,
         downloadTime: props.downloadTime,
         hashtags: props.hashtags,
         mediaType: props.mediaType,

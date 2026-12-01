@@ -5,9 +5,10 @@
  */
 import type ConflictAction from '#enums/ConflictAction'
 import type MediaType from '#enums/mediaType'
+import type Platform from '#enums/platform'
 import type { DBSchema } from 'idb'
 
-export type DownloadDBVersion = 1 | 2 | 3
+export type DownloadDBVersion = 1 | 2 | 3 | 4
 
 export interface DownloadDBSchema extends DBSchema {
   record: {
@@ -21,6 +22,7 @@ export interface DownloadDBSchema extends DBSchema {
       byUserName: string[]
       byTweetTime: Date
       byDownloadTime: Date
+      byPlatform: Platform
     }
   }
   hashtag: {
@@ -30,7 +32,13 @@ export interface DownloadDBSchema extends DBSchema {
 }
 
 export type DownloadHistoryItem = {
+  /**
+   * Download history key.
+   * X keeps the bare tweet id; other platforms are prefixed (e.g. `threads:<shortcode>`).
+   * @see DownloadHistoryId.fromPost
+   */
   tweetId: string
+  platform: Platform
   userId: string
   displayName: string
   screenName: string

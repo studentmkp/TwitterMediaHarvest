@@ -1,4 +1,5 @@
 import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
 import type { DownloadHistoryItem } from '#libs/idb/download/schema'
 import { faker } from '@faker-js/faker/locale/en'
 
@@ -13,6 +14,7 @@ export const generateDownloadHistoryItem = (): DownloadHistoryItem => ({
     MediaType.Video,
   ]),
   thumbnail: faker.image.url(),
+  platform: Platform.X,
   tweetId: '1',
   tweetTime: faker.date.recent(),
   userId: faker.string.numeric(),
