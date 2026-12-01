@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-11-29 17:52+0800\n"
+"POT-Creation-Date: 2026-12-01 17:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -336,17 +336,17 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "oder"
 
-#: src/pages/components/GeneralOptions.tsx:230
+#: src/pages/components/GeneralOptions.tsx:235
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "Fragen, wo Dateien gespeichert werden sollen."
 
-#: src/pages/components/GeneralOptions.tsx:280
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "Unterordner erstellen"
 
-#: src/pages/components/GeneralOptions.tsx:282
+#: src/pages/components/GeneralOptions.tsx:287
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
@@ -355,17 +355,17 @@ msgstr ""
 "Unterordner im Standard-Downloadverzeichnis erstellen. Unterordner können "
 "mit '/' getrennt werden."
 
-#: src/pages/components/GeneralOptions.tsx:247
+#: src/pages/components/GeneralOptions.tsx:252
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "Dateinamensmuster"
 
-#: src/pages/components/GeneralOptions.tsx:321
+#: src/pages/components/GeneralOptions.tsx:326
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "Dateien gruppieren"
 
-#: src/pages/components/GeneralOptions.tsx:322
+#: src/pages/components/GeneralOptions.tsx:327
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "Dateien nach dem ausgewählten Attribut gruppieren."
@@ -382,7 +382,7 @@ msgstr ""
 "Ungültiges Muster. Das Muster muss `Tweet ID` + `Serial` oder `Hash` "
 "enthalten."
 
-#: src/pages/components/GeneralOptions.tsx:231
+#: src/pages/components/GeneralOptions.tsx:236
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
@@ -391,24 +391,24 @@ msgstr ""
 "Beim Auslösen des Downloads den Dateiauswahl-Dialog anzeigen oder nicht. Es "
 "wird empfohlen, diese Option zu deaktivieren."
 
-#: src/pages/components/GeneralOptions.tsx:248
+#: src/pages/components/GeneralOptions.tsx:253
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr ""
 "Sie können auswählen, welche Informationen im Dateinamen enthalten sein "
 "sollen."
 
-#: src/pages/components/GeneralOptions.tsx:405
+#: src/pages/components/GeneralOptions.tsx:410
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: src/pages/components/GeneralOptions.tsx:413
+#: src/pages/components/GeneralOptions.tsx:418
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "Speichern"
 
-#: src/pages/components/GeneralOptions.tsx:330
+#: src/pages/components/GeneralOptions.tsx:335
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -443,6 +443,11 @@ msgstr "Download_DatumZeit"
 msgctxt "options:general:filenameToken"
 msgid "Hash"
 msgstr "Hash"
+
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Platform"
+msgstr "Plattform"
 
 #: src/pages/components/GeneralOptions.tsx:75
 msgctxt "options:general:filenameToken"

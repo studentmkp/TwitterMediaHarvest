@@ -116,6 +116,11 @@ const filenameTokenRecords: ReadonlyArray<PatternTokenRecord> = [
     token: PatternToken.TweetTimestamp,
     testId: 'pattern-token-tweet-timestamp',
   },
+  {
+    localizedName: i18n('Platform', 'options:general:filenameToken'),
+    token: PatternToken.Platform,
+    testId: 'pattern-token-platform',
+  },
 ]
 
 export const TokenPanel = memo(
