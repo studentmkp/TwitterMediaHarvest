@@ -1,6 +1,7 @@
 /**
  * @jest-environment jsdom
  */
+import Platform from '#enums/platform'
 import { MockSearchDownloadHistoryUseCase } from '#mocks/applicationUseCases/searchDownloadHistory'
 import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
 import { MockPortableDownloadHistoryRepo } from '#mocks/repositories/portableDownloadHistory'
@@ -370,6 +371,59 @@ describe('unit test for useDownloadHistory hook', () => {
         expect(importError).toBeDefined()
         expect(mockImport).not.toHaveBeenCalled()
       }
+    })
+
+    it.each([
+      {
+        name: 'treats a file without platform as x',
+        platform: undefined,
+        expected: Platform.X,
+      },
+      { name: 'keeps platform x', platform: 'x', expected: Platform.X },
+      {
+        name: 'keeps platform threads',
+        platform: 'threads',
+        expected: Platform.Threads,
+      },
+    ])('import $name', async ({ platform, expected }) => {
+      const mockImport = jest
+        .spyOn(mockPortableDownloadHistoryRepo, 'import')
+        .mockResolvedValueOnce(undefined)
+      jest
+        .spyOn(mockSearchDownloadHistoryUseCase, 'process')
+        .mockResolvedValue(makeResponse(0))
+      const json = JSON.parse(
+        JSON.stringify(generatePortableV5DownloadHistory(1))
+      )
+      json.items[0].platform = platform
+
+      const { result } = renderWithUseCase(mockSearchDownloadHistoryUseCase)
+      const importError = await result.current.handler.import(
+        JSON.stringify(json)
+      )
+
+      expect(importError).toBeUndefined()
+      const [[history]] = mockImport.mock.calls[0]
+      expect(history.mapBy((_, props) => props.platform)).toBe(expected)
+    })
+
+    it('should reject import with an unknown platform', async () => {
+      const mockImport = jest.spyOn(mockPortableDownloadHistoryRepo, 'import')
+      jest
+        .spyOn(mockSearchDownloadHistoryUseCase, 'process')
+        .mockResolvedValue(makeResponse(0))
+      const json = JSON.parse(
+        JSON.stringify(generatePortableV5DownloadHistory(1))
+      )
+      json.items[0].platform = 'instagram'
+
+      const { result } = renderWithUseCase(mockSearchDownloadHistoryUseCase)
+      const importError = await result.current.handler.import(
+        JSON.stringify(json)
+      )
+
+      expect(importError).toBeDefined()
+      expect(mockImport).not.toHaveBeenCalled()
     })
 
     it('should flag importing while the import is in progress', async () => {

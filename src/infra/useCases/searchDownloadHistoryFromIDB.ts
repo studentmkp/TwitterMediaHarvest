@@ -130,6 +130,7 @@ const downloadHistoryItemToDownloadHistoryEntity: Factory<
   DownloadHistory
 > = item =>
   new DownloadHistory(new DownloadHistoryId(item.tweetId), {
+    platform: item.platform,
     downloadTime: item.downloadTime,
     hashtags: Array.from(item?.hashtags ?? []),
     mediaType: item.mediaType,

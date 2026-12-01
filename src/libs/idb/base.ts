@@ -136,7 +136,11 @@ export const isSupportedIDB = () => {
   )
 }
 
-export type IDBMirgration<SchemaType> = OpenDBCallbacks<SchemaType>['upgrade']
+type UpgradeFn<SchemaType> = NonNullable<OpenDBCallbacks<SchemaType>['upgrade']>
+
+export type IDBMirgration<SchemaType> = (
+  ...args: Parameters<UpgradeFn<SchemaType>>
+) => void | Promise<void>
 
 export function* versionRange<Version extends number>(
   oldVersion: number,
@@ -148,5 +152,38 @@ export function* versionRange<Version extends number>(
     }
   } else {
     yield oldVersion as Version
+  }
+}
+
+export const createUpgradeHandler = <
+  Schema extends DBSchema,
+  Version extends number,
+>(
+  migrations: Map<Version, IDBMirgration<Schema>>
+): UpgradeFn<Schema> => {
+  return async (database, oldVersion, newVersion, transaction, event) => {
+    // Prevent idb's internal transaction.done promise from triggering an
+    // unhandled rejection if the versionchange transaction is aborted.
+    void transaction.done.catch(() => undefined)
+
+    try {
+      for (const version of versionRange<Version>(oldVersion, newVersion)) {
+        const migrate = migrations.get(version)
+        const result = migrate?.(
+          database,
+          oldVersion,
+          newVersion,
+          transaction,
+          event
+        )
+        if (result) await result
+      }
+    } catch {
+      try {
+        transaction.abort()
+      } catch {
+        // Ignore if the versionchange transaction was already aborted or finished.
+      }
+    }
   }
 }
