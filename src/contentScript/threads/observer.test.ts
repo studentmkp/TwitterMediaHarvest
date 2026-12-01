@@ -1,0 +1,80 @@
+/**
+ * @jest-environment jsdom
+ */
+import { BUTTON_CLASS } from './button'
+import { addHarvestButtons, observeThreads } from './observer'
+import { postHtml, quoteHtml } from './test-utils/postHtml'
+import { waitFor } from '@testing-library/dom'
+
+jest.mock(
+  '#assets/icons/twitter-download.svg',
+  () => '<svg viewBox="0 0 24 24"><path></path></svg>'
+)
+
+const setPath = (path: string) => history.replaceState(null, '', path)
+const buttons = () => document.querySelectorAll(`.${BUTTON_CLASS}`)
+
+describe('Threads observer', () => {
+  beforeEach(() => setPath('/@zuck/post/DfaNgswkQPG'))
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it.each([
+    { name: 'image post', html: postHtml(), expected: 1 },
+    { name: 'video post', html: postHtml({ media: 'video' }), expected: 1 },
+    { name: 'text post', html: postHtml({ media: 'none' }), expected: 0 },
+    {
+      name: 'post and replies with media',
+      html: postHtml() + postHtml({ href: '/@a/post/B1' }),
+      expected: 2,
+    },
+    {
+      name: 'post without permalink',
+      html: postHtml({ href: '/@zuck' }),
+      expected: 0,
+    },
+    {
+      name: 'text post quoting a post with media',
+      html: postHtml({ media: 'none', quote: quoteHtml() }),
+      expected: 0,
+    },
+  ])('adds buttons to a $name', ({ html, expected }) => {
+    document.body.innerHTML = html
+    addHarvestButtons()
+    expect(buttons()).toHaveLength(expected)
+  })
+
+  it('appends the button at the end of the action bar', () => {
+    document.body.innerHTML = postHtml()
+    addHarvestButtons()
+    expect(document.querySelector('.bar')!.lastElementChild).toHaveClass(
+      BUTTON_CLASS
+    )
+  })
+
+  it.each([
+    { name: 'home', path: '/' },
+    { name: 'profile', path: '/@zuck' },
+  ])('adds no button on $name', ({ path }) => {
+    setPath(path)
+    document.body.innerHTML = postHtml()
+    addHarvestButtons()
+    expect(buttons()).toHaveLength(0)
+  })
+
+  it('adds one button however often it runs', () => {
+    document.body.innerHTML = postHtml()
+    addHarvestButtons()
+    addHarvestButtons()
+    expect(buttons()).toHaveLength(1)
+  })
+
+  it('adds buttons to posts rendered later', async () => {
+    const observer = observeThreads(document.body)
+    document.body.insertAdjacentHTML('beforeend', postHtml())
+
+    await waitFor(() => expect(buttons()).toHaveLength(1))
+    observer.disconnect()
+  })
+})
