@@ -204,12 +204,6 @@ describe('parseThreadsPosts with GraphQL responses', () => {
         post.taken_at = 'yesterday'
       },
     },
-    {
-      name: 'a carousel item without a media type',
-      corrupt: (post: Record<string, unknown>) => {
-        delete (post.carousel_media as Record<string, unknown>[])[1]!.media_type
-      },
-    },
   ])('skips only $name', ({ corrupt }) => {
     const data = readFixture('graphql-search') as GraphqlFixture
     const node = data.data.searchResults.edges[0]!.node as {
@@ -222,6 +216,47 @@ describe('parseThreadsPosts with GraphQL responses', () => {
       'DgZsrcEm9Ge',
     ])
   })
+
+  it.each([
+    {
+      name: 'without a media type',
+      corrupt: (items: Record<string, unknown>[]) => {
+        delete items[1]!.media_type
+      },
+    },
+    {
+      name: 'that is null',
+      corrupt: (items: unknown[]) => {
+        items[1] = null
+      },
+    },
+  ])(
+    'skips only a carousel item $name and keeps the rest of the post',
+    ({ corrupt }) => {
+      const data = readFixture('graphql-search') as GraphqlFixture
+      const node = data.data.searchResults.edges[0]!.node as {
+        thread: {
+          thread_items: {
+            post: { carousel_media: Record<string, unknown>[] }
+          }[]
+        }
+      }
+      corrupt(node.thread.thread_items[0]!.post.carousel_media)
+
+      const carousel = parseThreadsPosts(data).find(
+        post => post.shortcode === 'DgZytDKmKGj'
+      )
+
+      expect(
+        carousel?.medias.map(media =>
+          media.mapBy(({ index, type }) => ({ index, type }))
+        )
+      ).toEqual([
+        { index: 0, type: ThreadsMediaType.Image },
+        { index: 2, type: ThreadsMediaType.Image },
+      ])
+    }
+  )
 
   it.each([
     { name: 'null', node: null },
