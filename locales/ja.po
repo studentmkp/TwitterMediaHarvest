@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-01 17:12+0800\n"
+"POT-Creation-Date: 2026-12-01 22:01+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Elton Chou <plscd748@gmail.com>\n"
 "Language-Team: \n"
@@ -83,34 +83,42 @@ msgctxt "hook:useExtensionConflictDiagnostic"
 msgid "Scan completed."
 msgstr "スキャンが完了しました。"
 
-#: src/helpers/notificationConfig.ts:125
+#: src/helpers/notificationConfig.ts:145
 msgctxt "notification:download"
 msgid "API Rate limit exceeded."
 msgstr "API 回数制限を超えました。"
 
-#: src/helpers/notificationConfig.ts:72
+#: src/helpers/notificationConfig.ts:73
+#: src/helpers/notificationConfig.ts:98
 msgctxt "notification:download"
 msgid "Download failed"
 msgstr "ダウンロードに失敗しました"
 
-#: src/helpers/notificationConfig.ts:65
+#: src/helpers/notificationConfig.ts:99
+msgctxt "notification:download"
+msgid ""
+"Media in {{account}}({{post-id}}) could not be downloaded. Please refresh "
+"the page and try again."
+msgstr "{{account}}({{post-id}}) のメディアをダウンロードできませんでした。ページを再読み込みしてもう一度お試しください。"
+
+#: src/helpers/notificationConfig.ts:66
 msgctxt "notification:download"
 msgid "Media in {{account}}({{tweet-id}}) download failed."
 msgstr "{{account}}({{tweet-id}}) のメディアのダウンロードに失敗しました。"
 
-#: src/helpers/notificationConfig.ts:124
+#: src/helpers/notificationConfig.ts:144
 msgctxt "notification:download"
 msgid "Too many requests"
 msgstr "リクエストが多すぎます"
 
-#: src/helpers/notificationConfig.ts:209
+#: src/helpers/notificationConfig.ts:229
 msgctxt "notification:filename"
 msgid ""
 "The filename is modified by other extensions, please check extensions' "
 "settings."
 msgstr "ファイルネームが他の拡張に変更されました、他の拡張の設定を確認してください。"
 
-#: src/helpers/notificationConfig.ts:208
+#: src/helpers/notificationConfig.ts:228
 msgctxt "notification:filename"
 msgid "WARNING: Filename is modified"
 msgstr "⚠️ 警告：ファイルネームが変更されました"
@@ -125,22 +133,22 @@ msgctxt "notification:filename:button"
 msgid "Ignore"
 msgstr "無視する"
 
-#: src/helpers/notificationConfig.ts:186
+#: src/helpers/notificationConfig.ts:206
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information"
 msgstr "ツイートの解析に失敗しました"
 
-#: src/helpers/notificationConfig.ts:190
+#: src/helpers/notificationConfig.ts:210
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information. Please report bug to developer."
 msgstr "ツイートの解析に失敗しました。開発者に報告してください。"
 
-#: src/helpers/notificationConfig.ts:234
+#: src/helpers/notificationConfig.ts:254
 msgctxt "notification:quota"
 msgid "Download Quota Warning"
 msgstr "ダウンロード割当の警告"
 
-#: src/helpers/notificationConfig.ts:235
+#: src/helpers/notificationConfig.ts:255
 msgctxt "notification:quota"
 msgid "Remaining quota: {{quota}}. Resets at {{time}}"
 msgstr "残りの割当: {{quota}}。{{time}} にリセットされます。"
@@ -155,42 +163,42 @@ msgctxt "notification:tweet:button"
 msgid "View"
 msgstr "表示"
 
-#: src/helpers/notificationConfig.ts:160
+#: src/helpers/notificationConfig.ts:180
 msgctxt "notification:tweetFetch"
 msgid "Forbidden"
 msgstr "アクセスが禁止されています"
 
-#: src/helpers/notificationConfig.ts:148
+#: src/helpers/notificationConfig.ts:168
 msgctxt "notification:tweetFetch"
 msgid "Please check your login session and your permission."
 msgstr "ログイン状態やツイートの閲覧権限を確認してください。"
 
-#: src/helpers/notificationConfig.ts:176
+#: src/helpers/notificationConfig.ts:196
 msgctxt "notification:tweetFetch"
 msgid "Please contact with developer."
 msgstr "開発者に報告してください。"
 
-#: src/helpers/notificationConfig.ts:134
+#: src/helpers/notificationConfig.ts:154
 msgctxt "notification:tweetFetch"
 msgid "The tweet cannot be found"
 msgstr "該当のツイートのデータが取得できませんでした"
 
-#: src/helpers/notificationConfig.ts:135
+#: src/helpers/notificationConfig.ts:155
 msgctxt "notification:tweetFetch"
 msgid "The tweet might be deleted."
 msgstr "該当のツイートは削除された可能性があります。"
 
-#: src/helpers/notificationConfig.ts:147
+#: src/helpers/notificationConfig.ts:167
 msgctxt "notification:tweetFetch"
 msgid "Unauthorized"
 msgstr "無許可"
 
-#: src/helpers/notificationConfig.ts:173
+#: src/helpers/notificationConfig.ts:193
 msgctxt "notification:tweetFetch"
 msgid "Unknown Error ({{code}})"
 msgstr "不明なエラー ({{code}})"
 
-#: src/helpers/notificationConfig.ts:161
+#: src/helpers/notificationConfig.ts:181
 msgctxt "notification:tweetFetch"
 msgid "Your login session might be expired, please refresh the session."
 msgstr "ログインセッションの有効期限が切れている可能性があります。ページを再読み込みしてください。"
