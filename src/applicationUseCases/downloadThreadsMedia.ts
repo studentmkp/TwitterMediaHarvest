@@ -1,0 +1,99 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+import type { DomainEventPublisher } from '#domain/eventPublisher'
+import { threadsPostToThreadsMediaFiles } from '#domain/factories/threadsPostToThreadsMediaFiles'
+import type {
+  ISettingsRepository,
+  ISettingsVORepository,
+} from '#domain/repositories/settings'
+import type { IThreadsPostCache } from '#domain/repositories/threadsPost'
+import type { AsyncUseCase } from '#domain/useCases/base'
+import type {
+  DownloadMediaFileCommand,
+  DownloadMediaFileUseCaseBuilder,
+} from '#domain/useCases/downloadMediaFile'
+import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
+import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
+import type { ThreadsMediaFile } from '#domain/valueObjects/threadsMediaFile'
+import type { ThreadsPost } from '#domain/valueObjects/threadsPost'
+import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import type { DownloadSettings } from '#schema'
+
+export type DownloadThreadsMediaCommand = {
+  /** Post shortcode. */
+  postId: string
+  username: string
+}
+
+export type InfraProvider = {
+  threadsPostCache: IThreadsPostCache
+  filenameSettingRepo: ISettingsVORepository<FilenameSetting>
+  downloadSettingsRepo: ISettingsRepository<DownloadSettings>
+  /** Threads downloads always go through the browser for now (aria2: #8). */
+  downloaderBuilder: DownloadMediaFileUseCaseBuilder
+  eventPublisher: DomainEventPublisher
+}
+
+/**
+ * Download the media of a Threads post that a page has already loaded
+ * (see `CaptureThreadsResponseAndCache`).
+ */
+export class DownloadThreadsMedia implements AsyncUseCase<
+  DownloadThreadsMediaCommand,
+  boolean
+> {
+  constructor(readonly infra: InfraProvider) {}
+
+  async process(command: DownloadThreadsMediaCommand): Promise<boolean> {
+    const { value: post, error } = await this.infra.threadsPostCache.get(
+      command.postId
+    )
+    // eslint-disable-next-line no-console
+    if (error) console.error(error)
+    if (!post?.hasMedia) return false
+
+    return this.processDownload(command, post)
+  }
+
+  private async processDownload(
+    { postId, username }: DownloadThreadsMediaCommand,
+    post: ThreadsPost
+  ) {
+    const { askWhereToSave } = await this.infra.downloadSettingsRepo.get()
+    const downloader = this.infra.downloaderBuilder({
+      // The downloader still speaks in tweets: its failure notification and
+      // download record follow once Threads has its own (#7).
+      targetTweet: new TweetInfo({ tweetId: postId, screenName: username }),
+      shouldPrompt: askWhereToSave,
+    })
+    const commands = await this.createDownloadCommands(post)
+
+    await Promise.allSettled(
+      commands.map(command => downloader.process(command))
+    )
+    await this.infra.eventPublisher.publishAll(...downloader.events)
+
+    return downloader.isOk
+  }
+
+  private async createDownloadCommands(
+    post: ThreadsPost
+  ): Promise<DownloadMediaFileCommand[]> {
+    const filenameSetting = await this.infra.filenameSettingRepo.get()
+
+    return threadsPostToThreadsMediaFiles(post)
+      .map(mediaFileToDownloadTarget(filenameSetting))
+      .map(target => ({ target }))
+  }
+}
+
+const mediaFileToDownloadTarget =
+  (filenameSetting: FilenameSetting) =>
+  (mediaFile: ThreadsMediaFile): DownloadTarget =>
+    new DownloadTarget({
+      url: mediaFile.source,
+      filename: filenameSetting.makeFilename(mediaFile),
+    })

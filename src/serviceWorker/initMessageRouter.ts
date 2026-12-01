@@ -13,11 +13,14 @@ import {
   featureSettingsRepo,
   filenameSettingsRepo,
   nativeFetchTweetSolution,
+  threadsPostCache,
   tweetResponseCache,
 } from '#provider'
 import captureResponseHandler from './messageHandlers/captureResponse'
+import captureThreadsResponseHandler from './messageHandlers/captureThreadsResponse'
 import checkDownloadHistoryHandler from './messageHandlers/checkDownloadHistory'
 import downloadMessageHandler from './messageHandlers/downloadMediaHandler'
+import downloadThreadsMediaHandler from './messageHandlers/downloadThreadsMedia'
 import { type MessageRouter } from './messageRouter'
 
 const eventPublisher = getEventPublisher()
@@ -51,4 +54,19 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
     .route(
       WebExtAction.CaptureResponse,
       captureResponseHandler({ tweetResponseCache })
+    )
+    .route(
+      WebExtAction.CaptureThreadsResponse,
+      captureThreadsResponseHandler({ threadsPostCache })
+    )
+    .route(
+      WebExtAction.DownloadThreadsMedia,
+      downloadThreadsMediaHandler({
+        threadsPostCache,
+        filenameSettingRepo: filenameSettingsRepo,
+        downloadSettingsRepo,
+        eventPublisher,
+        downloaderBuilder: params =>
+          new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt),
+      })
     )

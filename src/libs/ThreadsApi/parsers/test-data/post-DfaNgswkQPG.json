@@ -1,0 +1,721 @@
+{
+  "require": [
+    [
+      "ScheduledServerJS",
+      "handle",
+      null,
+      [
+        {
+          "__bbox": {
+            "require": [
+              [
+                "RelayPrefetchedStreamCache",
+                "next",
+                [],
+                [
+                  "adp_BarcelonaPostPageTargetQueryRelayPreloader_6b0ea065277517c81202823",
+                  {
+                    "__bbox": {
+                      "complete": true,
+                      "result": {
+                        "data": {
+                          "media": {
+                            "pk": "4024588638696309702",
+                            "id": "4024588638696309702_63055343223",
+                            "logging_info_token": null,
+                            "user": {
+                              "friendship_status": {
+                                "following": false,
+                                "followed_by": false,
+                                "outgoing_request": false,
+                                "is_private": false,
+                                "muting": false,
+                                "blocking": false
+                              },
+                              "pk": "63055343223",
+                              "text_app_last_visited_time": 0,
+                              "profile_pic_url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-19/825322135_17989325280103224_1252773933700107438_n.jpg",
+                              "username": "zuck",
+                              "text_app_active_hosted_live_chat": null,
+                              "has_onboarded_to_text_post_app": true,
+                              "text_post_app_is_private": false,
+                              "interop_messaging_user_fbid": "17906313105103224",
+                              "id": "63055343223",
+                              "is_meta_ai_bot": false,
+                              "full_name": "Mark Zuckerberg",
+                              "transparency_label": null,
+                              "transparency_product": null,
+                              "transparency_product_enabled": false,
+                              "is_verified": true,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null
+                            },
+                            "text_post_app_info": {
+                              "show_header_follow": true,
+                              "is_reply": false,
+                              "id": "XDTTextPostAppMediaInfo:18026590538940911",
+                              "maybe_show_meta_ai_reply_bot_upsell": false,
+                              "best_of_threads_attachment_info": null,
+                              "ultra_carousel_card_type": null,
+                              "is_markup": false,
+                              "hush_info": null,
+                              "attachment_tombstone_info": null,
+                              "profile_update_attachment_info": null,
+                              "chat_quote_attachment_info": null,
+                              "custom_feed_preview_info": null,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null,
+                              "link_preview_attachment": null,
+                              "link_preview_response": null,
+                              "linked_inline_media": null,
+                              "snippet_attachment_info": null,
+                              "search_trend_info_from_link_preview": null,
+                              "game_score_share_info": null,
+                              "public_view_count_card_attachment_info": null,
+                              "community_emoji_update_attachment_info": null,
+                              "community_entity_card_info": null,
+                              "community_champion_card_attachment_info": null,
+                              "community_voting_progress_attachment_info": null,
+                              "community_founding_member_card_attachment_info": null,
+                              "prompt_card_attachment_info": null,
+                              "scorecard_attachment_info": null,
+                              "sport_team_allegiance_card_attachment_info": null,
+                              "stitched_attachment_info": null,
+                              "ama_info": null,
+                              "is_ghost_post": false,
+                              "reply_approval_info": {
+                                "pending_reply_status": null,
+                                "pending_reply_count": null,
+                                "ignored_reply_count": null
+                              },
+                              "share_info": {
+                                "can_quote_attachment": "carousel_not_allowed",
+                                "quoted_attachment_post": null,
+                                "is_reposted_by_viewer": false,
+                                "can_quote_post": true,
+                                "quoted_post": null,
+                                "quoted_attachment_author_attribution_allowed": true,
+                                "quoted_attachment_post_unavailable": false,
+                                "reposted_post": null
+                              },
+                              "tappable_elements": [],
+                              "is_spoiler_media": false,
+                              "self_thread_info": {
+                                "self_thread_length": 1,
+                                "id": "18225323479352064",
+                                "post_position_in_self_thread": 1
+                              },
+                              "is_pinched": false,
+                              "special_effects_enabled_str": "",
+                              "reply_control": "everyone",
+                              "tag_header": {
+                                "display_name": "techthreads",
+                                "id": "18385410463067787",
+                                "is_community": true,
+                                "tag_cluster_name": "Tech Threads",
+                                "name": "techthreads",
+                                "community_favicon_url": "https://scontent.xx.fbcdn.net/v/t1.6435-9/722664166_18564344830067787_7601023918185576909_n.png",
+                                "users_with_tag_count": 241488,
+                                "community_emoji": "🤖"
+                              },
+                              "custom_like": null,
+                              "direct_reply_count": 593,
+                              "has_viewer_replied": false,
+                              "can_reply": true,
+                              "gen_ai_reply_bot_on_media_deny_reason": "NONE",
+                              "ghost_post_exp_time_ms": null,
+                              "ghost_post_approximate_like_count_str": null,
+                              "ghost_post_reply_type": null,
+                              "ghost_post_approximate_reply_count_str": "NONE",
+                              "repost_count": 116,
+                              "quote_count": 34,
+                              "reshare_count": 127,
+                              "can_private_reply": false,
+                              "buddy_application_form_info": null,
+                              "root_post_author": null,
+                              "buddy_application_form_reply_info": null,
+                              "shareable_metric_card_attachment_info": null,
+                              "algo_tweaks_info": null,
+                              "text_fragments": {
+                                "fragments": [
+                                  {
+                                    "fragment_type": "plaintext",
+                                    "link_fragment": null,
+                                    "mention_fragment": null,
+                                    "plaintext": "Using our new spaces feature on Muse to build a tool for my smoker. Give Muse a prompt and it can help build whatever you want to keep track of.\n\nThe Pit Viper's vent controller has Bluetooth now, so Muse tracks the temp for me throughout the day.",
+                                    "looking_for_recs_fragment": null,
+                                    "cashtag_fragment": null,
+                                    "inline_sticker_fragment": null,
+                                    "math_fragment": null,
+                                    "linkified_web_url": null,
+                                    "linkified_in_app_url": null,
+                                    "styling_info": null
+                                  }
+                                ]
+                              },
+                              "reply_to_author": null,
+                              "reply_to_post_id": null,
+                              "system_status_message": null,
+                              "private_reply_partner": {
+                                "username": "zuck",
+                                "id": "63055343223"
+                              },
+                              "fediverse_info": {
+                                "is_federated": true,
+                                "enqueued_for_federation": false,
+                                "federated_like_count": 0,
+                                "reply_instance_count": 0,
+                                "fediverse_reply_count": 0,
+                                "reply_owner_profile_pic_uris": []
+                              },
+                              "community_badge": {
+                                "badge_type": "MEMBER",
+                                "flair_label": null
+                              },
+                              "author_context_pill": null,
+                              "is_liked_by_root_author": false,
+                              "pinned_post_info": {
+                                "is_pinned_to_parent_post": false,
+                                "is_pinned_to_profile": false
+                              },
+                              "is_post_unavailable": false,
+                              "post_tombstone_info": null,
+                              "best_of_threads_info": null,
+                              "show_podcast_link": false,
+                              "is_ama_post": false,
+                              "is_reply_approval_enabled": false,
+                              "related_trends_info": null
+                            },
+                            "media_type": 8,
+                            "original_height": 2048,
+                            "original_width": 1639,
+                            "image_versions2": {
+                              "candidates": [
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 2048,
+                                  "width": 1639
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 1350,
+                                  "width": 1080
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 900,
+                                  "width": 720
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 800,
+                                  "width": 640
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 600,
+                                  "width": 480
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 400,
+                                  "width": 320
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 300,
+                                  "width": 240
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 1080,
+                                  "width": 1080
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 750,
+                                  "width": 750
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 640,
+                                  "width": 640
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 480,
+                                  "width": 480
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 320,
+                                  "width": 320
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 240,
+                                  "width": 240
+                                },
+                                {
+                                  "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                  "height": 150,
+                                  "width": 150
+                                }
+                              ]
+                            },
+                            "video_versions": null,
+                            "giphy_media_info": null,
+                            "code": "DfaNgswkQPG",
+                            "carousel_media": [
+                              {
+                                "pk": "4024588194757866681",
+                                "media_type": 1,
+                                "original_height": 2048,
+                                "original_width": 1639,
+                                "image_versions2": {
+                                  "candidates": [
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 2048,
+                                      "width": 1639
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 1350,
+                                      "width": 1080
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 900,
+                                      "width": 720
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 800,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 600,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 400,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 300,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 1080,
+                                      "width": 1080
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 750,
+                                      "width": 750
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 640,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 480,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 320,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 240,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/885671063_17996255874103224_4387771183586852277_n.webp",
+                                      "height": 150,
+                                      "width": 150
+                                    }
+                                  ]
+                                },
+                                "video_versions": null,
+                                "giphy_media_info": null,
+                                "text_post_app_info": {
+                                  "ultra_carousel_card_type": null,
+                                  "id": "XDTTextPostAppMediaInfo:18075876209762046",
+                                  "tappable_elements": [],
+                                  "is_ghost_post": false,
+                                  "reply_approval_info": {
+                                    "pending_reply_status": null
+                                  },
+                                  "share_info": {
+                                    "can_quote_attachment": "allowed",
+                                    "quoted_attachment_post": null,
+                                    "quoted_post": null
+                                  },
+                                  "is_markup": false,
+                                  "is_spoiler_media": false
+                                },
+                                "id": "4024588194757866681_63055343223",
+                                "accessibility_caption": "Photo by Mark Zuckerberg on November 06, 2026. 可能是燒烤餐廳、豬肉和文字的圖像.",
+                                "has_audio": null,
+                                "is_dash_eligible": null,
+                                "video_dash_manifest": null,
+                                "usertags": null,
+                                "user": {
+                                  "pk": "63055343223",
+                                  "id": "63055343223",
+                                  "username": "zuck"
+                                },
+                                "logging_info_token": null,
+                                "permalink": "https://www.threads.com/@zuck/post/DfaNaPTxfS5",
+                                "code": "DfaNaPTxfS5",
+                                "canonical_url": null,
+                                "product_type": "carousel_item",
+                                "number_of_qualities": null,
+                                "text_app_music_info": null,
+                                "fbid": "18075876209762046"
+                              },
+                              {
+                                "pk": "4024588192308526714",
+                                "media_type": 1,
+                                "original_height": 1856,
+                                "original_width": 946,
+                                "image_versions2": {
+                                  "candidates": [
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 1856,
+                                      "width": 946
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 1413,
+                                      "width": 720
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 1256,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 942,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 628,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 471,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 946,
+                                      "width": 946
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 750,
+                                      "width": 750
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 640,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 480,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 320,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 240,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.82787-15/892323556_17996255865103224_2046473187771648446_n.webp",
+                                      "height": 150,
+                                      "width": 150
+                                    }
+                                  ]
+                                },
+                                "video_versions": null,
+                                "giphy_media_info": null,
+                                "text_post_app_info": {
+                                  "ultra_carousel_card_type": null,
+                                  "id": "XDTTextPostAppMediaInfo:18131422114701890",
+                                  "tappable_elements": [],
+                                  "is_ghost_post": false,
+                                  "reply_approval_info": {
+                                    "pending_reply_status": null
+                                  },
+                                  "share_info": {
+                                    "can_quote_attachment": "allowed",
+                                    "quoted_attachment_post": null,
+                                    "quoted_post": null
+                                  },
+                                  "is_markup": false,
+                                  "is_spoiler_media": false
+                                },
+                                "id": "4024588192308526714_63055343223",
+                                "accessibility_caption": "Photo by Mark Zuckerberg on November 06, 2026. 可能是恆溫器、計時器、溫度計和文字的圖像.",
+                                "has_audio": null,
+                                "is_dash_eligible": null,
+                                "video_dash_manifest": null,
+                                "usertags": null,
+                                "user": {
+                                  "pk": "63055343223",
+                                  "id": "63055343223",
+                                  "username": "zuck"
+                                },
+                                "logging_info_token": null,
+                                "permalink": "https://www.threads.com/@zuck/post/DfaNaNBx_56",
+                                "code": "DfaNaNBx_56",
+                                "canonical_url": null,
+                                "product_type": "carousel_item",
+                                "number_of_qualities": null,
+                                "text_app_music_info": null,
+                                "fbid": "18131422114701890"
+                              },
+                              {
+                                "pk": "4024588222805949980",
+                                "media_type": 2,
+                                "original_height": 1350,
+                                "original_width": 1080,
+                                "image_versions2": {
+                                  "candidates": [
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 800,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 600,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 400,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 300,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 640,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 640,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 640,
+                                      "width": 640
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 480,
+                                      "width": 480
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 320,
+                                      "width": 320
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 240,
+                                      "width": 240
+                                    },
+                                    {
+                                      "url": "https://scontent-tpe1-1.cdninstagram.com/v/t51.71878-15/887643420_1555586052997554_5274946353777127977_n.jpg",
+                                      "height": 150,
+                                      "width": 150
+                                    }
+                                  ]
+                                },
+                                "video_versions": [
+                                  {
+                                    "type": 101,
+                                    "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t16/f2/m84/AQNSqsRJ_lsT8oJHCaTlZHIaksG19beD-59EBfSVWMK9vHYgnqkikjqiwzuM-MA7rlgdKqq9JjAD2uU0OAY6pu-HmjoSllcdJGT9b70.mp4",
+                                    "height": 900,
+                                    "width": 720,
+                                    "__typename": "XDTVideoVersion"
+                                  },
+                                  {
+                                    "type": 102,
+                                    "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t16/f2/m84/AQNSqsRJ_lsT8oJHCaTlZHIaksG19beD-59EBfSVWMK9vHYgnqkikjqiwzuM-MA7rlgdKqq9JjAD2uU0OAY6pu-HmjoSllcdJGT9b70.mp4",
+                                    "height": 900,
+                                    "width": 720,
+                                    "__typename": "XDTVideoVersion"
+                                  },
+                                  {
+                                    "type": 103,
+                                    "url": "https://scontent-tpe5-1.cdninstagram.com/o1/v/t16/f2/m84/AQNSqsRJ_lsT8oJHCaTlZHIaksG19beD-59EBfSVWMK9vHYgnqkikjqiwzuM-MA7rlgdKqq9JjAD2uU0OAY6pu-HmjoSllcdJGT9b70.mp4",
+                                    "height": 900,
+                                    "width": 720,
+                                    "__typename": "XDTVideoVersion"
+                                  }
+                                ],
+                                "giphy_media_info": null,
+                                "text_post_app_info": {
+                                  "ultra_carousel_card_type": null,
+                                  "id": "XDTTextPostAppMediaInfo:18641002513048165",
+                                  "tappable_elements": [],
+                                  "is_ghost_post": false,
+                                  "reply_approval_info": {
+                                    "pending_reply_status": null
+                                  },
+                                  "share_info": {
+                                    "can_quote_attachment": "allowed",
+                                    "quoted_attachment_post": null,
+                                    "quoted_post": null
+                                  },
+                                  "is_markup": false,
+                                  "is_spoiler_media": false
+                                },
+                                "id": "4024588222805949980_63055343223",
+                                "accessibility_caption": null,
+                                "has_audio": true,
+                                "is_dash_eligible": 1,
+                                "video_dash_manifest": null,
+                                "usertags": null,
+                                "user": {
+                                  "pk": "63055343223",
+                                  "id": "63055343223",
+                                  "username": "zuck"
+                                },
+                                "logging_info_token": null,
+                                "permalink": "https://www.threads.com/@zuck/post/DfaNapbkb4c",
+                                "code": "DfaNapbkb4c",
+                                "canonical_url": null,
+                                "product_type": "carousel_item",
+                                "number_of_qualities": 7,
+                                "text_app_music_info": null,
+                                "fbid": "18641002513048165"
+                              }
+                            ],
+                            "caption_add_on": null,
+                            "text_app_glimmer_post_info": null,
+                            "accessibility_caption": "未提供相片說明。",
+                            "permalink": "https://www.threads.com/@zuck/post/DfaNgswkQPG",
+                            "canonical_url": null,
+                            "usertags": null,
+                            "product_type": "carousel_container",
+                            "is_dash_eligible": null,
+                            "number_of_qualities": null,
+                            "video_dash_manifest": null,
+                            "has_audio": null,
+                            "is_paid_partnership": false,
+                            "audio": null,
+                            "caption": {
+                              "text": "Using our new spaces feature on Muse to build a tool for my smoker. Give Muse a prompt and it can help build whatever you want to keep track of.\n\nThe Pit Viper's vent controller has Bluetooth now, so Muse tracks the temp for me throughout the day.",
+                              "can_translate": true,
+                              "has_translation": null,
+                              "pk": "18026590541940911",
+                              "text_translation": null
+                            },
+                            "caption_is_edited": false,
+                            "transcription_data": null,
+                            "text_app_music_info": null,
+                            "fbid": "18026590538940911",
+                            "audience": null,
+                            "has_liked": false,
+                            "like_count": 2538,
+                            "__isXDTTextAppMediaInterface": "XDTMediaDict",
+                            "taken_at": 1793988374,
+                            "media_overlay_info": null,
+                            "sharing_friction_info": {
+                              "should_have_sharing_friction": false,
+                              "sharing_friction_payload": null
+                            },
+                            "has_viewer_saved": null,
+                            "original_lang_for_translations": null,
+                            "detected_language": "en",
+                            "source_type": null,
+                            "metaPlace": null,
+                            "meta_place": null,
+                            "gen_ai_detection_method": {
+                              "detection_method": "NONE"
+                            },
+                            "has_high_risk_gen_ai_inform_treatment": false,
+                            "ai_label_info": null,
+                            "injected": null,
+                            "organic_tracking_token": "eyJ2ZXJzaW9uIjo2LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiQUh5Q2RQMWlOU2dUTUdMTmltMDhjOGU0MDI0NTg4NjM4Njk2MzA5NzAyIiwic2VydmVyX3Rva2VuIjoiMTc5NjEyMDY3NzE5NHw0MDI0NTg4NjM4Njk2MzA5NzAyfDYzMDg0NzI3ODExfDIzMzIxYTQzNjk4YWRjMjg3ZjhlYTM2NzYzNDhkMzU5ZDVlMTM2ZTdjOWYzOTI2MDAxYTQ2ODlhYzA3NWViODkifSwic2lnbmF0dXJlIjoiIn0=",
+                            "triage_comments": {
+                              "count_up_to": 0
+                            },
+                            "like_and_view_counts_disabled": false,
+                            "is_fb_only": null,
+                            "is_internal_only": null
+                          },
+                          "viewer": {
+                            "user": {
+                              "text_post_app_is_private": false,
+                              "id": "0",
+                              "gen_ai_reply_bot_deny_reason": "NONE",
+                              "pk": "0",
+                              "profile_tags": {
+                                "edges": []
+                              },
+                              "hide_like_and_view_counts": false,
+                              "text_post_app_has_fediverse_enabled": null,
+                              "text_post_app_fediverse_enabled_time": null,
+                              "is_eligible_to_create_dm_me_post": true
+                            }
+                          }
+                        },
+                        "extensions": {
+                          "is_final": true
+                        }
+                      },
+                      "sequence_number": 0
+                    }
+                  }
+                ]
+              ],
+              [
+                "CometResourceScheduler",
+                "registerHighPriHashes",
+                null,
+                [["Jl5PhIL", "vcyH51y"]]
+              ]
+            ]
+          }
+        },
+        {
+          "__bbox": null
+        },
+        {
+          "__bbox": null
+        }
+      ]
+    ]
+  ]
+}

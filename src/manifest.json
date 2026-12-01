@@ -50,6 +50,18 @@
       ],
       "js": ["inject.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.threads.com/*", "*://*.threads.net/*"],
+      "js": ["threads-main.js"],
+      "css": ["threads-main.css"],
+      "run_at": "document_start"
+    },
+    {
+      "world": "MAIN",
+      "matches": ["*://*.threads.com/*", "*://*.threads.net/*"],
+      "js": ["threads-inject.js"],
+      "run_at": "document_start"
     }
   ],
   "host_permissions": [
@@ -58,7 +70,9 @@
     "*://api.twitter.com/*",
     "*://tweetdeck.twitter.com/*",
     "*://x.com/*",
-    "*://*.x.com/*"
+    "*://*.x.com/*",
+    "*://*.threads.com/*",
+    "*://*.threads.net/*"
   ],
   "permissions": [
     "downloads",

@@ -1,0 +1,185 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+import { FilenameSetting } from '#domain/valueObjects/filenameSetting'
+import { AggregationToken } from '#domain/valueObjects/filenameSetting'
+import { ThreadsAuthor } from '#domain/valueObjects/threadsAuthor'
+import {
+  ThreadsMedia,
+  ThreadsMediaType,
+} from '#domain/valueObjects/threadsMedia'
+import { ThreadsPost } from '#domain/valueObjects/threadsPost'
+import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import PatternToken from '#enums/patternToken'
+import { MockThreadsPostCache } from '#mocks/caches/threadsPostCache'
+import { MockEventPublisher } from '#mocks/eventPublisher'
+import { MockDownloadSettingsRepository } from '#mocks/repositories/downloadSettings'
+import { MockFilenameSettingRepository } from '#mocks/repositories/filenameSetting'
+import { MockDownloadMediaFile } from '#mocks/useCases/downloadMediaFile'
+import { toErrorResult, toSuccessResult } from '#utils/result'
+import { DownloadThreadsMedia } from './downloadThreadsMedia'
+
+const post = ThreadsPost.create({
+  id: '4024588638696309702',
+  shortcode: 'DfaNgswkQPG',
+  createdAt: new Date(1793988374 * 1000),
+  content: '',
+  author: ThreadsAuthor.create({
+    userId: '63055343223',
+    username: 'zuck',
+    displayName: 'Mark Zuckerberg',
+  }),
+  medias: [
+    ThreadsMedia.create({
+      type: ThreadsMediaType.Image,
+      index: 0,
+      url: 'https://cdn.example/v/885671063_n.webp?stp=dst',
+    }),
+    ThreadsMedia.create({
+      type: ThreadsMediaType.Video,
+      index: 1,
+      url: 'https://cdn.example/o1/AQNSqs.mp4?efg=abc',
+    }),
+  ],
+})
+
+const command = { postId: 'DfaNgswkQPG', username: 'zuck' }
+
+describe('DownloadThreadsMedia', () => {
+  const threadsPostCache = new MockThreadsPostCache()
+  const filenameSettingRepo = new MockFilenameSettingRepository()
+  const downloadSettingsRepo = new MockDownloadSettingsRepository()
+  const eventPublisher = new MockEventPublisher()
+  let downloader: MockDownloadMediaFile
+  let downloaderBuilder: jest.Mock
+
+  const makeUseCase = () =>
+    new DownloadThreadsMedia({
+      threadsPostCache,
+      filenameSettingRepo,
+      downloadSettingsRepo,
+      eventPublisher,
+      downloaderBuilder,
+    })
+
+  beforeEach(() => {
+    downloader = new MockDownloadMediaFile()
+    jest.spyOn(downloader, 'process').mockResolvedValue()
+    downloaderBuilder = jest.fn(() => downloader)
+  })
+
+  afterEach(async () => {
+    jest.restoreAllMocks()
+    await filenameSettingRepo.reset()
+    await downloadSettingsRepo.reset()
+  })
+
+  it.each<{ name: string; result: Result<ThreadsPost | undefined> }>([
+    { name: 'post is not cached', result: toSuccessResult(undefined) },
+    { name: 'cache fails', result: toErrorResult(new Error('broken')) },
+    {
+      name: 'post has no media',
+      result: toSuccessResult(
+        ThreadsPost.create({ ...post.mapBy(props => props), medias: [] })
+      ),
+    },
+  ])('fails when $name', async ({ result }) => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(result)
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    await expect(makeUseCase().process(command)).resolves.toBe(false)
+    expect(downloaderBuilder).not.toHaveBeenCalled()
+  })
+
+  it('downloads every media with the filename setting', async () => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+
+    await makeUseCase().process(command)
+
+    expect(downloader.process).toHaveBeenCalledTimes(2)
+    expect(
+      (downloader.process as jest.Mock).mock.calls.map(([{ target }]) =>
+        target.mapBy((props: object) => props)
+      )
+    ).toEqual([
+      {
+        url: 'https://cdn.example/v/885671063_n.webp?stp=dst',
+        filename: 'download/zuck-DfaNgswkQPG-01.webp',
+      },
+      {
+        url: 'https://cdn.example/o1/AQNSqs.mp4?efg=abc',
+        filename: 'download/zuck-DfaNgswkQPG-02.mp4',
+      },
+    ])
+  })
+
+  it.each([
+    { name: 'platform', token: PatternToken.Platform, expected: 'threads' },
+    {
+      name: 'accountId',
+      token: PatternToken.AccountId,
+      expected: '63055343223',
+    },
+    { name: 'tweetId', token: PatternToken.TweetId, expected: 'DfaNgswkQPG' },
+    { name: 'account', token: PatternToken.Account, expected: 'zuck' },
+  ])('fills the $name token', async ({ token, expected }) => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    await filenameSettingRepo.save(
+      new FilenameSetting({
+        directory: 'download',
+        fileAggregation: false,
+        filenamePattern: [token, PatternToken.Hash],
+        groupBy: AggregationToken.Account,
+        noSubDirectory: true,
+      })
+    )
+
+    await makeUseCase().process(command)
+
+    const [{ target }] = (downloader.process as jest.Mock).mock.calls[0]
+    expect(target.mapBy((props: { filename: string }) => props.filename)).toBe(
+      `${expected}-885671063_n.webp`
+    )
+  })
+
+  it.each([
+    { name: 'asks where to save', askWhereToSave: true },
+    { name: 'saves directly', askWhereToSave: false },
+  ])('builds the downloader that $name', async ({ askWhereToSave }) => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    await downloadSettingsRepo.save({ askWhereToSave })
+
+    await makeUseCase().process(command)
+
+    expect(downloaderBuilder).toHaveBeenCalledWith({
+      targetTweet: new TweetInfo({
+        tweetId: 'DfaNgswkQPG',
+        screenName: 'zuck',
+      }),
+      shouldPrompt: askWhereToSave,
+    })
+  })
+
+  it.each([
+    { name: 'succeeds', isOk: true },
+    { name: 'fails', isOk: false },
+  ])('returns the result when the downloader $name', async ({ isOk }) => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    downloader.isOk = isOk
+
+    await expect(makeUseCase().process(command)).resolves.toBe(isOk)
+  })
+
+  it('publishes the downloader events', async () => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    const publishAll = jest.spyOn(eventPublisher, 'publishAll')
+    const event = { name: 'download:status:dispatched:browser' } as IDomainEvent
+    downloader.events = [event]
+
+    await makeUseCase().process(command)
+
+    expect(publishAll).toHaveBeenCalledWith(event)
+  })
+})

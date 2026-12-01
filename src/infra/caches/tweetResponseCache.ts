@@ -10,6 +10,10 @@ import { Tweet } from '#domain/valueObjects/tweet'
 import { TweetMedia } from '#domain/valueObjects/tweetMedia'
 import { TweetUser } from '#domain/valueObjects/tweetUser'
 import { toErrorResult, toSuccessResult } from '#utils/result'
+import {
+  isExpired as isExpiredWith,
+  makeJsonResponse,
+} from './expirableResponse'
 import Joi from 'joi'
 
 const mediaPropsSchema: Joi.ObjectSchema<PropsOf<TweetMedia>> = Joi.object({
@@ -50,6 +54,11 @@ const flattenLegacy = (data: Record<string, unknown>) =>
 
 const CACHE_TIME = 86400 as const // 24 hours
 const CACHE_NAME = 'tweet-response' as const
+
+const isExpired = (response: Response, now: number) =>
+  isExpiredWith(response, now, CACHE_TIME)
+
+const makeResponse = (payload: string) => makeJsonResponse(payload, CACHE_TIME)
 
 export class TweetResponseCache implements ITweetCache, IExpirableCache<Tweet> {
   private cache?: Cache
@@ -159,32 +168,9 @@ export class TweetResponseCache implements ITweetCache, IExpirableCache<Tweet> {
   }
 }
 
-/**
- * Past TTL, or without a parseable timestamp (e.g. entries written before the
- * `Date` header was added).
- */
-const isExpired = (response: Response, now: number): boolean => {
-  const cachedAt = Date.parse(response.headers.get('Date') ?? '')
-  return Number.isNaN(cachedAt) || now - cachedAt > CACHE_TIME * 1000
-}
-
 const makeRequest = (tweetId: string): Request => {
   return new Request(makeFakeTweetUrl(tweetId))
 }
 
 const makeFakeTweetUrl = (tweetId: string) =>
   `http://mediaharvest.local/tweets/${tweetId}`
-
-const makeResponse = (payload: string) => {
-  return new Response(payload, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-      'Content-Length': new TextEncoder()
-        .encode(payload)
-        .buffer.byteLength.toString(),
-      'Cache-Control': `max-age=${CACHE_TIME}`,
-      Date: new Date().toUTCString(),
-    },
-  })
-}
