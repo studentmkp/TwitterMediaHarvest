@@ -15,6 +15,7 @@ import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import PatternToken from '#enums/patternToken'
 import { MockThreadsPostCache } from '#mocks/caches/threadsPostCache'
 import { MockEventPublisher } from '#mocks/eventPublisher'
+import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
 import { MockDownloadSettingsRepository } from '#mocks/repositories/downloadSettings'
 import { MockFilenameSettingRepository } from '#mocks/repositories/filenameSetting'
 import { MockDownloadMediaFile } from '#mocks/useCases/downloadMediaFile'
@@ -52,12 +53,14 @@ describe('DownloadThreadsMedia', () => {
   const filenameSettingRepo = new MockFilenameSettingRepository()
   const downloadSettingsRepo = new MockDownloadSettingsRepository()
   const eventPublisher = new MockEventPublisher()
+  const downloadHistoryRepo = new MockDownloadHistoryRepository()
   let downloader: MockDownloadMediaFile
   let downloaderBuilder: jest.Mock
 
   const makeUseCase = () =>
     new DownloadThreadsMedia({
       threadsPostCache,
+      downloadHistoryRepo,
       filenameSettingRepo,
       downloadSettingsRepo,
       eventPublisher,
@@ -68,6 +71,7 @@ describe('DownloadThreadsMedia', () => {
     downloader = new MockDownloadMediaFile()
     jest.spyOn(downloader, 'process').mockResolvedValue()
     downloaderBuilder = jest.fn(() => downloader)
+    jest.spyOn(downloadHistoryRepo, 'save').mockResolvedValue(undefined)
   })
 
   afterEach(async () => {
@@ -91,6 +95,32 @@ describe('DownloadThreadsMedia', () => {
 
     await expect(makeUseCase().process(command)).resolves.toBe(false)
     expect(downloaderBuilder).not.toHaveBeenCalled()
+    expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
+  })
+
+  it('records the post in the download history', async () => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+
+    await makeUseCase().process(command)
+
+    expect(downloadHistoryRepo.save).toHaveBeenCalledTimes(1)
+    const [history] = (downloadHistoryRepo.save as jest.Mock).mock.calls[0]
+    expect(history.id.value).toBe('threads:DfaNgswkQPG')
+    expect(history.mapBy((_: unknown, props: object) => props)).toMatchObject({
+      platform: 'threads',
+      mediaType: 'mixed',
+    })
+  })
+
+  it('still downloads when the history cannot be saved', async () => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    jest
+      .spyOn(downloadHistoryRepo, 'save')
+      .mockResolvedValue(new Error('db is gone'))
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    await expect(makeUseCase().process(command)).resolves.toBe(true)
+    expect(downloader.process).toHaveBeenCalledTimes(2)
   })
 
   it('downloads every media with the filename setting', async () => {

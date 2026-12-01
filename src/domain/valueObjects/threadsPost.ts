@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import MediaType from '#enums/mediaType'
 import { ValueObject } from './base'
 import type { ThreadsAuthor } from './threadsAuthor'
 import type { ThreadsMedia } from './threadsMedia'
@@ -37,6 +38,13 @@ export class ThreadsPost extends ValueObject<ThreadsPostProps> {
 
   get hasMedia() {
     return this.props.medias.length > 0
+  }
+
+  get mediaType(): MediaType {
+    const videoCount = this.props.medias.filter(media => media.isVideo).length
+    if (videoCount === 0) return MediaType.Image
+    if (videoCount === this.props.medias.length) return MediaType.Video
+    return MediaType.Mixed
   }
 
   static create(props: ThreadsPostProps) {

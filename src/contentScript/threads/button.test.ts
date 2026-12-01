@@ -1,7 +1,11 @@
 /**
  * @jest-environment jsdom
  */
-import { BUTTON_CLASS, makeHarvestButton } from './button'
+import {
+  BUTTON_CLASS,
+  checkHarvestButtonStatus,
+  makeHarvestButton,
+} from './button'
 import { POST_CONTAINER, findActionBar } from './post'
 import { postHtml } from './test-utils/postHtml'
 import { screen, waitFor } from '@testing-library/dom'
@@ -13,6 +17,8 @@ jest.mock(
 )
 
 const ref = { username: 'zuck', shortcode: 'DfaNgswkQPG' }
+
+const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0))
 
 const renderButton = () => {
   document.body.innerHTML = postHtml()
@@ -125,5 +131,76 @@ describe('Threads harvest button', () => {
     button.dispatchEvent(event())
 
     expect(onPost).not.toHaveBeenCalled()
+  })
+
+  describe('download history', () => {
+    it('asks whether the post was downloaded with its threads id', () => {
+      const sendMessage = jest
+        .spyOn(runtime, 'sendMessage')
+        .mockResolvedValue({ status: 'ok', payload: { isExist: false } })
+
+      checkHarvestButtonStatus(renderButton(), ref)
+
+      expect(sendMessage).toHaveBeenCalledWith({
+        action: 'check-download-history',
+        payload: { tweetId: 'threads:DfaNgswkQPG' },
+      })
+    })
+
+    it.each([
+      {
+        name: 'downloaded post',
+        response: { status: 'ok', payload: { isExist: true } },
+        expected: ['downloaded'],
+      },
+      {
+        name: 'new post',
+        response: { status: 'ok', payload: { isExist: false } },
+        expected: [],
+      },
+      {
+        name: 'failed check',
+        response: { status: 'error', reason: 'nope' },
+        expected: [],
+      },
+    ])('marks a $name', async ({ response, expected }) => {
+      jest.spyOn(runtime, 'sendMessage').mockResolvedValue(response)
+      const button = renderButton()
+
+      checkHarvestButtonStatus(button, ref)
+
+      await flushPromises()
+      const statuses = ['downloading', 'success', 'error', 'downloaded']
+      expect(
+        statuses.filter(status => button.classList.contains(status))
+      ).toEqual(expected)
+    })
+
+    it('ignores a lost message', async () => {
+      jest.spyOn(runtime, 'sendMessage').mockRejectedValue(new Error('gone'))
+      const button = renderButton()
+
+      checkHarvestButtonStatus(button, ref)
+
+      await flushPromises()
+      expect(button).not.toHaveClass('error')
+    })
+
+    it('keeps the status of a download started before the answer', async () => {
+      let answer: (value: unknown) => void = () => undefined
+      jest
+        .spyOn(runtime, 'sendMessage')
+        .mockReturnValueOnce(new Promise(resolve => (answer = resolve)))
+        .mockReturnValue(new Promise(() => undefined))
+      const button = renderButton()
+
+      checkHarvestButtonStatus(button, ref)
+      button.click()
+      answer({ status: 'ok', payload: { isExist: true } })
+      await flushPromises()
+
+      expect(button).toHaveClass('downloading')
+      expect(button).not.toHaveClass('downloaded')
+    })
   })
 })
