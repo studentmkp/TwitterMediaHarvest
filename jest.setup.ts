@@ -18,6 +18,7 @@ Object.assign(global, {
   __SAFARI__: false,
   __LOGGING__: false,
   __METRICS__: false,
+  __FORK__: false,
 })
 
 // Monkey patch for webextension-polyfill
