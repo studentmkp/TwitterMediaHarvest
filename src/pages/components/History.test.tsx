@@ -2,16 +2,21 @@
  * @jest-environment jsdom
  */
 import { CheckDownloadWasTriggeredBySelf } from '#domain/useCases/checkDownloadWasTriggeredBySelf'
+import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
+import { WebExtAction } from '#libs/webExtMessage'
 import { MockDownloadRepo } from '#mocks/repositories/download'
 import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
 import { MockPortableDownloadHistoryRepo } from '#mocks/repositories/portableDownloadHistory'
 import { MockDownloadFile } from '#mocks/useCases/downloadFile'
 import { MockSearchDownloadHistory } from '#mocks/useCases/searchDownloadHistory'
 import { MockSearchTweetIdsByHashTags } from '#mocks/useCases/searchTweetIdsByHashtags'
+import type { DownloadHistoryItem } from '#pages/hooks/useDownloadHistory'
 import { generateDownloadHistory } from '#utils/test/downloadHistory'
 import HistoryTable, {
   ActionBar,
   ItemActions,
+  ItemRow,
   MediaTypeSelectToken,
   PageNavigator,
   PortableHistoryActionBar,
@@ -19,6 +24,7 @@ import HistoryTable, {
   SearchFormComponent,
   lazyHandler,
 } from './History'
+import { Table, Tbody } from '@chakra-ui/react'
 import { faker } from '@faker-js/faker'
 import {
   act,
@@ -56,22 +62,102 @@ describe('unit test for HistoryTable components', () => {
   })
 
   describe('unit test for ItemACtions component', () => {
-    it('can execute actions', async () => {
-      const user = userEvent.setup()
-      const { container, unmount } = render(
-        <ItemActions tweetId="tweet-id" screenName="screen-name" />
-      )
+    it.each([
+      {
+        name: 'x',
+        platform: Platform.X,
+        postId: 'tweet-id',
+        expectedUrl: 'https://x.com/i/web/status/tweet-id',
+        expectedMessage: {
+          action: WebExtAction.DownloadMedia,
+          payload: { tweetId: 'tweet-id', screenName: 'screen-name' },
+        },
+      },
+      {
+        name: 'threads',
+        platform: Platform.Threads,
+        postId: 'DfaNgswkQPG',
+        expectedUrl: 'https://www.threads.com/@screen-name/post/DfaNgswkQPG',
+        expectedMessage: {
+          action: WebExtAction.DownloadThreadsMedia,
+          payload: { postId: 'DfaNgswkQPG', username: 'screen-name' },
+        },
+      },
+    ])(
+      'can execute actions on $name post',
+      async ({ platform, postId, expectedUrl, expectedMessage }) => {
+        const user = userEvent.setup()
+        const { container, unmount } = render(
+          <ItemActions
+            platform={platform}
+            postId={postId}
+            screenName="screen-name"
+          />
+        )
 
-      await user.click(getByTestId(container, 'item-action-download'))
+        await user.click(getByTestId(container, 'item-action-download'))
 
-      expect(getByTestId(container, 'item-action-openTweet')).toHaveAttribute(
-        'href',
-        'https://x.com/i/web/status/tweet-id'
-      )
-      expect(runtime.sendMessage).toHaveBeenCalledTimes(1)
+        expect(getByTestId(container, 'item-action-openTweet')).toHaveAttribute(
+          'href',
+          expectedUrl
+        )
+        expect(runtime.sendMessage).toHaveBeenCalledExactlyOnceWith(
+          expectedMessage
+        )
 
-      unmount()
-    })
+        unmount()
+      }
+    )
+  })
+
+  describe('unit test for ItemRow component', () => {
+    it.each([
+      {
+        name: 'x',
+        platform: Platform.X,
+        expectedLabel: 'X',
+        expectedUserUrl: 'https://x.com/i/user/4',
+      },
+      {
+        name: 'threads',
+        platform: Platform.Threads,
+        expectedLabel: 'Threads',
+        expectedUserUrl: 'https://www.threads.com/@zuck',
+      },
+    ])(
+      'shows the platform of $name history',
+      ({ platform, expectedLabel, expectedUserUrl }) => {
+        const item: DownloadHistoryItem = {
+          id: 'id',
+          postId: 'post-id',
+          platform,
+          user: { id: '4', displayName: 'Mark', screenName: 'zuck' },
+          mediaType: MediaType.Image,
+          thumbnail: 'https://example.com/thumb.jpg',
+          hashtags: [],
+          tweetTime: new Date(),
+          downloadTime: new Date(),
+        }
+
+        const { unmount } = render(
+          <Table>
+            <Tbody>
+              <ItemRow item={item} />
+            </Tbody>
+          </Table>
+        )
+
+        expect(screen.getByTestId('item-platform')).toHaveTextContent(
+          expectedLabel
+        )
+        expect(screen.getByRole('link', { name: '@zuck' })).toHaveAttribute(
+          'href',
+          expectedUserUrl
+        )
+
+        unmount()
+      }
+    )
   })
 
   describe('unit test for PageNavigator component', () => {

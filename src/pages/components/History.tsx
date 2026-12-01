@@ -14,8 +14,14 @@ import type { SearchTweetIdsByHashTags } from '#domain/useCases/searchTweetIdsBy
 import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import ConflictAction from '#enums/ConflictAction'
 import MediaType from '#enums/mediaType'
+import Platform from '#enums/platform'
+import { makePostUrl, makeUserUrl } from '#helpers/postUrl'
 import { getText as i18n } from '#libs/i18n'
-import { DownloadTweetMediaMessage, sendMessage } from '#libs/webExtMessage'
+import {
+  DownloadThreadsMediaMessage,
+  DownloadTweetMediaMessage,
+  sendMessage,
+} from '#libs/webExtMessage'
 import useDownloadHistory, {
   PortableHistoryFormatError,
 } from '#pages/hooks/useDownloadHistory'
@@ -27,6 +33,7 @@ import useObjectURLRevoker from '#pages/hooks/useObjectURLRevoker'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import { SearchDownloadHistoryUseCase } from '../../applicationUseCases/searchDownloadHistory'
 import {
+  Badge,
   Box,
   Button,
   HStack,
@@ -66,8 +73,30 @@ import {
 import { FaFileExport, FaFileImport } from 'react-icons/fa'
 
 type ItemActionsProps = {
-  tweetId: string
+  platform: Platform
+  /** Tweet id on X, shortcode on Threads. */
+  postId: string
   screenName: string
+}
+
+const downloadPost = (props: ItemActionsProps) => {
+  switch (props.platform) {
+    case Platform.Threads:
+      return sendMessage(
+        new DownloadThreadsMediaMessage({
+          postId: props.postId,
+          username: props.screenName,
+        })
+      )
+
+    case Platform.X:
+      return sendMessage(
+        new DownloadTweetMediaMessage({
+          screenName: props.screenName,
+          tweetId: props.postId,
+        })
+      )
+  }
 }
 
 export const ItemActions = (props: ItemActionsProps) => (
@@ -75,7 +104,10 @@ export const ItemActions = (props: ItemActionsProps) => (
     <Box>
       <Link
         target="_blank"
-        href={`https://x.com/i/web/status/${props.tweetId}`}
+        href={makePostUrl(props.platform, {
+          postId: props.postId,
+          username: props.screenName,
+        })}
         data-testid="item-action-openTweet"
       >
         <IconButton
@@ -88,12 +120,7 @@ export const ItemActions = (props: ItemActionsProps) => (
       aria-label="Download"
       icon={<Icon as={BiDownload} />}
       onClick={() => {
-        sendMessage(
-          new DownloadTweetMediaMessage({
-            screenName: props.screenName,
-            tweetId: props.tweetId,
-          })
-        )
+        downloadPost(props)
       }}
       data-testid="item-action-download"
     />
@@ -125,20 +152,36 @@ const ItemTimestamp = (props: ItemTimestampProps) => (
   <Text>{props.datetime.toLocaleString()}</Text>
 )
 
+const platformLabel: Record<Platform, string> = {
+  [Platform.X]: 'X',
+  [Platform.Threads]: 'Threads',
+}
+
+type ItemPlatformProps = {
+  platform: Platform
+}
+
+const ItemPlatform = (props: ItemPlatformProps) => (
+  <Badge data-testid="item-platform">{platformLabel[props.platform]}</Badge>
+)
+
 type ItemUserProps = {
+  platform: Platform
   id: string
   name: string
   account: string
 }
 
 const ItemUser = memo((props: ItemUserProps) => {
-  const userUrl = props?.id
-    ? `https://x.com/i/user/${props.id}`
-    : `https://x.com/${props.account}`
+  const userUrl = makeUserUrl(props.platform, {
+    userId: props.id,
+    username: props.account,
+  })
 
   return (
     <Box>
-      <Text>{props.name}</Text>
+      <ItemPlatform platform={props.platform} />
+      <Text mt={'1'}>{props.name}</Text>
       <Text mt={'1'}>
         <Link href={userUrl} target="_blank" dir="ltr">
           {'@' + props.account}
@@ -187,13 +230,14 @@ type ItemRowProps = {
   item: DownloadHistoryItem
 }
 
-const ItemRow = (props: ItemRowProps) => (
+export const ItemRow = (props: ItemRowProps) => (
   <Tr data-testid="history-item">
     <Td>
       <ItemThumbnail url={props.item.thumbnail ?? ''} />
     </Td>
     <Td w={'40ch'}>
       <ItemUser
+        platform={props.item.platform}
         id={props.item.user.id}
         name={props.item.user.displayName}
         account={props.item.user.screenName}
@@ -210,7 +254,8 @@ const ItemRow = (props: ItemRowProps) => (
     </Td>
     <Td>
       <ItemActions
-        tweetId={props.item.id}
+        platform={props.item.platform}
+        postId={props.item.postId}
         screenName={props.item.user.screenName}
       />
     </Td>
