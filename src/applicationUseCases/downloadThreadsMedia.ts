@@ -47,7 +47,8 @@ export type InfraProvider = {
  * (see `CaptureThreadsResponseAndCache`).
  *
  * @fires ThreadsDownloadFailed - When the post is not cached, has no media,
- * or the browser refuses a download. Refreshing the page fills the cache.
+ * the browser refuses a download, or the download cannot start.
+ * Refreshing the page fills the cache.
  */
 export class DownloadThreadsMedia implements AsyncUseCase<
   DownloadThreadsMediaCommand,
@@ -62,11 +63,19 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     // eslint-disable-next-line no-console
     if (error) console.error(error)
     const isOk = post?.hasMedia
-      ? await this.processDownload(command, post)
+      ? await this.processDownload(command, post).catch(
+          this.handleUnexpectedError
+        )
       : false
 
     if (!isOk) await this.publishFailure(command)
     return isOk
+  }
+
+  private handleUnexpectedError(error: unknown): false {
+    // eslint-disable-next-line no-console
+    console.error('An unexpected error occurred', error)
+    return false
   }
 
   private async publishFailure({
