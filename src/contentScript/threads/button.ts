@@ -4,7 +4,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import downloadButtonSVG from '#assets/icons/twitter-download.svg'
-import { DownloadThreadsMediaMessage, sendMessage } from '#libs/webExtMessage'
+import { DownloadHistoryId } from '#domain/entities/downloadHistory'
+import Platform from '#enums/platform'
+import {
+  CheckDownloadHistoryMessage,
+  DownloadThreadsMediaMessage,
+  sendMessage,
+} from '#libs/webExtMessage'
 import { ButtonStatus } from '../utils/button'
 import { createElementFromHTML } from '../utils/helper'
 import type { ThreadsPostRef } from './post'
@@ -85,6 +91,25 @@ const download = (button: HTMLElement, ref: ThreadsPostRef) => {
       )
     )
     .catch(() => setStatus(button, ButtonStatus.Error))
+}
+
+/**
+ * Mark the button when the post is in the download history,
+ * unless a download has started meanwhile.
+ */
+export const checkHarvestButtonStatus = (
+  button: HTMLElement,
+  ref: ThreadsPostRef
+) => {
+  const historyId = DownloadHistoryId.fromPost(Platform.Threads, ref.shortcode)
+  sendMessage(new CheckDownloadHistoryMessage({ tweetId: historyId.value }))
+    .then(resp => {
+      if (resp.status === 'error' || !resp.payload.isExist) return
+      if (button.classList.contains(ButtonStatus.Downloading)) return
+      setStatus(button, ButtonStatus.Downloaded)
+    })
+    // The status is only a hint: a lost answer leaves the button as it is.
+    .catch(() => undefined)
 }
 
 /** Keep the post from handling presses on the button (e.g. opening it). */

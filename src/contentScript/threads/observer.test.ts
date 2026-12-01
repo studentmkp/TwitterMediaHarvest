@@ -5,6 +5,7 @@ import { BUTTON_CLASS } from './button'
 import { addHarvestButtons, observeThreads } from './observer'
 import { postHtml, quoteHtml } from './test-utils/postHtml'
 import { waitFor } from '@testing-library/dom'
+import { runtime } from 'webextension-polyfill'
 
 jest.mock(
   '#assets/icons/twitter-download.svg',
@@ -15,8 +16,12 @@ const setPath = (path: string) => history.replaceState(null, '', path)
 const buttons = () => document.querySelectorAll(`.${BUTTON_CLASS}`)
 
 describe('Threads observer', () => {
-  beforeEach(() => setPath('/@zuck/post/DfaNgswkQPG'))
+  beforeEach(() => {
+    jest.clearAllMocks()
+    setPath('/@zuck/post/DfaNgswkQPG')
+  })
   afterEach(() => {
+    jest.restoreAllMocks()
     document.body.innerHTML = ''
   })
 
@@ -70,6 +75,42 @@ describe('Threads observer', () => {
     addHarvestButtons()
     addHarvestButtons()
     expect(buttons()).toHaveLength(1)
+  })
+
+  it('checks the download history of each new button once', () => {
+    const sendMessage = jest
+      .spyOn(runtime, 'sendMessage')
+      .mockResolvedValue({ status: 'ok', payload: { isExist: false } })
+    document.body.innerHTML = postHtml() + postHtml({ href: '/@a/post/B1' })
+
+    addHarvestButtons()
+    addHarvestButtons()
+
+    expect(sendMessage.mock.calls).toEqual([
+      [
+        {
+          action: 'check-download-history',
+          payload: { tweetId: 'threads:DfaNgswkQPG' },
+        },
+      ],
+      [
+        {
+          action: 'check-download-history',
+          payload: { tweetId: 'threads:B1' },
+        },
+      ],
+    ])
+  })
+
+  it('shows a downloaded post as downloaded', async () => {
+    jest
+      .spyOn(runtime, 'sendMessage')
+      .mockResolvedValue({ status: 'ok', payload: { isExist: true } })
+    document.body.innerHTML = postHtml()
+
+    addHarvestButtons()
+
+    await waitFor(() => expect(buttons()[0]).toHaveClass('downloaded'))
   })
 
   it('adds buttons to posts rendered later', async () => {

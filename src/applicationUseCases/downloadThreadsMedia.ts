@@ -3,8 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
+import { threadsPostToDownloadHistory } from '#domain/factories/threadsPostToDownloadHistory'
 import { threadsPostToThreadsMediaFiles } from '#domain/factories/threadsPostToThreadsMediaFiles'
+import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
 import type {
   ISettingsRepository,
   ISettingsVORepository,
@@ -30,6 +33,7 @@ export type DownloadThreadsMediaCommand = {
 
 export type InfraProvider = {
   threadsPostCache: IThreadsPostCache
+  downloadHistoryRepo: IDownloadHistoryRepository
   filenameSettingRepo: ISettingsVORepository<FilenameSetting>
   downloadSettingsRepo: ISettingsRepository<DownloadSettings>
   /** Threads downloads always go through the browser for now (aria2: #8). */
@@ -62,10 +66,12 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     { postId, username }: DownloadThreadsMediaCommand,
     post: ThreadsPost
   ) {
+    await this.saveDownloadHistory(threadsPostToDownloadHistory(post))
+
     const { askWhereToSave } = await this.infra.downloadSettingsRepo.get()
     const downloader = this.infra.downloaderBuilder({
       // The downloader still speaks in tweets: its failure notification and
-      // download record follow once Threads has its own (#7).
+      // download record (not the history) follow once Threads has its own (#7).
       targetTweet: new TweetInfo({ tweetId: postId, screenName: username }),
       shouldPrompt: askWhereToSave,
     })
@@ -77,6 +83,13 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     await this.infra.eventPublisher.publishAll(...downloader.events)
 
     return downloader.isOk
+  }
+
+  /** Like the X download, a failure to record does not stop the download. */
+  private async saveDownloadHistory(downloadHistory: DownloadHistory) {
+    const error = await this.infra.downloadHistoryRepo.save(downloadHistory)
+    // eslint-disable-next-line no-console
+    if (error) console.error(error)
   }
 
   private async createDownloadCommands(

@@ -63,6 +63,7 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
       WebExtAction.DownloadThreadsMedia,
       downloadThreadsMediaHandler({
         threadsPostCache,
+        downloadHistoryRepo,
         filenameSettingRepo: filenameSettingsRepo,
         downloadSettingsRepo,
         eventPublisher,
