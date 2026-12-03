@@ -1,0 +1,388 @@
+{
+  "require": [
+    [
+      "ScheduledServerJS",
+      "handle",
+      null,
+      [
+        {
+          "__bbox": {
+            "require": [
+              [
+                "RelayPrefetchedStreamCache",
+                "next",
+                [],
+                [
+                  "adp_BarcelonaPostPageTargetQueryRelayPreloader_6b117c9d6f4dc7117604220",
+                  {
+                    "__bbox": {
+                      "complete": true,
+                      "result": {
+                        "data": {
+                          "media": {
+                            "pk": "4043602618652496735",
+                            "id": "4043602618652496735_70985292573",
+                            "logging_info_token": null,
+                            "user": {
+                              "pk": "70985292573",
+                              "profile_pic_url": "https://scontent-lax3-1.cdninstagram.com/v/t51.82787-19/930148285_17949605784364574_7972689681233923444_n.jpg",
+                              "friendship_status": null,
+                              "username": "yoochamchii",
+                              "id": "70985292573",
+                              "is_meta_ai_bot": false,
+                              "has_onboarded_to_text_post_app": true,
+                              "interop_messaging_user_fbid": "17865757386364574",
+                              "full_name": "유참치",
+                              "transparency_label": null,
+                              "transparency_product": null,
+                              "transparency_product_enabled": false,
+                              "is_verified": false,
+                              "text_post_app_is_private": false,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null
+                            },
+                            "text_post_app_info": {
+                              "show_header_follow": false,
+                              "is_reply": false,
+                              "id": "XDTTextPostAppMediaInfo:18082088261430404",
+                              "best_of_threads_attachment_info": null,
+                              "ultra_carousel_card_type": null,
+                              "is_markup": false,
+                              "hush_info": null,
+                              "attachment_tombstone_info": null,
+                              "profile_update_attachment_info": null,
+                              "chat_quote_attachment_info": null,
+                              "custom_feed_preview_info": null,
+                              "platform_podcast_episode_info": null,
+                              "platform_podcast_info": null,
+                              "link_preview_attachment": {
+                                "__typename": "XDTLinkPreviewAttachment",
+                                "image_url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                "title": "우리 착한 애햄이   #추천 #chiikawa #치이카와 #먼작귀 #ちいかわ",
+                                "url": "https://www.instagram.com/reel/Dfo4PnqJTCB/",
+                                "display_url": "instagram.com",
+                                "favicon_url": "https://static.cdninstagram.com/rsrc.php/y1/r/a9xtRspWaK0.webp",
+                                "description": null,
+                                "should_center_crop_image": null,
+                                "link_background_color": null,
+                                "temporal_event_info": null
+                              },
+                              "link_preview_response": null,
+                              "linked_inline_media": {
+                                "media_type": 2,
+                                "id": "4028717230662692993_67041531889",
+                                "code": "Dfo4PnqJTCB",
+                                "original_height": 718,
+                                "original_width": 1220,
+                                "pk": "4028717230662692993",
+                                "product_type": "clips",
+                                "user": {
+                                  "username": "chiikawa_mom88",
+                                  "id": "67041531889",
+                                  "pk": "67041531889"
+                                },
+                                "image_versions2": {
+                                  "candidates": [
+                                    {
+                                      "height": 424,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 720
+                                    },
+                                    {
+                                      "height": 377,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 640
+                                    },
+                                    {
+                                      "height": 283,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 480
+                                    },
+                                    {
+                                      "height": 188,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 320
+                                    },
+                                    {
+                                      "height": 141,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 240
+                                    },
+                                    {
+                                      "height": 424,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 424
+                                    },
+                                    {
+                                      "height": 424,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 424
+                                    },
+                                    {
+                                      "height": 424,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 424
+                                    },
+                                    {
+                                      "height": 424,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 424
+                                    },
+                                    {
+                                      "height": 320,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 320
+                                    },
+                                    {
+                                      "height": 240,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 240
+                                    },
+                                    {
+                                      "height": 150,
+                                      "url": "https://scontent-lax3-2.cdninstagram.com/v/t51.82787-15/901240640_17965565850235890_8930106455454418253_n.jpg",
+                                      "width": 150
+                                    }
+                                  ]
+                                },
+                                "video_versions": [
+                                  {
+                                    "height": 718,
+                                    "type": 101,
+                                    "url": "https://scontent-lax3-1.cdninstagram.com/o1/v/t2/f2/m86/AQNz2n8_9h16mpH6zkyxuzgcBo4-jDSFiocxYknrXF9mlBJLrK3eqLSU6mFyeC6wB11yR6EBjmxzaSJEMYo9OHe-iQJ5TkSp0A0beKo.mp4",
+                                    "width": 1220
+                                  },
+                                  {
+                                    "height": 718,
+                                    "type": 102,
+                                    "url": "https://scontent-lax3-1.cdninstagram.com/o1/v/t2/f2/m86/AQNz2n8_9h16mpH6zkyxuzgcBo4-jDSFiocxYknrXF9mlBJLrK3eqLSU6mFyeC6wB11yR6EBjmxzaSJEMYo9OHe-iQJ5TkSp0A0beKo.mp4",
+                                    "width": 1220
+                                  },
+                                  {
+                                    "height": 718,
+                                    "type": 103,
+                                    "url": "https://scontent-lax3-1.cdninstagram.com/o1/v/t2/f2/m86/AQNz2n8_9h16mpH6zkyxuzgcBo4-jDSFiocxYknrXF9mlBJLrK3eqLSU6mFyeC6wB11yR6EBjmxzaSJEMYo9OHe-iQJ5TkSp0A0beKo.mp4",
+                                    "width": 1220
+                                  }
+                                ],
+                                "gen_ai_detection_method": {
+                                  "detection_method": "NONE"
+                                },
+                                "has_high_risk_gen_ai_inform_treatment": null,
+                                "media_overlay_info": null,
+                                "ai_label_info": null,
+                                "is_paid_partnership": null,
+                                "text_post_app_info": null,
+                                "audio": null,
+                                "caption": {
+                                  "text": "우리 착한 애햄이 \n\n#추천 #chiikawa #치이카와 #먼작귀 #ちいかわ"
+                                },
+                                "caption_is_edited": false,
+                                "transcription_data": null,
+                                "carousel_media": null,
+                                "logging_info_token": null,
+                                "accessibility_caption": null,
+                                "permalink": "https://www.instagram.com/reel/Dfo4PnqJTCB/",
+                                "canonical_url": null,
+                                "usertags": null,
+                                "is_dash_eligible": 1,
+                                "number_of_qualities": 2,
+                                "video_dash_manifest": null,
+                                "has_audio": true
+                              },
+                              "snippet_attachment_info": null,
+                              "search_trend_info_from_link_preview": null,
+                              "game_score_share_info": null,
+                              "public_view_count_card_attachment_info": null,
+                              "community_emoji_update_attachment_info": null,
+                              "community_entity_card_info": null,
+                              "community_champion_card_attachment_info": null,
+                              "community_voting_progress_attachment_info": null,
+                              "community_founding_member_card_attachment_info": null,
+                              "prompt_card_attachment_info": null,
+                              "scorecard_attachment_info": null,
+                              "sport_team_allegiance_card_attachment_info": null,
+                              "stitched_attachment_info": null,
+                              "ama_info": null,
+                              "is_ghost_post": false,
+                              "reply_approval_info": {
+                                "pending_reply_status": null,
+                                "pending_reply_count": null,
+                                "ignored_reply_count": null
+                              },
+                              "share_info": {
+                                "can_quote_attachment": "not_applicable",
+                                "quoted_attachment_post": null,
+                                "quoted_post": null,
+                                "quoted_attachment_author_attribution_allowed": true,
+                                "quoted_attachment_post_unavailable": false,
+                                "reposted_post": null
+                              },
+                              "tappable_elements": [],
+                              "is_spoiler_media": false,
+                              "self_thread_info": null,
+                              "is_pinched": false,
+                              "ghost_post_exp_time_ms": null,
+                              "ghost_post_approximate_like_count_str": null,
+                              "ghost_post_reply_type": null,
+                              "ghost_post_approximate_reply_count_str": null,
+                              "reshare_count": 28,
+                              "direct_reply_count": 20,
+                              "repost_count": 25,
+                              "quote_count": 0,
+                              "can_reply": false,
+                              "gen_ai_reply_bot_on_media_deny_reason": "UNAVAILABLE",
+                              "reply_control": "everyone",
+                              "tag_header": {
+                                "display_name": "치이카와",
+                                "is_community": false,
+                                "tag_cluster_name": "치이카와",
+                                "id": "18409956151063206",
+                                "name": "치이카와",
+                                "community_favicon_url": null,
+                                "users_with_tag_count": null,
+                                "community_emoji": null
+                              },
+                              "buddy_application_form_info": null,
+                              "root_post_author": null,
+                              "buddy_application_form_reply_info": null,
+                              "shareable_metric_card_attachment_info": null,
+                              "special_effects_enabled_str": "",
+                              "algo_tweaks_info": null,
+                              "text_fragments": {
+                                "fragments": [
+                                  {
+                                    "fragment_type": "plaintext",
+                                    "link_fragment": null,
+                                    "mention_fragment": null,
+                                    "plaintext": "착하고 귀엽고 다해 ㅠㅠㅠㅠ💕💕💕",
+                                    "looking_for_recs_fragment": null,
+                                    "cashtag_fragment": null,
+                                    "inline_sticker_fragment": null,
+                                    "math_fragment": null,
+                                    "linkified_web_url": null,
+                                    "linkified_in_app_url": null,
+                                    "styling_info": null
+                                  }
+                                ]
+                              },
+                              "reply_to_author": null,
+                              "reply_to_post_id": null,
+                              "system_status_message": null,
+                              "private_reply_partner": null,
+                              "community_badge": null,
+                              "author_context_pill": null,
+                              "is_liked_by_root_author": false,
+                              "pinned_post_info": {
+                                "is_pinned_to_parent_post": false,
+                                "is_pinned_to_profile": false
+                              },
+                              "related_trends_info": null,
+                              "is_post_unavailable": false,
+                              "post_tombstone_info": null,
+                              "best_of_threads_info": null,
+                              "show_podcast_link": false,
+                              "fediverse_info": null,
+                              "is_ama_post": null,
+                              "is_reply_approval_enabled": null,
+                              "can_private_reply": false,
+                              "ai_summary": null,
+                              "ai_title": null
+                            },
+                            "media_type": 19,
+                            "original_height": 612,
+                            "original_width": 612,
+                            "image_versions2": {
+                              "candidates": []
+                            },
+                            "video_versions": null,
+                            "giphy_media_info": null,
+                            "code": "DgdwyhhnxNf",
+                            "carousel_media": null,
+                            "caption_add_on": null,
+                            "text_app_glimmer_post_info": null,
+                            "accessibility_caption": null,
+                            "permalink": "https://www.threads.com/@yoochamchii/post/DgdwyhhnxNf",
+                            "canonical_url": null,
+                            "usertags": null,
+                            "product_type": "text_post",
+                            "is_dash_eligible": null,
+                            "number_of_qualities": null,
+                            "video_dash_manifest": null,
+                            "has_audio": null,
+                            "is_paid_partnership": false,
+                            "audio": null,
+                            "caption": {
+                              "text": "착하고 귀엽고 다해 ㅠㅠㅠㅠ💕💕💕",
+                              "can_translate": true,
+                              "has_translation": true,
+                              "pk": "18082088264430404",
+                              "text_translation": null
+                            },
+                            "caption_is_edited": false,
+                            "transcription_data": null,
+                            "text_app_music_info": null,
+                            "fbid": "18082088261430404",
+                            "audience": null,
+                            "like_count": 413,
+                            "additional_like_count": null,
+                            "__isXDTTextAppMediaInterface": "XDTMediaDict",
+                            "media_overlay_info": null,
+                            "sharing_friction_info": {
+                              "should_have_sharing_friction": false,
+                              "sharing_friction_payload": null
+                            },
+                            "has_viewer_saved": null,
+                            "original_lang_for_translations": null,
+                            "detected_language": "ko_KR",
+                            "source_type": null,
+                            "metaPlace": null,
+                            "meta_place": null,
+                            "gen_ai_detection_method": {
+                              "detection_method": "NONE"
+                            },
+                            "has_high_risk_gen_ai_inform_treatment": null,
+                            "ai_label_info": null,
+                            "injected": null,
+                            "taken_at": 1796255017,
+                            "organic_tracking_token": "eyJ2ZXJzaW9uIjo2LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiQUttR2xfcEE3NUZrckZMaXk2dDBDWlc0MDQzNjAyNjE4NjUyNDk2NzM1Iiwic2VydmVyX3Rva2VuIjoiMTc5NjMwODEyNTQ4Nnw0MDQzNjAyNjE4NjUyNDk2NzM1fDcwOTg1MjkyNTczfDU0ZTQwMzM4M2E3MzA4M2Y1MTMzOWRmYzFkZDU1NDE5MzM4MzIxODFlNjQyNTRiMTUzY2ZlZGNmMTJjY2NmYTgifSwic2lnbmF0dXJlIjoiIn0=",
+                            "triage_comments": {
+                              "count_up_to": 0
+                            },
+                            "like_and_view_counts_disabled": false,
+                            "is_fb_only": null,
+                            "is_internal_only": null
+                          },
+                          "viewer": {
+                            "user": null
+                          }
+                        },
+                        "extensions": {
+                          "is_final": true
+                        }
+                      },
+                      "sequence_number": 0
+                    }
+                  }
+                ]
+              ],
+              [
+                "CometResourceScheduler",
+                "registerHighPriHashes",
+                null,
+                [["m/L0IHm", "Wr1AX2o", "hZc2pmM"]]
+              ]
+            ],
+            "phd2_indexes": ":647"
+          }
+        },
+        {
+          "__bbox": null
+        },
+        {
+          "__bbox": null
+        }
+      ]
+    ]
+  ]
+}

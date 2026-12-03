@@ -11,6 +11,7 @@ import {
 import { ThreadsPost } from '#domain/valueObjects/threadsPost'
 import {
   type ImageCandidate,
+  type MediaContainer,
   type MediaItem,
   type Post,
   ThreadsMediaCode,
@@ -37,6 +38,17 @@ const mediaItemKeys = {
 
 const mediaItemSchema = Joi.object<MediaItem>(mediaItemKeys).unknown(true)
 
+const carouselMediaKey = {
+  // Items are validated one by one in `mediaItemsOf`, so a broken item is
+  // skipped instead of failing the whole post.
+  carousel_media: Joi.array().allow(null),
+}
+
+const mediaContainerSchema = Joi.object<MediaContainer>({
+  ...mediaItemKeys,
+  ...carouselMediaKey,
+}).unknown(true)
+
 const postSchema: Joi.ObjectSchema<Post> = Joi.object({
   ...mediaItemKeys,
   pk: Joi.string().required(),
@@ -52,13 +64,17 @@ const postSchema: Joi.ObjectSchema<Post> = Joi.object({
   caption: Joi.object({ text: Joi.string().allow(null, '') })
     .unknown(true)
     .allow(null),
-  // Items are validated one by one in `mediaItemsOf`, so a broken item is
-  // skipped instead of failing the whole post.
-  carousel_media: Joi.array().allow(null),
+  ...carouselMediaKey,
 }).unknown(true)
 
 const asMediaItem = (item: unknown): MediaItem | undefined => {
   const { value, error } = mediaItemSchema.validate(item)
+  return error ? undefined : value
+}
+
+const asMediaContainer = (item: unknown): MediaContainer | undefined => {
+  if (item === null || item === undefined) return undefined
+  const { value, error } = mediaContainerSchema.validate(item)
   return error ? undefined : value
 }
 
@@ -131,15 +147,28 @@ const isRepost = (post: Post) =>
   Boolean(post.text_post_app_info?.share_info?.reposted_post)
 
 /** In display order; a broken carousel item stays as a gap to keep indexes. */
-const mediaItemsOf = (post: Post): (MediaItem | undefined)[] => {
-  if (isRepost(post)) return []
-  return post.media_type === ThreadsMediaCode.Carousel
-    ? (post.carousel_media ?? []).map(asMediaItem)
-    : [post]
-}
+const mediaItemsOf = (container: MediaContainer): (MediaItem | undefined)[] =>
+  container.media_type === ThreadsMediaCode.Carousel
+    ? (container.carousel_media ?? []).map(asMediaItem)
+    : [container]
 
-const parseMedias = (post: Post): ThreadsMedia[] =>
-  mediaItemsOf(post).flatMap((item, index) => {
+/**
+ * A text post has no media of its own, but it can show the media of a post
+ * it links (e.g. an Instagram reel) inline, as if they were its own.
+ */
+const linkedInlineMediaOf = (post: Post): MediaContainer | undefined =>
+  post.media_type === ThreadsMediaCode.Text
+    ? asMediaContainer(post.text_post_app_info?.linked_inline_media)
+    : undefined
+
+const mediaSourceOf = (post: Post): MediaContainer | undefined =>
+  isRepost(post) ? undefined : (linkedInlineMediaOf(post) ?? post)
+
+const parseMedias = (post: Post): ThreadsMedia[] => {
+  const container = mediaSourceOf(post)
+  if (!container) return []
+
+  return mediaItemsOf(container).flatMap((item, index) => {
     const source = item && sourceOf(item)
     if (!source) return []
 
@@ -151,6 +180,7 @@ const parseMedias = (post: Post): ThreadsMedia[] =>
         : {}),
     })
   })
+}
 
 export const parseThreadsPost = (post: Post): ThreadsPost =>
   ThreadsPost.create({

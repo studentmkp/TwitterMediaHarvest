@@ -124,6 +124,24 @@ describe('parseThreadsPosts', () => {
       },
     },
     {
+      // The video belongs to an Instagram reel the post links inline.
+      name: 'text post with a linked inline video (logged out)',
+      shortcode: 'DgdwyhhnxNf',
+      fixture: 'post-DgdwyhhnxNf-logged-out',
+      expected: {
+        id: '4043602618652496735',
+        createdAt: new Date(1796255017 * 1000),
+        author: { userId: '70985292573', username: 'yoochamchii' },
+        medias: [
+          {
+            index: 0,
+            type: ThreadsMediaType.Video,
+            url: 'https://scontent-lax3-1.cdninstagram.com/o1/v/t2/f2/m86/AQNz2n8_9h16mpH6zkyxuzgcBo4-jDSFiocxYknrXF9mlBJLrK3eqLSU6mFyeC6wB11yR6EBjmxzaSJEMYo9OHe-iQJ5TkSp0A0beKo.mp4',
+          },
+        ],
+      },
+    },
+    {
       name: 'carousel with images and a video (logged out)',
       shortcode: 'DfaNgswkQPG',
       fixture: 'post-DfaNgswkQPG-logged-out',
@@ -665,6 +683,95 @@ describe('parseThreadsPosts with crafted data', () => {
 
     expect(Object.keys(urls)).toEqual(Object.keys(expected))
     expect(urls).toEqual(expected)
+  })
+
+  it.each([
+    {
+      // e.g. a text post linking an Instagram reel (DgdwyhhnxNf)
+      name: 'a text post takes the video it links inline',
+      data: makePost({
+        code: 'TEXT',
+        ...WITHOUT_MEDIA,
+        video_versions: null,
+        text_post_app_info: {
+          linked_inline_media: {
+            media_type: 2,
+            code: 'REEL',
+            pk: '3',
+            image_versions2: {
+              candidates: [makeImage(720, 424, 'https://cdn.example/t.jpg')],
+            },
+            video_versions: [
+              {
+                type: 101,
+                width: 1220,
+                height: 718,
+                url: 'https://cdn.example/r.mp4',
+              },
+            ],
+            carousel_media: null,
+          },
+        },
+      }),
+      expected: { TEXT: ['https://cdn.example/r.mp4'] },
+    },
+    {
+      name: 'a text post takes the carousel it links inline',
+      data: makePost({
+        code: 'TEXT',
+        ...WITHOUT_MEDIA,
+        text_post_app_info: {
+          linked_inline_media: {
+            media_type: ThreadsMediaCode.Carousel,
+            carousel_media: [
+              makePost({
+                image_versions2: {
+                  candidates: [
+                    makeImage(640, 640, 'https://cdn.example/1.jpg'),
+                  ],
+                },
+              }),
+              makePost({
+                image_versions2: {
+                  candidates: [
+                    makeImage(640, 640, 'https://cdn.example/2.jpg'),
+                  ],
+                },
+              }),
+            ],
+          },
+        },
+      }),
+      expected: {
+        TEXT: ['https://cdn.example/1.jpg', 'https://cdn.example/2.jpg'],
+      },
+    },
+    {
+      name: 'a post with media of its own ignores linked inline media',
+      data: makePost({
+        code: 'OWN',
+        text_post_app_info: {
+          linked_inline_media: {
+            media_type: 2,
+            video_versions: [
+              { width: 640, height: 360, url: 'https://cdn.example/r.mp4' },
+            ],
+          },
+        },
+      }),
+      expected: { OWN: ['https://cdn.example/a.jpg'] },
+    },
+    {
+      name: 'a broken linked inline media is no media',
+      data: makePost({
+        code: 'TEXT',
+        ...WITHOUT_MEDIA,
+        text_post_app_info: { linked_inline_media: { video_versions: [] } },
+      }),
+      expected: { TEXT: [] },
+    },
+  ])('$name', ({ data, expected }) => {
+    expect(urlsByShortcode(data)).toEqual(expected)
   })
 
   it.each([
