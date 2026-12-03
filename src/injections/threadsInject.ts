@@ -55,10 +55,26 @@ export const dispatchPostData = (root: ParentNode = document) => {
  * and this script sends none.
  */
 
+/**
+ * A JSON response is already parsed, so it is turned back into text.
+ * Binary and document responses cannot hold post data and are skipped.
+ */
+const xhrBodyOf = (xhr: XMLHttpRequest): string | undefined => {
+  switch (xhr.responseType) {
+    case '':
+    case 'text':
+      return xhr.responseText
+    case 'json':
+      return JSON.stringify(xhr.response)
+    default:
+      return undefined
+  }
+}
+
 function captureXhrResponse(this: XMLHttpRequest) {
   if (this.status !== 200) return
-  if (this.responseType !== '' && this.responseType !== 'text') return
-  dispatchResponse(this.responseText)
+  const body = xhrBodyOf(this)
+  if (body !== undefined) dispatchResponse(body)
 }
 
 XMLHttpRequest.prototype.open = new Proxy(XMLHttpRequest.prototype.open, {

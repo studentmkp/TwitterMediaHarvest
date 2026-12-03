@@ -13,24 +13,38 @@ const makeResponse = (status: number, body: string) =>
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0))
 
-/** Play an XHR the page made, without a network. */
+const isTextType = (responseType: XMLHttpRequestResponseType) =>
+  responseType === '' || responseType === 'text'
+
+/**
+ * Play an XHR the page made, without a network. As in a browser,
+ * `responseText` throws unless the response type is text.
+ */
 const completeXhr = ({
   url,
   status = 200,
-  body = post,
+  responseText = post,
   responseType = '',
+  response = responseText,
 }: {
   url: string
   status?: number
-  body?: string
+  responseText?: string
   responseType?: XMLHttpRequestResponseType
+  response?: unknown
 }) => {
   const xhr = new XMLHttpRequest()
   xhr.open('POST', url)
   Object.defineProperties(xhr, {
     status: { value: status },
-    responseText: { value: body },
     responseType: { value: responseType },
+    response: { value: response },
+    responseText: {
+      get: () => {
+        if (isTextType(responseType)) return responseText
+        throw new DOMException('Not a text response', 'InvalidStateError')
+      },
+    },
   })
   xhr.dispatchEvent(new ProgressEvent('load'))
 }
@@ -115,31 +129,82 @@ describe('Threads inject', () => {
   })
 
   describe('XHR responses', () => {
+    const url = '/api/graphql'
+    const errors = jest.fn()
+
+    beforeAll(() => window.addEventListener('error', errors))
+    afterAll(() => window.removeEventListener('error', errors))
+
     it.each([
-      { name: 'api path', url: '/api/graphql' },
-      { name: 'query path', url: '/graphql/query' },
-    ])('dispatches the body of a $name response', ({ url }) => {
-      completeXhr({ url })
+      { name: 'api path', options: { url } },
+      { name: 'query path', options: { url: '/graphql/query' } },
+      {
+        name: 'text-typed',
+        options: { url, responseType: 'text' as const },
+      },
+      {
+        name: 'json-typed',
+        options: {
+          url,
+          responseType: 'json' as const,
+          response: JSON.parse(post),
+        },
+      },
+    ])('dispatches the body of a $name response', ({ options }) => {
+      completeXhr(options)
+
       expect(dispatchedBodies()).toEqual([post])
+      expect(errors).not.toHaveBeenCalled()
     })
 
     it.each([
       { name: 'other path', options: { url: '/ajax/bz' } },
-      {
-        name: 'failed response',
-        options: { url: '/api/graphql', status: 500 },
-      },
+      { name: 'failed response', options: { url, status: 500 } },
       {
         name: 'response without media',
-        options: { url: '/api/graphql', body: '{"data":{"like_count":1}}' },
+        options: { url, responseText: '{"data":{"like_count":1}}' },
       },
       {
-        name: 'non-text response',
-        options: { url: '/api/graphql', responseType: 'json' as const },
+        name: 'json response without media',
+        options: {
+          url,
+          responseType: 'json' as const,
+          response: { data: { like_count: 1 } },
+        },
       },
-    ])('ignores a $name', ({ options }) => {
+      {
+        name: 'json response that failed to parse',
+        options: { url, responseType: 'json' as const, response: null },
+      },
+      {
+        name: 'blob response',
+        options: {
+          url,
+          responseType: 'blob' as const,
+          response: new Blob([post]),
+        },
+      },
+      {
+        name: 'arraybuffer response',
+        options: {
+          url,
+          responseType: 'arraybuffer' as const,
+          response: new TextEncoder().encode(post).buffer,
+        },
+      },
+      {
+        name: 'document response',
+        options: {
+          url,
+          responseType: 'document' as const,
+          response: document.implementation.createHTMLDocument(),
+        },
+      },
+    ])('ignores a $name without throwing', ({ options }) => {
       completeXhr(options)
+
       expect(listener).not.toHaveBeenCalled()
+      expect(errors).not.toHaveBeenCalled()
     })
 
     it('stops capturing a request reopened on another path', () => {
