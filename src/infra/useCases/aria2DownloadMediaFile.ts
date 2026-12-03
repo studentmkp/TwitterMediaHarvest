@@ -9,6 +9,8 @@ import type {
   DownloadMediaFileUseCase,
 } from '#domain/useCases/downloadMediaFile'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import type Platform from '#enums/platform'
+import { makePostUrl } from '#helpers/postUrl'
 import { Aria2DownloadMessage, sendExternalMessage } from '#libs/webExtMessage'
 
 export class Aria2DownloadMediaFile implements DownloadMediaFileUseCase {
@@ -16,7 +18,10 @@ export class Aria2DownloadMediaFile implements DownloadMediaFileUseCase {
   readonly events: IDomainEvent[]
   readonly targetTweet: TweetInfo
 
-  constructor(targetTweet: TweetInfo) {
+  constructor(
+    targetTweet: TweetInfo,
+    readonly platform: Platform
+  ) {
     this.targetTweet = targetTweet
     this.#isOk = true
     this.events = []
@@ -33,7 +38,10 @@ export class Aria2DownloadMediaFile implements DownloadMediaFileUseCase {
     }))
     const message = new Aria2DownloadMessage({
       ...payload,
-      referrer: 'https://x.com/i/web/status/' + this.targetTweet.tweetId,
+      referrer: makePostUrl(this.platform, {
+        postId: this.targetTweet.tweetId,
+        username: this.targetTweet.screenName,
+      }),
     })
     await sendExternalMessage(message)
     this.events.push(new Aria2DownloadIsDispatched())

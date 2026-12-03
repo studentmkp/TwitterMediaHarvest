@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DownloaderBuilderMap } from '#domain/useCases/downloadMediaFile'
 import { getEventPublisher } from '#infra/eventPublisher'
 import { Aria2DownloadMediaFile } from '#infra/useCases/aria2DownloadMediaFile'
 import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
@@ -25,6 +26,17 @@ import { type MessageRouter } from './messageRouter'
 
 const eventPublisher = getEventPublisher()
 
+const downloaderBuilder: DownloaderBuilderMap = {
+  aria2: params =>
+    new Aria2DownloadMediaFile(params.targetTweet, params.platform),
+  browser: params =>
+    new BrowserDownloadMediaFile(
+      params.targetTweet,
+      params.shouldPrompt,
+      params.platform
+    ),
+}
+
 export const initMessageRouter = (router: MessageRouter): MessageRouter =>
   router
     .route(
@@ -35,15 +47,7 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
         downloadSettingsRepo,
         filenameSettingRepo: filenameSettingsRepo,
         featureSettingsRepo,
-        downloaderBuilder: {
-          aria2: params => new Aria2DownloadMediaFile(params.targetTweet),
-          browser: params =>
-            new BrowserDownloadMediaFile(
-              params.targetTweet,
-              params.shouldPrompt,
-              params.platform
-            ),
-        },
+        downloaderBuilder,
         tweetCacheRepo: tweetResponseCache,
         solutionProvider: () => nativeFetchTweetSolution,
       })
@@ -68,11 +72,6 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
         filenameSettingRepo: filenameSettingsRepo,
         downloadSettingsRepo,
         eventPublisher,
-        downloaderBuilder: params =>
-          new BrowserDownloadMediaFile(
-            params.targetTweet,
-            params.shouldPrompt,
-            params.platform
-          ),
+        downloaderBuilder,
       })
     )

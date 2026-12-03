@@ -18,7 +18,7 @@ import type {
 import type { AsyncUseCase } from '#domain/useCases/base'
 import type {
   DownloadMediaFileCommand,
-  DownloadMediaFileUseCaseBuilder,
+  DownloaderBuilderMap,
 } from '#domain/useCases/downloadMediaFile'
 import type {
   FetchTweetSolution,
@@ -47,11 +47,6 @@ import { metrics } from '@sentry/browser'
 type DownloadTweetMediaCommand = {
   tweetInfo: TweetInfo
   xTransactionIdProvider?: TransactionIdProvider
-}
-
-export type DownloaderBuilderMap = {
-  browser: DownloadMediaFileUseCaseBuilder
-  aria2: DownloadMediaFileUseCaseBuilder
 }
 
 export type InfraProvider = {

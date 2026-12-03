@@ -57,6 +57,7 @@ describe('DownloadThreadsMedia', () => {
   const downloadHistoryRepo = new MockDownloadHistoryRepository()
   let downloader: MockDownloadMediaFile
   let downloaderBuilder: jest.Mock
+  let aria2DownloaderBuilder: jest.Mock
 
   const makeUseCase = () =>
     new DownloadThreadsMedia({
@@ -65,13 +66,17 @@ describe('DownloadThreadsMedia', () => {
       filenameSettingRepo,
       downloadSettingsRepo,
       eventPublisher,
-      downloaderBuilder,
+      downloaderBuilder: {
+        browser: downloaderBuilder,
+        aria2: aria2DownloaderBuilder,
+      },
     })
 
   beforeEach(() => {
     downloader = new MockDownloadMediaFile()
     jest.spyOn(downloader, 'process').mockResolvedValue()
     downloaderBuilder = jest.fn(() => downloader)
+    aria2DownloaderBuilder = jest.fn(() => downloader)
     jest.spyOn(downloadHistoryRepo, 'save').mockResolvedValue(undefined)
   })
 
@@ -232,6 +237,30 @@ describe('DownloadThreadsMedia', () => {
       platform: Platform.Threads,
     })
   })
+
+  it.each([
+    { name: 'the browser', enableAria2: false, expected: 'browser' },
+    { name: 'aria2', enableAria2: true, expected: 'aria2' },
+  ])(
+    'downloads with $name when enableAria2 is $enableAria2',
+    async ({ enableAria2, expected }) => {
+      jest
+        .spyOn(threadsPostCache, 'get')
+        .mockResolvedValue(toSuccessResult(post))
+      await downloadSettingsRepo.save({ enableAria2 })
+
+      await makeUseCase().process(command)
+
+      const builders = {
+        browser: downloaderBuilder,
+        aria2: aria2DownloaderBuilder,
+      }
+      for (const [name, builder] of Object.entries(builders)) {
+        if (name === expected) expect(builder).toHaveBeenCalledOnce()
+        else expect(builder).not.toHaveBeenCalled()
+      }
+    }
+  )
 
   it.each([
     { name: 'succeeds', isOk: true },
