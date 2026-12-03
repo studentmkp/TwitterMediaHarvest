@@ -94,6 +94,8 @@ exports[`unit test for GeneralOptions component can render properly 1`] = `
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -631,6 +633,8 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -1168,6 +1172,8 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -1704,6 +1710,8 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -2241,6 +2249,8 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -2778,6 +2788,8 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
@@ -3314,6 +3326,8 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 class="chakra-text css-qljqz"
               >
                 You can choose what info to be included in the filename.
+                <br />
+                These tokens also apply to Threads posts. Add the "Platform" token to tell X and Threads files apart.
               </p>
                
               <div
