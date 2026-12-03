@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - When aria2 is enabled but the aria2 extension is missing, disabled or refuses the download, the download is now reported as failed instead of successful, and the post is not marked as downloaded. Threads posts show a failure notification; X posts mark the download button as failed.
+- When a download from X fails after the browser has started it (for example on a network error), the download button of the post now shows the failure instead of staying on success.
+- Fix the download button of an X post switching from success to downloaded right after a successful download.
 
 ## [4.5.12] - 2026-11-29
 

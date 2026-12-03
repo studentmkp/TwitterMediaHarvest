@@ -10,7 +10,7 @@ import DownloadInterruptReason from '#enums/downloadInterruptReason'
 import Platform from '#enums/platform'
 
 /**
- * The Threads counterpart of `notifyDownloadInterrupted`: an interrupted
+ * The Threads counterpart of `publishDownloadFailed`: an interrupted
  * Threads download is reported as a failed Threads post.
  *
  * CAUTION: this handler will remove the download record.

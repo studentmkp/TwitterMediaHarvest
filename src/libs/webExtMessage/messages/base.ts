@@ -11,6 +11,7 @@ export const enum WebExtAction {
   RequestTransactionId = 'request-tx-id',
   CaptureThreadsResponse = 'capture-threads-response',
   DownloadThreadsMedia = 'download-threads-media',
+  DownloadFailed = 'download-failed',
 }
 
 export type WebExtMessageObject<
