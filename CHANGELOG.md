@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Added
+- Download images and videos from Threads posts on threads.com and threads.net, logged in or not, with a download button on each post. Downloaded posts are marked and listed in the download history with a platform badge, a notification appears when a post cannot be downloaded, and the new "Platform" filename token tells X and Threads files apart. Threads downloads always use the browser, even when aria2 is enabled.
+
 ## [4.5.12] - 2026-11-29
 ### Added
 - Show a loading spinner on the download history Import button while a history file is being imported, and refresh the history table once the import succeeds.
