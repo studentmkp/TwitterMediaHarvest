@@ -60,6 +60,14 @@ export type InfraProvider = {
   solutionProvider: () => FetchTweetSolution
 }
 
+/**
+ * Download the media of a tweet, from the cache when the page has loaded it.
+ *
+ * Resolves `false` when the download cannot be dispatched (the browser refuses
+ * it, or aria2 cannot be reached); the history is then left untouched. Unlike
+ * `DownloadThreadsMedia`, a failed dispatch only marks the button as failed:
+ * no notification is shown.
+ */
 export class DownloadTweetMedia implements AsyncUseCase<
   DownloadTweetMediaCommand,
   boolean
@@ -71,8 +79,10 @@ export class DownloadTweetMedia implements AsyncUseCase<
     xTransactionIdProvider,
   }: DownloadTweetMediaCommand): Promise<boolean> {
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.invoked', 1)
-    const isSuccessDownloadFromCache = await this.downloadFromCache(tweetInfo)
-    if (isSuccessDownloadFromCache) return this.successDownloadFromCache()
+    const cachedTweet = await this.getCachedTweet(tweetInfo)
+    // A cached tweet is not refetched when its download fails: the API would
+    // return the same media, and the download would fail the same way.
+    if (cachedTweet) return this.downloadFromCache(tweetInfo, cachedTweet)
 
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheMiss', 1)
     const solution = this.infra.solutionProvider()
@@ -107,17 +117,20 @@ export class DownloadTweetMedia implements AsyncUseCase<
       : this.processDownload(tweetInfo, tweetResult.value)
   }
 
-  private async successDownloadFromCache(): Promise<boolean> {
-    if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheHit', 1)
-    return true
-  }
-
-  private async downloadFromCache(tweetInfo: TweetInfo): Promise<boolean> {
+  private async getCachedTweet(
+    tweetInfo: TweetInfo
+  ): Promise<Tweet | undefined> {
     const { value: tweet } = await this.infra.tweetCacheRepo.get(
       tweetInfo.tweetId
     )
-    if (!tweet) return false
+    return tweet
+  }
 
+  private async downloadFromCache(
+    tweetInfo: TweetInfo,
+    tweet: Tweet
+  ): Promise<boolean> {
+    if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheHit', 1)
     if (__DEV__)
       // eslint-disable-next-line no-console
       console.debug(`Get tweet from injection cache (id: ${tweet.id})`)
@@ -126,18 +139,20 @@ export class DownloadTweetMedia implements AsyncUseCase<
   }
 
   private async processDownload(tweetInfo: TweetInfo, tweet: Tweet) {
-    await this.saveDownloadHistory(tweetToDownloadHistory(tweet))
-
     const downloader = await this.buildDownloader(tweetInfo)
     const downloadCommands = await this.createDownloadCommands(tweet)
 
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       downloadCommands.map(command => downloader.process(command))
     )
 
     await this.infra.eventPublisher.publishAll(...downloader.events)
+    const isOk = downloader.isOk && results.every(isFulfilled)
+    // Recorded only once dispatched, so a failed download can be retried.
+    if (isOk) await this.saveDownloadHistory(tweetToDownloadHistory(tweet))
+
     if (__METRICS__)
-      if (downloader.isOk) {
+      if (isOk) {
         metrics.count('usecase.downloadTweetMedia.success', 1)
       } else {
         metrics.count('usecase.downloadTweetMedia.failed', 1, {
@@ -145,7 +160,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
         })
       }
 
-    return downloader.isOk
+    return isOk
   }
 
   private async createDownloadCommands(tweet: Tweet) {
@@ -230,6 +245,10 @@ export class DownloadTweetMedia implements AsyncUseCase<
     if (__DEV__) console.debug('Solution stats\n', JSON.stringify(statistics))
   }
 }
+
+const isFulfilled = <T>(
+  result: PromiseSettledResult<T>
+): result is PromiseFulfilledResult<T> => result.status === 'fulfilled'
 
 const tweetMediaFileToDownloadTargetWithFilenameSettting =
   (filenameSetting: FilenameSetting) =>

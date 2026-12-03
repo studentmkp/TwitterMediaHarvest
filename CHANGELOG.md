@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Download images and videos from Threads posts on threads.com and threads.net, logged in or not, with a download button on each post. Downloaded posts are marked and listed in the download history with a platform badge, a notification appears when a post cannot be downloaded, and the new "Platform" filename token tells X and Threads files apart. Threads downloads go to aria2 when it is enabled, the same as X downloads.
 
+### Fixed
+
+- When aria2 is enabled but the aria2 extension is missing, disabled or refuses the download, the download is now reported as failed instead of successful, and the post is not marked as downloaded. Threads posts show a failure notification; X posts mark the download button as failed.
+
 ## [4.5.12] - 2026-11-29
 
 ### Added

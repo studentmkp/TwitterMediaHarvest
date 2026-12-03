@@ -50,4 +50,67 @@ describe('unit test for aria2 donwload media file use case', () => {
       })
     }
   )
+
+  it.each([
+    { name: 'no response', response: undefined },
+    { name: 'an ok response', response: { status: 'ok' } },
+  ])('reports a dispatched download on $name', async ({ response }) => {
+    jest.spyOn(runtime, 'sendMessage').mockResolvedValueOnce(response)
+
+    const useCase = new Aria2DownloadMediaFile(
+      new TweetInfo({ tweetId: '1145141919810', screenName: 'x' }),
+      Platform.X
+    )
+    await useCase.process({
+      target: new DownloadTarget({
+        filename: 'filename',
+        url: 'https://foo.bar',
+      }),
+    })
+
+    expect(useCase.isOk).toBeTrue()
+    expect(useCase.events.map(event => event.name)).toEqual([
+      'download:status:dispatched:aria2',
+    ])
+  })
+
+  it.each([
+    {
+      name: 'aria2 answers with an error',
+      mockSendMessage: () =>
+        jest
+          .spyOn(runtime, 'sendMessage')
+          .mockResolvedValueOnce({ status: 'error', reason: 'nope' }),
+    },
+    {
+      name: 'the aria2 extension is missing or disabled',
+      mockSendMessage: () =>
+        jest
+          .spyOn(runtime, 'sendMessage')
+          .mockRejectedValueOnce(
+            new Error(
+              'Could not establish connection. Receiving end does not exist.'
+            )
+          ),
+    },
+  ])('fails when $name', async ({ mockSendMessage }) => {
+    mockSendMessage()
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    const useCase = new Aria2DownloadMediaFile(
+      new TweetInfo({ tweetId: '1145141919810', screenName: 'x' }),
+      Platform.X
+    )
+    await expect(
+      useCase.process({
+        target: new DownloadTarget({
+          filename: 'filename',
+          url: 'https://foo.bar',
+        }),
+      })
+    ).resolves.toBeUndefined()
+
+    expect(useCase.isOk).toBeFalse()
+    expect(useCase.events).toEqual([])
+  })
 })
