@@ -4,6 +4,7 @@
 import { BUTTON_CLASS } from './button'
 import { addHarvestButtons, observeThreads } from './observer'
 import { postHtml, quoteHtml } from './test-utils/postHtml'
+import { REPOST_ORIGINAL, repostHtml } from './test-utils/repostHtml'
 import { waitFor } from '@testing-library/dom'
 import { runtime } from 'webextension-polyfill'
 
@@ -68,6 +69,27 @@ describe('Threads observer', () => {
     document.body.innerHTML = postHtml() + postHtml({ href: '/@a/post/B1' })
     addHarvestButtons()
     expect(buttons()).toHaveLength(2)
+  })
+
+  it('downloads the original post from a repost on the Reposts tab', () => {
+    const sendMessage = jest
+      .spyOn(runtime, 'sendMessage')
+      .mockResolvedValue({ status: 'ok', payload: { isExist: false } })
+    setPath('/@zuck/reposts')
+    document.body.innerHTML = repostHtml
+
+    addHarvestButtons()
+    const button = buttons()[0] as HTMLElement
+    button.click()
+
+    expect(buttons()).toHaveLength(1)
+    expect(sendMessage).toHaveBeenCalledWith({
+      action: 'download-threads-media',
+      payload: {
+        postId: REPOST_ORIGINAL.shortcode,
+        username: REPOST_ORIGINAL.username,
+      },
+    })
   })
 
   it('adds one button however often it runs', () => {
