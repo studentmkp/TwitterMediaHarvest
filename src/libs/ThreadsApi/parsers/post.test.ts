@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { ThreadsMediaType } from '#domain/valueObjects/threadsMedia'
+import { ThreadsMediaCode } from '../types'
 import { parseThreadsPosts } from './post'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -328,6 +329,37 @@ describe('parseThreadsPosts with GraphQL responses', () => {
   )
 
   it.each([
+    { name: 'before', host: 0 },
+    { name: 'after', host: 2 },
+  ])(
+    'keeps the full copy of a post when a copy without media comes $name it',
+    ({ host }) => {
+      const data = readFixture('graphql-search') as GraphqlFixture
+      const postAt = (index: number) =>
+        (
+          data.data.searchResults.edges[index]!.node as {
+            thread: {
+              thread_items: { post: Record<string, unknown> }[]
+            }
+          }
+        ).thread.thread_items[0]!.post
+      // A copy of DfPnU6XjVJL without media, quoted by another post.
+      postAt(host).text_post_app_info = {
+        share_info: {
+          quoted_post: {
+            ...postAt(1),
+            media_type: ThreadsMediaCode.Text,
+            image_versions2: null,
+            video_versions: null,
+          },
+        },
+      }
+
+      expect(summarize(data)).toEqual(summarize(readFixture('graphql-search')))
+    }
+  )
+
+  it.each([
     { name: 'null', node: null },
     { name: 'a string', node: 'unavailable' },
     { name: 'an unknown shape', node: { thread: { items: 1 } } },
@@ -425,6 +457,20 @@ const makePost = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
+const WITHOUT_MEDIA = {
+  media_type: ThreadsMediaCode.Text,
+  image_versions2: null,
+}
+
+/** The media URLs of each post, by shortcode, in the order posts are found. */
+const urlsByShortcode = (data: unknown) =>
+  Object.fromEntries(
+    parseThreadsPosts(data).map(post => [
+      post.shortcode,
+      post.medias.map(media => media.mapBy(props => props.url)),
+    ])
+  )
+
 describe('parseThreadsPosts with crafted data', () => {
   it.each([
     {
@@ -484,7 +530,10 @@ describe('parseThreadsPosts with crafted data', () => {
     },
     {
       name: 'text post has no media',
-      post: makePost({ media_type: 19, image_versions2: { candidates: [] } }),
+      post: makePost({
+        media_type: ThreadsMediaCode.Text,
+        image_versions2: { candidates: [] },
+      }),
       expectedUrls: [],
     },
     {
@@ -579,13 +628,42 @@ describe('parseThreadsPosts with crafted data', () => {
       },
     },
   ])('$name', ({ data, expected }) => {
-    const urls = Object.fromEntries(
-      parseThreadsPosts(data).map(post => [
-        post.shortcode,
-        post.medias.map(media => media.mapBy(props => props.url)),
-      ])
-    )
+    expect(urlsByShortcode(data)).toEqual(expected)
+  })
 
+  it.each([
+    {
+      name: 'a copy without media comes first',
+      data: [
+        makePost({ code: 'A', ...WITHOUT_MEDIA }),
+        makePost({ code: 'B' }),
+        { nested: makePost({ code: 'A' }) },
+      ],
+      expected: {
+        A: ['https://cdn.example/a.jpg'],
+        B: ['https://cdn.example/a.jpg'],
+      },
+    },
+    {
+      name: 'the full copy comes first',
+      data: [
+        makePost({ code: 'A' }),
+        { nested: makePost({ code: 'A', ...WITHOUT_MEDIA }) },
+      ],
+      expected: { A: ['https://cdn.example/a.jpg'] },
+    },
+    {
+      name: 'no copy has media',
+      data: [
+        makePost({ code: 'A', ...WITHOUT_MEDIA }),
+        makePost({ code: 'A', ...WITHOUT_MEDIA }),
+      ],
+      expected: { A: [] },
+    },
+  ])('keeps the copy of a post with media when $name', ({ data, expected }) => {
+    const urls = urlsByShortcode(data)
+
+    expect(Object.keys(urls)).toEqual(Object.keys(expected))
     expect(urls).toEqual(expected)
   })
 
