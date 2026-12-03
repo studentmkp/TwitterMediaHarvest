@@ -12,13 +12,14 @@
 
 # Media Harvest
 
-**Download images and videos from X (Twitter) with one click.**
+**Download images and videos from X (Twitter) and Threads with one click.**
 
 No sign-in required. No third-party services. Works directly in your browser.
 
 ## Features
 
 - One-click download of original-size images and videos
+- Download videos and images from [Threads](https://www.threads.com) posts (`threads.com` / `threads.net`) — Chrome only
 - Customize filename format for downloaded files
 - Download history to track what you've saved
 - Auto-reveal sensitive content (optional)
@@ -32,6 +33,14 @@ No sign-in required. No third-party services. Works directly in your browser.
 [![Microsoft store](assets/microsoft-badge.png)](https://microsoftedge.microsoft.com/addons/detail/media-harvest-twitter-m/mmijhjnobkeodfgoobnlmnpjllmlibkb)
 
 [![Firefox self-signed addon](assets/firefox-badge.png)](https://github.com/EltonChou/TwitterMediaHarvest/releases/latest)
+
+> [!NOTE]
+> The store versions above download from X (Twitter) only. Threads support lives in
+> this fork alone and is not published to any store, so build and install it yourself (Chrome only):
+>
+> 1. Set up the project as described in [CONTRIBUTING.md](.github/CONTRIBUTING.md#setup).
+> 2. Run `yarn build:chrome:all`.
+> 3. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the `build/chrome` folder.
 
 ## Support the project
 
