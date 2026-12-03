@@ -228,10 +228,7 @@
         <li class="yes">✅ 用瀏覽器下載</li>
         <li class="yes">✅ 寫入下載紀錄，按鈕顯示「已下載過」</li>
         <li class="yes">✅ 下載失敗時跳通知</li>
-        <li class="later">
-          ⏳ 之後再做：用 aria2 下載（referrer 依平台設定，#8）。在那之前，開了
-          aria2 的人下載 Threads 時一律走瀏覽器下載
-        </li>
+        <li class="yes">✅ 用 aria2 下載（referrer 依平台設定，#8）</li>
         <li class="later">⏳ 之後再做：鍵盤快捷鍵、自動顯示敏感內容（NSFW）</li>
       </ul>
 
@@ -340,7 +337,7 @@ service worker
  └─ downloadThreadsMedia
       快取 → ThreadsPost → ThreadsMediaFile (implements NamableMediaFile)
       → FilenameSetting.makeFilename（共用）→ DownloadTarget（共用）
-      → 瀏覽器下載（共用；aria2 之後再做，見 #8）
+      → 瀏覽器或 aria2 下載（共用，依 enableAria2；aria2 的 referrer 用 Threads 貼文網址，見 #8）
       → 寫入下載紀錄（platform = threads）
       快取裡沒有資料 → 跳失敗通知（threads_&lt;code&gt;@&lt;username&gt;），請使用者重新整理</code></pre>
 
@@ -445,7 +442,7 @@ service worker
         </li>
         <li>
           <code>src/infra/useCases/aria2DownloadMediaFile.ts</code>：referrer
-          依平台設定（之後再做，見 #8）
+          依平台設定，用 <code>makePostUrl</code>（見 #8）
         </li>
         <li>使用統計的 sync：用 build flag 跳過（見第 9 節）</li>
       </ul>
@@ -636,7 +633,8 @@ service worker
         </li>
         <li>
           寫 <code>downloadThreadsMedia</code> use
-          case、失敗通知和「在新分頁開啟」（aria2 的 referrer 之後再做，見 #8）
+          case、失敗通知和「在新分頁開啟」；aria2 的 referrer 依平台設定（見
+          #8）
         </li>
         <li>
           改下載紀錄頁的 UI、CSP，加上使用統計的 <code>__FORK__</code> flag
@@ -758,8 +756,8 @@ service worker
           <td>Q13</td>
           <td>第一版功能</td>
           <td>
-            按鈕、瀏覽器下載、aria2、下載紀錄、失敗通知（後來決定 aria2
-            延到第一版之後，見 #8）
+            按鈕、瀏覽器下載、aria2、下載紀錄、失敗通知（aria2
+            一度延到第一版之後，後來在 #8 補上）
           </td>
         </tr>
         <tr>

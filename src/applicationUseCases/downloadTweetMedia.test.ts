@@ -1,5 +1,6 @@
 import TweetApiFailed from '#domain/events/TweetApiFailed'
 import TweetParsingFailed from '#domain/events/TweetParsingFailed'
+import type { DownloaderBuilderMap } from '#domain/useCases/downloadMediaFile'
 import {
   InsufficientQuota,
   NoValidSolutionToken,
@@ -25,7 +26,6 @@ import { toErrorResult, toSuccessResult } from '#utils/result'
 import { generateDownloadSettings } from '#utils/test/downloadSettings'
 import { generateTweet } from '#utils/test/tweet'
 import { DownloadTweetMedia } from './downloadTweetMedia'
-import type { DownloaderBuilderMap } from './downloadTweetMedia'
 
 describe('DownloadTweetMedia', () => {
   const mockDownloadHistoryRepo = new MockDownloadHistoryRepository()

@@ -27,3 +27,9 @@ type BuilderParams = {
 export type DownloadMediaFileUseCaseBuilder = (
   params: BuilderParams
 ) => DownloadMediaFileUseCase
+
+/** One builder per download method; `enableAria2` picks which one is used. */
+export type DownloaderBuilderMap = {
+  browser: DownloadMediaFileUseCaseBuilder
+  aria2: DownloadMediaFileUseCaseBuilder
+}

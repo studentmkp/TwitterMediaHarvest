@@ -17,7 +17,7 @@ import type { IThreadsPostCache } from '#domain/repositories/threadsPost'
 import type { AsyncUseCase } from '#domain/useCases/base'
 import type {
   DownloadMediaFileCommand,
-  DownloadMediaFileUseCaseBuilder,
+  DownloaderBuilderMap,
 } from '#domain/useCases/downloadMediaFile'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
@@ -38,8 +38,7 @@ export type InfraProvider = {
   downloadHistoryRepo: IDownloadHistoryRepository
   filenameSettingRepo: ISettingsVORepository<FilenameSetting>
   downloadSettingsRepo: ISettingsRepository<DownloadSettings>
-  /** Threads downloads always go through the browser for now (aria2: #8). */
-  downloaderBuilder: DownloadMediaFileUseCaseBuilder
+  downloaderBuilder: DownloaderBuilderMap
   eventPublisher: DomainEventPublisher
 }
 
@@ -94,10 +93,14 @@ export class DownloadThreadsMedia implements AsyncUseCase<
   ) {
     await this.saveDownloadHistory(threadsPostToDownloadHistory(post))
 
-    const { askWhereToSave } = await this.infra.downloadSettingsRepo.get()
-    const downloader = this.infra.downloaderBuilder({
-      // The downloader still speaks in tweets; the platform lets a download
-      // interrupted after dispatch be reported as a Threads one.
+    const { askWhereToSave, enableAria2 } =
+      await this.infra.downloadSettingsRepo.get()
+    const buildDownloader = enableAria2
+      ? this.infra.downloaderBuilder.aria2
+      : this.infra.downloaderBuilder.browser
+    const downloader = buildDownloader({
+      // The downloader still speaks in tweets; the platform sets the aria2
+      // referrer and lets an interrupted download be reported as Threads.
       targetTweet: new TweetInfo({ tweetId: postId, screenName: username }),
       shouldPrompt: askWhereToSave,
       platform: Platform.Threads,
