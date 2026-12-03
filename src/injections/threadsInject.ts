@@ -28,7 +28,8 @@ const graphqlPaths: ReadonlySet<string> = new Set([
 /** Never throws, so the page's own requests are never broken. */
 export const isThreadsGraphqlUrl = (url: unknown): boolean => {
   try {
-    return graphqlPaths.has(new URL(String(url), location.href).pathname)
+    const { pathname } = new URL(String(url), location.href)
+    return graphqlPaths.has(pathname.replace(/\/+$/, ''))
   } catch {
     return false
   }
