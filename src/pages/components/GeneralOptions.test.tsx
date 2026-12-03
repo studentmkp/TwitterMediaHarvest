@@ -16,6 +16,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import 'core-js/stable/structured-clone'
 import React from 'react'
+import { i18n } from 'webextension-polyfill'
 
 describe('unit test for TokenPanel component', () => {
   const mockToggle = jest.fn()
@@ -195,6 +196,31 @@ describe('unit test for GeneralOptions component', () => {
 
       unmount()
     })
+  })
+
+  it('tells the user the filename tokens also apply to Threads', async () => {
+    jest.spyOn(i18n, 'getMessage').mockReturnValue('')
+    jest.spyOn(mockDownloadSettingsRepo, 'get').mockResolvedValue({
+      aggressiveMode: false,
+      askWhereToSave: false,
+      enableAria2: false,
+    })
+
+    const { findByTestId, unmount } = render(
+      <GeneralOptions
+        filenameSettingsRepo={new MockFilenameSettingRepository()}
+        downloadSettingsRepo={mockDownloadSettingsRepo}
+      />
+    )
+
+    const filenamePattern = await findByTestId('filenamePattern-feature-switch')
+
+    expect(filenamePattern.textContent).toContain(
+      'These tokens also apply to Threads posts. ' +
+        'Add the "Platform" token to tell X and Threads files apart.'
+    )
+
+    unmount()
   })
 
   it('lets the user add the {platform} token to the filename pattern', async () => {

@@ -250,10 +250,20 @@ interface FilenameControlFeatureProps extends TokenPanelProps {
 const FilenameControlFeature = (props: FilenameControlFeatureProps) => (
   <RichFeatureSwitch
     name={i18n('Filename pattern', 'options:general')}
-    desc={i18n(
-      'You can choose what info to be included in the filename.',
-      'options:general'
-    )}
+    desc={
+      <>
+        {i18n(
+          'You can choose what info to be included in the filename.',
+          'options:general'
+        )}
+        <br />
+        {i18n(
+          'These tokens also apply to Threads posts. Add the "{{token}}" token to tell X and Threads files apart.',
+          'options:general',
+          { token: i18n('Platform', 'options:general:filenameToken') }
+        )}
+      </>
+    }
     message={props.message}
     cursor="default"
     isOn={true}

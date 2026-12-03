@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-01 23:05+0800\n"
+"POT-Creation-Date: 2026-12-03 12:49+0800\n"
 
 msgctxt "app"
 msgid "appDesc"
@@ -310,12 +310,12 @@ msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:285
+#: src/pages/components/GeneralOptions.tsx:295
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:287
+#: src/pages/components/GeneralOptions.tsx:297
 msgctxt "options:general"
 msgid "Create sub-directory under the default download directory. Sub-directory can be separated with \"/\"."
 msgstr ""
@@ -325,12 +325,12 @@ msgctxt "options:general"
 msgid "Filename pattern"
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:326
+#: src/pages/components/GeneralOptions.tsx:336
 msgctxt "options:general"
 msgid "Group Files"
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:327
+#: src/pages/components/GeneralOptions.tsx:337
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr ""
@@ -350,22 +350,27 @@ msgctxt "options:general"
 msgid "Show the file chooser or not when download is triggered. Recommend to disable this option."
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:253
+#: src/pages/components/GeneralOptions.tsx:260
+msgctxt "options:general"
+msgid "These tokens also apply to Threads posts. Add the \"{{token}}\" token to tell X and Threads files apart."
+msgstr ""
+
+#: src/pages/components/GeneralOptions.tsx:255
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:410
+#: src/pages/components/GeneralOptions.tsx:420
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:418
+#: src/pages/components/GeneralOptions.tsx:428
 msgctxt "options:general:button"
 msgid "Save"
 msgstr ""
 
-#: src/pages/components/GeneralOptions.tsx:335
+#: src/pages/components/GeneralOptions.tsx:345
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -402,6 +407,7 @@ msgid "Hash"
 msgstr ""
 
 #: src/pages/components/GeneralOptions.tsx:120
+#: src/pages/components/GeneralOptions.tsx:263
 msgctxt "options:general:filenameToken"
 msgid "Platform"
 msgstr ""
