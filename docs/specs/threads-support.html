@@ -371,7 +371,8 @@ service worker
           <td>
             <code>threadsResponseCache</code>（CacheStorage
             <code>threads-response</code>，key 是
-            <code>http://mediaharvest.local/threads/&lt;shortcode&gt;</code
+            <code
+              >http://mediaharvest.local/threads/posts/&lt;shortcode&gt;</code
             >）、Threads 回應的 parser（例如
             <code>src/libs/ThreadsApi/parsers</code>，回應用 Joi 驗證）
           </td>
@@ -385,7 +386,7 @@ service worker
         </tr>
         <tr>
           <td>injections</td>
-          <td><code>src/injections/injectThreadsFetch.ts</code></td>
+          <td><code>src/injections/threadsInject.ts</code></td>
         </tr>
         <tr>
           <td>messages</td>
