@@ -167,12 +167,19 @@ export const parseThreadsPost = (post: Post): ThreadsPost =>
   })
 
 /**
- * Parse every post in a Threads payload, once per shortcode.
+ * Parse every post in a Threads payload, once per shortcode, in the order
+ * each shortcode first appears. A payload can hold several copies of a post,
+ * some without media (e.g. nested in another post): the first copy with
+ * media wins, otherwise the first copy.
  */
 export const parseThreadsPosts = (data: unknown): ThreadsPost[] => {
-  const seen = new Set<string>()
+  const byShortcode = new Map<string, ThreadsPost>()
 
-  return findPosts(data)
-    .filter(post => !seen.has(post.code) && seen.add(post.code))
-    .map(parseThreadsPost)
+  for (const post of findPosts(data).map(parseThreadsPost)) {
+    const kept = byShortcode.get(post.shortcode)
+    if (!kept || (!kept.hasMedia && post.hasMedia))
+      byShortcode.set(post.shortcode, post)
+  }
+
+  return [...byShortcode.values()]
 }

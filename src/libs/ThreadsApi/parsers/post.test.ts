@@ -328,6 +328,39 @@ describe('parseThreadsPosts with GraphQL responses', () => {
   )
 
   it.each([
+    { name: 'before', first: true },
+    { name: 'after', first: false },
+  ])(
+    'keeps the full copy of a post when a copy without media comes $name it',
+    ({ first }) => {
+      const data = readFixture('graphql-search') as GraphqlFixture
+      const { edges } = data.data.searchResults
+      const node = edges[1]!.node as {
+        thread: { thread_items: { post: Record<string, unknown> }[] }
+      }
+      const textOnly = {
+        ...node.thread.thread_items[0]!.post,
+        media_type: 19,
+        image_versions2: null,
+        video_versions: null,
+      }
+      const copy = { node: { thread: { thread_items: [{ post: textOnly }] } } }
+      if (first) edges.unshift(copy)
+      else edges.push(copy)
+
+      expect(summarize(data)).toEqual(
+        expect.arrayContaining([
+          {
+            shortcode: 'DfPnU6XjVJL',
+            username: 'nine_photolife',
+            types: [ThreadsMediaType.Video],
+          },
+        ])
+      )
+    }
+  )
+
+  it.each([
     { name: 'null', node: null },
     { name: 'a string', node: 'unavailable' },
     { name: 'an unknown shape', node: { thread: { items: 1 } } },
@@ -586,6 +619,54 @@ describe('parseThreadsPosts with crafted data', () => {
       ])
     )
 
+    expect(urls).toEqual(expected)
+  })
+
+  it.each([
+    {
+      name: 'a copy without media comes first',
+      data: [
+        makePost({ code: 'A', media_type: 19, image_versions2: null }),
+        makePost({ code: 'B' }),
+        { nested: makePost({ code: 'A' }) },
+      ],
+      expected: {
+        A: ['https://cdn.example/a.jpg'],
+        B: ['https://cdn.example/a.jpg'],
+      },
+    },
+    {
+      name: 'the full copy comes first',
+      data: [
+        makePost({ code: 'A' }),
+        {
+          nested: makePost({
+            code: 'A',
+            media_type: 19,
+            image_versions2: null,
+          }),
+        },
+      ],
+      expected: { A: ['https://cdn.example/a.jpg'] },
+    },
+    {
+      name: 'no copy has media',
+      data: [
+        makePost({ code: 'A', media_type: 19, image_versions2: null }),
+        makePost({ code: 'A', media_type: 19, image_versions2: null }),
+      ],
+      expected: { A: [] },
+    },
+  ])('keeps the copy of a post with media when $name', ({ data, expected }) => {
+    const posts = parseThreadsPosts(data)
+    const urls = Object.fromEntries(
+      posts.map(post => [
+        post.shortcode,
+        post.medias.map(media => media.mapBy(props => props.url)),
+      ])
+    )
+
+    expect(posts.map(post => post.shortcode)).toEqual(Object.keys(expected))
     expect(urls).toEqual(expected)
   })
 
