@@ -90,6 +90,7 @@ describe('DownloadTweetMedia', () => {
   afterEach(() => {
     jest.resetAllMocks()
     jest.restoreAllMocks()
+    mockDownloadMediaFile.isOk = true
   })
 
   describe('process', () => {
@@ -288,6 +289,63 @@ describe('DownloadTweetMedia', () => {
       expect(mockhistorySave).toHaveBeenCalledOnce()
       expect(mockSolutionProcess).not.toHaveBeenCalled()
       expect(mockCacheGet).toHaveBeenCalledOnce()
+    })
+    it.each([
+      {
+        name: 'the downloader reports a failure',
+        breakDownloader: () => {
+          jest.spyOn(mockDownloadMediaFile, 'process').mockResolvedValue()
+          mockDownloadMediaFile.isOk = false
+        },
+      },
+      {
+        name: 'the download rejects',
+        breakDownloader: () => {
+          jest
+            .spyOn(mockDownloadMediaFile, 'process')
+            .mockRejectedValue(new Error('Receiving end does not exist.'))
+        },
+      },
+    ])(
+      'fails without recording history when $name',
+      async ({ breakDownloader }) => {
+        jest
+          .spyOn(mockNativeFetchTweetSolution, 'process')
+          .mockResolvedValueOnce(toSuccessResult(generateTweet()))
+        const mockhistorySave = jest.spyOn(mockDownloadHistoryRepo, 'save')
+        jest.spyOn(console, 'error').mockImplementation(() => undefined)
+        breakDownloader()
+
+        const result = await downloadTweetMedia.process({
+          tweetInfo: mockTweetInfo,
+          xTransactionIdProvider: mockXTransactionIdProvider,
+        })
+
+        expect(result).toBeFalse()
+        expect(mockhistorySave).not.toHaveBeenCalled()
+      }
+    )
+
+    it('does not refetch a cached tweet whose download failed', async () => {
+      jest.spyOn(mockDownloadMediaFile, 'process').mockResolvedValue()
+      mockDownloadMediaFile.isOk = false
+      jest
+        .spyOn(mockTweetResponseCache, 'get')
+        .mockResolvedValueOnce(toSuccessResult(generateTweet()))
+      const mockSolutionProcess = jest.spyOn(
+        mockNativeFetchTweetSolution,
+        'process'
+      )
+      const mockhistorySave = jest.spyOn(mockDownloadHistoryRepo, 'save')
+
+      const result = await downloadTweetMedia.process({
+        tweetInfo: mockTweetInfo,
+        xTransactionIdProvider: mockXTransactionIdProvider,
+      })
+
+      expect(result).toBeFalse()
+      expect(mockSolutionProcess).not.toHaveBeenCalled()
+      expect(mockhistorySave).not.toHaveBeenCalled()
     })
   })
 })

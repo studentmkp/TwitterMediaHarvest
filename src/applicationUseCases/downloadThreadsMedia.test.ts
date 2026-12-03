@@ -157,6 +157,39 @@ describe('DownloadThreadsMedia', () => {
     })
   })
 
+  it.each([
+    {
+      name: 'the downloader reports a failure',
+      breakDownloader: (downloader: MockDownloadMediaFile) => {
+        downloader.isOk = false
+      },
+    },
+    {
+      name: 'the download rejects',
+      breakDownloader: (downloader: MockDownloadMediaFile) => {
+        jest
+          .spyOn(downloader, 'process')
+          .mockRejectedValue(new Error('Receiving end does not exist.'))
+      },
+    },
+  ])(
+    'fails without recording history when $name',
+    async ({ breakDownloader }) => {
+      jest
+        .spyOn(threadsPostCache, 'get')
+        .mockResolvedValue(toSuccessResult(post))
+      jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      const publish = jest.spyOn(eventPublisher, 'publish')
+      breakDownloader(downloader)
+
+      await expect(makeUseCase().process(command)).resolves.toBe(false)
+      expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
+      expect(publish.mock.calls.map(([event]) => event.name)).toEqual([
+        'threads:download:failed',
+      ])
+    }
+  )
+
   it('still downloads when the history cannot be saved', async () => {
     jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
     jest

@@ -47,7 +47,8 @@ export type InfraProvider = {
  * (see `CaptureThreadsResponseAndCache`).
  *
  * @fires ThreadsDownloadFailed - When the post is not cached, has no media,
- * the browser refuses a download, or the download cannot start.
+ * the browser refuses a download, aria2 cannot be reached, or the download
+ * cannot start.
  * Refreshing the page fills the cache.
  */
 export class DownloadThreadsMedia implements AsyncUseCase<
@@ -91,8 +92,6 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     { postId, username }: DownloadThreadsMediaCommand,
     post: ThreadsPost
   ) {
-    await this.saveDownloadHistory(threadsPostToDownloadHistory(post))
-
     const { askWhereToSave, enableAria2 } =
       await this.infra.downloadSettingsRepo.get()
     const buildDownloader = enableAria2
@@ -107,12 +106,15 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     })
     const commands = await this.createDownloadCommands(post)
 
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       commands.map(command => downloader.process(command))
     )
     await this.infra.eventPublisher.publishAll(...downloader.events)
 
-    return downloader.isOk
+    const isOk = downloader.isOk && results.every(isFulfilled)
+    // Recorded only once dispatched, so a failed download can be retried.
+    if (isOk) await this.saveDownloadHistory(threadsPostToDownloadHistory(post))
+    return isOk
   }
 
   /** Like the X download, a failure to record does not stop the download. */
@@ -132,6 +134,10 @@ export class DownloadThreadsMedia implements AsyncUseCase<
       .map(target => ({ target }))
   }
 }
+
+const isFulfilled = <T>(
+  result: PromiseSettledResult<T>
+): result is PromiseFulfilledResult<T> => result.status === 'fulfilled'
 
 const mediaFileToDownloadTarget =
   (filenameSetting: FilenameSetting) =>
