@@ -39,15 +39,24 @@ export type User = {
   full_name?: string | null
 }
 
-export type Post = MediaItem & {
+/** A media item that may be a carousel of media items. */
+export type MediaContainer = MediaItem & {
+  /** Each item is a `MediaItem` once validated on its own. */
+  carousel_media?: unknown[] | null
+}
+
+export type Post = MediaContainer & {
   pk: string
   code: string
   taken_at: number
   user: User
   caption?: { text?: string | null } | null
-  /** Each item is a `MediaItem` once validated on its own. */
-  carousel_media?: unknown[] | null
   text_post_app_info?: {
+    /**
+     * Set on a text post that shows a linked post's media inline
+     * (e.g. an Instagram reel). Validated on its own.
+     */
+    linked_inline_media?: unknown
     share_info?: {
       /** Set on a repost: the post that was reposted. */
       reposted_post?: unknown
