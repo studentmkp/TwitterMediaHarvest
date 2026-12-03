@@ -24,6 +24,7 @@ import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
 import type { ThreadsMediaFile } from '#domain/valueObjects/threadsMediaFile'
 import type { ThreadsPost } from '#domain/valueObjects/threadsPost'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import Platform from '#enums/platform'
 import type { DownloadSettings } from '#schema'
 
 export type DownloadThreadsMediaCommand = {
@@ -95,10 +96,11 @@ export class DownloadThreadsMedia implements AsyncUseCase<
 
     const { askWhereToSave } = await this.infra.downloadSettingsRepo.get()
     const downloader = this.infra.downloaderBuilder({
-      // The downloader still speaks in tweets, so a download interrupted after
-      // dispatch is reported through the X notification.
+      // The downloader still speaks in tweets; the platform lets a download
+      // interrupted after dispatch be reported as a Threads one.
       targetTweet: new TweetInfo({ tweetId: postId, screenName: username }),
       shouldPrompt: askWhereToSave,
+      platform: Platform.Threads,
     })
     const commands = await this.createDownloadCommands(post)
 

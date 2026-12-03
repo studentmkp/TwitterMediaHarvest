@@ -9,6 +9,7 @@ import { DownloadRecordNotFound } from '#domain/repositories/downloadRecord'
 import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import { DownloadRecord } from '#domain/valueObjects/downloadRecord'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import Platform from '#enums/platform'
 import type { DownloadIDB } from '#libs/idb/download/db'
 import type {
   DownloadDBSchema,
@@ -79,6 +80,7 @@ const itemToDownloadRecord: Factory<
       url: item.url,
     }),
     downloadId: item.id,
+    platform: item.platform ?? Platform.X,
     tweetInfo: new TweetInfo(item.tweetInfo),
     recordedAt: new Date(item.recordedAt),
   })
@@ -89,6 +91,7 @@ const downloadRecordToItem: Factory<
 > = record =>
   record.mapBy(props => ({
     id: props.downloadId,
+    platform: props.platform,
     recordedAt: props.recordedAt.getTime(),
     tweetInfo: props.tweetInfo.mapBy(props => props),
     ...props.downloadConfig.mapBy(props => props),

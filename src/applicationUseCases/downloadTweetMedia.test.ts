@@ -12,6 +12,7 @@ import { Tweet } from '#domain/valueObjects/tweet'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import { TweetUser } from '#domain/valueObjects/tweetUser'
 import PatternToken from '#enums/patternToken'
+import Platform from '#enums/platform'
 import { MockTweetResponseCache } from '#mocks/caches/tweetResponseCache'
 import { MockEventPublisher } from '#mocks/eventPublisher'
 import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
@@ -117,7 +118,9 @@ describe('DownloadTweetMedia', () => {
       expect(result).toBe(true)
       expect(mockhistorySave).toHaveBeenCalled()
       expect(mockPublishAll).toHaveBeenCalled()
-      expect(browserDownloaderBuilder).toHaveBeenCalled()
+      expect(browserDownloaderBuilder).toHaveBeenCalledWith(
+        expect.objectContaining({ platform: Platform.X })
+      )
 
       browserDownloaderBuilder.mockRestore()
       browserDownloaderBuilder.mockReset()

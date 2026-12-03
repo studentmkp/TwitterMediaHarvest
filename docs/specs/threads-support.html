@@ -491,8 +491,10 @@ service worker
               <code>x</code>。
             </li>
             <li>
-              <code>record</code> 和 <code>hashtag</code> 兩個 store
-              也用同樣的前綴規則。
+              <code>hashtag</code> store 也用同樣的前綴規則。
+              <code>record</code> store 以數字的下載 ID 為鍵，不加前綴，
+              改用 <code>platform</code> 欄位記下平台；舊資料讀出時當作
+              <code>x</code>。
             </li>
           </ul>
         </li>

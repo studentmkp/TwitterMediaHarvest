@@ -6,6 +6,7 @@
 import type { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import type { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import type Platform from '#enums/platform'
 import type { AsyncUseCase } from './base'
 
 export type DownloadMediaFileCommand = {
@@ -20,6 +21,7 @@ export interface DownloadMediaFileUseCase
 type BuilderParams = {
   targetTweet: TweetInfo
   shouldPrompt: boolean
+  platform: Platform
 }
 
 export type DownloadMediaFileUseCaseBuilder = (

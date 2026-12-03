@@ -62,6 +62,7 @@ interface BrowserDownloadDispatchedEvent extends IDomainEvent {
   readonly downloadId: number
   readonly tweetInfo: import('#domain/valueObjects/tweetInfo').TweetInfo
   readonly downloadConfig: import('#domain/valueObjects/downloadConfig').DownloadConfig
+  readonly platform: import('#enums/platform').default
 }
 
 interface BrowserDownloadFailedEvent extends TweetInfoEvent {
