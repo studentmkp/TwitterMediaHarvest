@@ -78,3 +78,27 @@ export const sendTabMessage = (tabId: number) => {
     | WebExtMessageErrorResponse
   > => tabs.sendMessage(tabId, message.toObject())
 }
+
+/**
+ * Send a message to the content script of every open tab matching the URL
+ * patterns, which the extension must hold host permissions for.
+ *
+ * The message is only an announcement: no answer is awaited, and a tab whose
+ * content script is not listening is skipped.
+ */
+export const broadcastTabMessage =
+  (urlPatterns: string[]) =>
+  async <
+    Action extends WebExtAction,
+    Payload extends LiteralObject = never,
+    ResponsePayload extends LiteralObject = never,
+  >(
+    message: WebExtMessage<Action, Payload, ResponsePayload>
+  ): Promise<void> => {
+    const matchedTabs = await tabs.query({ url: urlPatterns })
+
+    for (const { id: tabId } of matchedTabs) {
+      if (tabId === undefined) continue
+      tabs.sendMessage(tabId, message.toObject()).catch(() => undefined)
+    }
+  }

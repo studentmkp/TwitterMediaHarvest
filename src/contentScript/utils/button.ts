@@ -5,10 +5,13 @@
  */
 import {
   CheckDownloadHistoryMessage,
+  DownloadFailedMessage,
   DownloadTweetMediaMessage,
   sendMessage,
 } from '#libs/webExtMessage'
+import { isSuccessResult } from '#utils/result'
 import { getTweetInfoFromArticleChildElement } from './article'
+import { $$ } from 'select-dom'
 
 type ButtonElement = HTMLElement
 
@@ -36,7 +39,10 @@ const setButtonStatus = (status: ButtonStatus) => (button: ButtonElement) => {
 }
 
 const isDownloadingButton = (button: ButtonElement) =>
-  button.classList.contains('downloading')
+  button.classList.contains(ButtonStatus.Downloading)
+
+const isSuccessButton = (button: ButtonElement) =>
+  button.classList.contains(ButtonStatus.Success)
 
 const responseStatusToButtonStatus = (respStatus: 'ok' | 'error') =>
   respStatus === 'ok' ? ButtonStatus.Success : ButtonStatus.Error
@@ -76,11 +82,39 @@ export const checkButtonStatus = <T extends ButtonElement>(button: T): T => {
   sendMessage(message).then(resp => {
     if (resp.status === 'error') return button
     if (isDownloadingButton(button)) return button
-    if (resp.payload.isExist)
-      return setButtonStatus(ButtonStatus.Downloaded)(button)
     if (!resp.payload.isExist) return cleanButtonStatus(button)
-    return button
+    // A download that just succeeded keeps showing as such: only a failure
+    // may replace it.
+    if (isSuccessButton(button)) return button
+    return setButtonStatus(ButtonStatus.Downloaded)(button)
   })
 
   return button
+}
+
+/**
+ * Buttons are looked up when the failure arrives: a button can outlive the
+ * tweet it was made for (e.g. in photo mode).
+ */
+const markButtonsOfTweetAsFailed = (tweetId: string): void => {
+  for (const button of $$('.harvester')) {
+    const { value: tweetInfo } = getTweetInfoFromArticleChildElement(button)
+    if (tweetInfo?.tweetId === tweetId)
+      setButtonStatus(ButtonStatus.Error)(button)
+  }
+}
+
+/**
+ * Show a download the service worker reports as failed on the buttons of its
+ * tweet. The download failed after its button had already shown the result of
+ * starting it.
+ *
+ * @returns whether the message was such a report.
+ */
+export const handleDownloadFailedMessage = (message: unknown): boolean => {
+  const result = DownloadFailedMessage.validate(message)
+  if (!isSuccessResult(result)) return false
+
+  markButtonsOfTweetAsFailed(result.value.payload.tweetId)
+  return true
 }

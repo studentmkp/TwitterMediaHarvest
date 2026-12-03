@@ -4,13 +4,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { DomainEventPublisher } from '#domain/eventPublisher'
+import DownloadInterruptReason from '#enums/downloadInterruptReason'
 import {
+  broadcastDownloadFailed,
   checkCompletedDownload,
   cleanDownloadRecord as cleanDownloadRecordHandler,
+  cleanDownloadRecordOnReason,
   ignoreFilenameOverwritten,
   increaseUsageStatistics,
   initClient,
-  notifyDownloadInterrupted,
+  notifyDownloadFailed,
   notifyFilenameIsOverwritten,
   notifyThreadsDownloadFailed,
   notifyTweetApiError,
@@ -18,6 +21,7 @@ import {
   openFailedThreadsPostInNewTab,
   openFailedTweetInNewTab,
   openTweetOfFailedDownloadInNewTab,
+  publishDownloadFailed,
   recordDispatchedDownloadConfiguration,
   reportInterruptedThreadsDownload,
   retryFailedDownload,
@@ -34,6 +38,7 @@ import { getEventPublisher } from '#infra/eventPublisher'
 import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
 import LockCriteria from '#libs/locks/enums'
 import { acquireWebLock } from '#libs/locks/nativeWebLock'
+import { broadcastTabMessage } from '#libs/webExtMessage'
 import {
   clientRepo,
   downloadRecordRepo,
@@ -47,6 +52,17 @@ import {
 import { getVersion } from '#utils/runtime'
 import { metrics } from '@sentry/browser'
 import { runtime } from 'webextension-polyfill'
+
+/** Interruptions that are not failures. */
+const INTERRUPT_REASONS_TO_IGNORE = [DownloadInterruptReason.UserCanceled]
+
+/** Where the X content script runs: the same as its `matches` in the manifests. */
+const X_CONTENT_SCRIPT_URLS = [
+  '*://twitter.com/*',
+  '*://mobile.twitter.com/*',
+  '*://tweetdeck.twitter.com/*',
+  '*://x.com/*',
+]
 
 const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
   const publisher = eventPublisher ?? getEventPublisher()
@@ -93,8 +109,18 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
       cleanDownloadRecord,
     ])
     .register('download:status:interrupted', [
-      notifyDownloadInterrupted(notifier, downloadRecordRepo),
+      publishDownloadFailed(downloadRecordRepo, {
+        ignoredReasons: INTERRUPT_REASONS_TO_IGNORE,
+      }),
       reportInterruptedThreadsDownload(downloadRecordRepo),
+      cleanDownloadRecordOnReason(
+        downloadRecordRepo,
+        INTERRUPT_REASONS_TO_IGNORE
+      ),
+    ])
+    .register('download:status:failed', [
+      notifyDownloadFailed(notifier),
+      broadcastDownloadFailed(broadcastTabMessage(X_CONTENT_SCRIPT_URLS)),
     ])
     .register('filename:overwritten', [
       notifyFilenameIsOverwritten(notifier, warningSettingsRepo),
@@ -138,8 +164,8 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
       openFailedThreadsPostInNewTab
     )
     .register('client:synced', setUser)
-    .register('download:status:failed:browser', [
-      // TODO: Handle brower download failed event
+    .register('download:status:dispatch-failed:browser', [
+      // Nothing to do: the page is answered that its download failed.
     ])
     .register('tweetSolution:quota:insufficient', [
       warnInsufficientNativeSolutionQuota(solutionQuotaRepo, notifier),
