@@ -56,6 +56,8 @@ export type HashtagItem = {
 
 export type DownloadRecordItem = {
   id: number
+  /** Missing on records saved before Threads support: those are X downloads. */
+  platform?: Platform
   tweetInfo: {
     screenName: string
     tweetId: string

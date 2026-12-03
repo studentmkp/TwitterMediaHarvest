@@ -4,6 +4,7 @@ import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import { DownloadRecord } from '#domain/valueObjects/downloadRecord'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
+import Platform from '#enums/platform'
 import { checkCompletedDownload } from '#eventHandlers/checkCompletedDownload'
 import { MockEventPublisher } from '#mocks/eventPublisher'
 import { MockDownloadRepo } from '#mocks/repositories/download'
@@ -55,6 +56,7 @@ it.each([
         url: 'url',
       }),
       downloadId: 1,
+      platform: Platform.X,
       recordedAt: new Date(),
       tweetInfo: new TweetInfo({ screenName: 'name', tweetId: 'tweetId' }),
     })

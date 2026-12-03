@@ -5,12 +5,14 @@
  */
 import type { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import type Platform from '#enums/platform'
 import { DomainEvent } from './base'
 
 type BrowserDownloadDispatchedInitParams = {
   id: number
   tweetInfo: TweetInfo
   config: DownloadConfig
+  platform: Platform
 }
 
 export default class BrowserDownloadDispatched
@@ -20,11 +22,13 @@ export default class BrowserDownloadDispatched
   readonly downloadId: number
   readonly tweetInfo: TweetInfo
   readonly downloadConfig: DownloadConfig
+  readonly platform: Platform
 
   constructor(params: BrowserDownloadDispatchedInitParams) {
     super('download:status:dispatched:browser')
     this.downloadId = params.id
     this.tweetInfo = params.tweetInfo
     this.downloadConfig = params.config
+    this.platform = params.platform
   }
 }

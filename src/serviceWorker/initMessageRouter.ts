@@ -40,7 +40,8 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
           browser: params =>
             new BrowserDownloadMediaFile(
               params.targetTweet,
-              params.shouldPrompt
+              params.shouldPrompt,
+              params.platform
             ),
         },
         tweetCacheRepo: tweetResponseCache,
@@ -68,6 +69,10 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
         downloadSettingsRepo,
         eventPublisher,
         downloaderBuilder: params =>
-          new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt),
+          new BrowserDownloadMediaFile(
+            params.targetTweet,
+            params.shouldPrompt,
+            params.platform
+          ),
       })
     )

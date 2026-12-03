@@ -13,6 +13,7 @@ import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
+import type Platform from '#enums/platform'
 import { downloadConfigToBrowserDownloadOptions } from '#mappers/downloadConfig'
 import { downloads, runtime } from 'webextension-polyfill'
 
@@ -22,10 +23,16 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
 
   readonly askWhereToSave: boolean
   readonly targetTweet: TweetInfo
+  readonly platform: Platform
 
-  constructor(targetTweet: TweetInfo, askWhereToSave: boolean) {
+  constructor(
+    targetTweet: TweetInfo,
+    askWhereToSave: boolean,
+    platform: Platform
+  ) {
     this.targetTweet = targetTweet
     this.askWhereToSave = askWhereToSave
+    this.platform = platform
     this.#events = []
     this.#ok = true
   }
@@ -77,6 +84,7 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
         id: downloadId,
         config: config,
         tweetInfo: this.targetTweet,
+        platform: this.platform,
       })
     )
   }

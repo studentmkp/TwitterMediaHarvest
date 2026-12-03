@@ -19,6 +19,7 @@ import {
   openFailedTweetInNewTab,
   openTweetOfFailedDownloadInNewTab,
   recordDispatchedDownloadConfiguration,
+  reportInterruptedThreadsDownload,
   retryFailedDownload,
   setMonitorUser,
   showClientInfoInConsole,
@@ -93,6 +94,7 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
     ])
     .register('download:status:interrupted', [
       notifyDownloadInterrupted(notifier, downloadRecordRepo),
+      reportInterruptedThreadsDownload(downloadRecordRepo),
     ])
     .register('filename:overwritten', [
       notifyFilenameIsOverwritten(notifier, warningSettingsRepo),
@@ -107,7 +109,11 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
         downloadSettingsRepo,
         downloadRecordRepo,
         params =>
-          new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt)
+          new BrowserDownloadMediaFile(
+            params.targetTweet,
+            params.shouldPrompt,
+            params.platform
+          )
       ),
       cleanDownloadRecord,
     ])

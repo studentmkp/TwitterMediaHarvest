@@ -2,6 +2,7 @@ import BrowserDownloadDispatched from '#domain/events/BrowserDownloadDispatched'
 import BrowserDownloadIsFailed from '#domain/events/BrowserDownloadFailed'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import Platform from '#enums/platform'
 import { BrowserDownloadMediaFile } from './browserDownloadMediaFile'
 import { faker } from '@faker-js/faker/locale/en'
 import { downloads } from 'webextension-polyfill'
@@ -20,7 +21,7 @@ it('can download target file and emit browser download event', async () => {
     screenName: 'someone',
     tweetId: '1145141919810',
   })
-  const useCase = new BrowserDownloadMediaFile(tweetInfo, false)
+  const useCase = new BrowserDownloadMediaFile(tweetInfo, false, Platform.X)
 
   const targets = faker.helpers.multiple(generateDownloadTarget, {
     count: faker.number.int({ min: 1, max: 20 }),
@@ -43,7 +44,7 @@ it('can emit internal error event when the browser download api has error', asyn
     screenName: 'someone',
     tweetId: '1145141919810',
   })
-  const useCase = new BrowserDownloadMediaFile(tweetInfo, false)
+  const useCase = new BrowserDownloadMediaFile(tweetInfo, false, Platform.X)
 
   const targets = faker.helpers.multiple(generateDownloadTarget, {
     count: faker.number.int({ min: 1, max: 20 }),
@@ -56,4 +57,22 @@ it('can emit internal error event when the browser download api has error', asyn
   expect(
     useCase.events.every(event => event instanceof BrowserDownloadIsFailed)
   ).toBeTruthy()
+})
+
+it.each([
+  { name: 'an X download', platform: Platform.X },
+  { name: 'a Threads download', platform: Platform.Threads },
+])('tags the dispatched download as $name', async ({ platform }) => {
+  jest.spyOn(downloads, 'download').mockResolvedValue(1)
+  const useCase = new BrowserDownloadMediaFile(
+    new TweetInfo({ screenName: 'zuck', tweetId: 'DfaNgswkQPG' }),
+    false,
+    platform
+  )
+
+  await useCase.process({ target: generateDownloadTarget() })
+
+  expect(useCase.events).toEqual([
+    expect.objectContaining({ downloadId: 1, platform }),
+  ])
 })

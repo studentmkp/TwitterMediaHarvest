@@ -13,6 +13,7 @@ import {
 import { ThreadsPost } from '#domain/valueObjects/threadsPost'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import PatternToken from '#enums/patternToken'
+import Platform from '#enums/platform'
 import { MockThreadsPostCache } from '#mocks/caches/threadsPostCache'
 import { MockEventPublisher } from '#mocks/eventPublisher'
 import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
@@ -228,6 +229,7 @@ describe('DownloadThreadsMedia', () => {
         screenName: 'zuck',
       }),
       shouldPrompt: askWhereToSave,
+      platform: Platform.Threads,
     })
   })
 

@@ -6,10 +6,13 @@
 import type { DomainEventHandler } from '#domain/eventPublisher'
 import type { Notifier } from '#domain/notifier'
 import type { IDownloadRecordRepository } from '#domain/repositories/downloadRecord'
+import DownloadInterruptReason from '#enums/downloadInterruptReason'
+import Platform from '#enums/platform'
 import { MediaDownloadNotificationConfig } from '#helpers/notificationConfig'
 import { makeDownloadFailedNotificationId } from '#helpers/notificationId'
 import type { Notifications } from 'webextension-polyfill'
 
+/** Threads downloads are handled by `reportInterruptedThreadsDownload`. */
 export const notifyDownloadInterrupted =
   (
     notifier: Notifier<Notifications.CreateNotificationOptions>,
@@ -17,7 +20,7 @@ export const notifyDownloadInterrupted =
   ): DomainEventHandler<DownloadInterruptedEvent> =>
   async event => {
     // TODO: Should we ignore `USER_SHUTDOWN`?
-    if (event.reason === 'USER_CANCELED') return
+    if (event.reason === DownloadInterruptReason.UserCanceled) return
 
     // eslint-disable-next-line no-console
     console.log('Download was interrupted. Reason:', event.reason)
@@ -27,11 +30,11 @@ export const notifyDownloadInterrupted =
     )
     if (error) return
 
-    const tweetInfo = downloadRecord
-      .mapBy(props => props.tweetInfo)
-      .mapBy(props => props)
+    const { platform, tweetInfo } = downloadRecord.mapBy(props => props)
+    if (platform !== Platform.X) return
+
     const notificationConfig = MediaDownloadNotificationConfig.error(
-      tweetInfo,
+      tweetInfo.mapBy(props => props),
       event.occuredAt
     )
 

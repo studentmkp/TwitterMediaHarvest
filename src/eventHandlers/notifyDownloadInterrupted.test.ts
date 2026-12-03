@@ -1,13 +1,11 @@
 import DownloadInterrupted from '#domain/events/DownloadInterrupted'
 import { DownloadRecordNotFound } from '#domain/repositories/downloadRecord'
-import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
-import { DownloadRecord } from '#domain/valueObjects/downloadRecord'
-import { TweetInfo } from '#domain/valueObjects/tweetInfo'
-import ConflictAction from '#enums/ConflictAction'
+import Platform from '#enums/platform'
 import { getNotifier } from '#infra/browserNotifier'
 import { MockEventPublisher } from '#mocks/eventPublisher'
 import { MockDownloadRecordRepo } from '#mocks/repositories/downloadRecord'
 import { toErrorResult, toSuccessResult } from '#utils/result'
+import { generateDownloadRecord } from '#utils/test/downloadRecord'
 import { notifyDownloadInterrupted } from './notifyDownloadInterrupted'
 import { i18n } from 'webextension-polyfill'
 
@@ -43,30 +41,43 @@ describe('unit test for notify download interrupted handler', () => {
     expect(mockNotify).not.toHaveBeenCalled()
   })
 
-  it('can emit notification', async () => {
+  const makeRecord = (platform: Platform) =>
+    generateDownloadRecord({ downloadId: 1, platform })
+
+  it('notifies an interrupted X download with the download notification', async () => {
     const notifier = getNotifier()
     const mockRecordRepo = new MockDownloadRecordRepo()
-    const downloadRecord = new DownloadRecord({
-      downloadConfig: new DownloadConfig({
-        conflictAction: ConflictAction.Overwrite,
-        filename: '/usr/local/downloads/expect.jpg',
-        saveAs: true,
-        url: 'url',
-      }),
-      downloadId: 1,
-      recordedAt: new Date(),
-      tweetInfo: new TweetInfo({ screenName: 'name', tweetId: 'tweetId' }),
-    })
     jest
       .spyOn(mockRecordRepo, 'getById')
-      .mockResolvedValue(toSuccessResult(downloadRecord))
+      .mockResolvedValue(toSuccessResult(makeRecord(Platform.X)))
     jest.spyOn(i18n, 'getMessage').mockImplementation(msg => msg)
     const mockNotify = jest.spyOn(notifier, 'notify')
+    const mockPublish = jest.spyOn(publisher, 'publish')
 
     const handle = notifyDownloadInterrupted(notifier, mockRecordRepo)
     const event = new DownloadInterrupted(1, 'NETWORK_FAILED')
 
     await handle(event, publisher)
-    expect(mockNotify).toHaveBeenCalled()
+    expect(mockNotify).toHaveBeenCalledWith('download_1', expect.anything())
+    expect(mockPublish).not.toHaveBeenCalled()
+  })
+
+  it('leaves an interrupted Threads download alone', async () => {
+    const notifier = getNotifier()
+    const mockRecordRepo = new MockDownloadRecordRepo()
+    jest
+      .spyOn(mockRecordRepo, 'getById')
+      .mockResolvedValue(toSuccessResult(makeRecord(Platform.Threads)))
+    const mockRemove = jest.spyOn(mockRecordRepo, 'removeById')
+    const mockNotify = jest.spyOn(notifier, 'notify')
+    const mockPublish = jest.spyOn(publisher, 'publish')
+
+    const handle = notifyDownloadInterrupted(notifier, mockRecordRepo)
+    const event = new DownloadInterrupted(1, 'NETWORK_FAILED')
+
+    await handle(event, publisher)
+    expect(mockNotify).not.toHaveBeenCalled()
+    expect(mockPublish).not.toHaveBeenCalled()
+    expect(mockRemove).not.toHaveBeenCalled()
   })
 })

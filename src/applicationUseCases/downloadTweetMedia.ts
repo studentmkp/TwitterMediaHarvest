@@ -38,6 +38,7 @@ import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
 import { Tweet } from '#domain/valueObjects/tweet'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import type { TweetMediaFile } from '#domain/valueObjects/tweetMediaFile'
+import Platform from '#enums/platform'
 import { setDuration } from '#helpers/time'
 import type { DownloadSettings, FeatureSettings } from '#schema'
 import { isErrorResult, isSuccessResult } from '#utils/result'
@@ -224,6 +225,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
     return buildDownloaderWith({
       targetTweet: tweetInfo,
       shouldPrompt: askWhereToSave,
+      platform: Platform.X,
     })
   }
 

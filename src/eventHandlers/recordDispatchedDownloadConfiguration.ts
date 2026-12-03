@@ -14,6 +14,7 @@ export const recordDispatchedDownloadConfiguration =
   async event => {
     const record = new DownloadRecord({
       downloadId: event.downloadId,
+      platform: event.platform,
       recordedAt: event.occuredAt,
       tweetInfo: event.tweetInfo,
       downloadConfig: event.downloadConfig,

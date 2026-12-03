@@ -6,7 +6,9 @@
 
 /**
  * The platform a media file comes from.
- * The values are written into filenames via the `{platform}` token.
+ * The values are written into filenames via the `{platform}` token
+ * and saved in IndexedDB download records,
+ * so renaming one breaks records that are already saved.
  */
 const enum Platform {
   X = 'x',

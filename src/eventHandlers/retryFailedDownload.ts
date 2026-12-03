@@ -20,14 +20,15 @@ export const retryFailedDownload =
     const { value: record, error } = await recordRepo.getById(event.downloadId)
     if (error) return
 
-    const { tweetInfo, downloadConfig } = record.mapBy(
-      propsExtractor('tweetInfo', 'downloadConfig')
+    const { tweetInfo, downloadConfig, platform } = record.mapBy(
+      propsExtractor('tweetInfo', 'downloadConfig', 'platform')
     )
 
     const downloadSettings = await downloadSettingsRepo.get()
     const downloader = buildDownloader({
       shouldPrompt: downloadSettings.askWhereToSave,
       targetTweet: tweetInfo,
+      platform,
     })
     await downloader.process({ target: downloadConfig })
     if (publisher) await publisher.publishAll(...downloader.events)

@@ -1,4 +1,5 @@
 import DownloadFailedNotificationRetryButtonClicked from '#domain/events/DownloadFailedNotificationRetryButtonClicked'
+import Platform from '#enums/platform'
 import { getEventPublisher } from '#infra/eventPublisher'
 import { MockDownloadRecordRepo } from '#mocks/repositories/downloadRecord'
 import { MockDownloadSettingsRepository } from '#mocks/repositories/downloadSettings'
@@ -38,4 +39,33 @@ test('hanlder to retry failed download', async () => {
   await handle(event, publisher)
   expect(mockDownload).toHaveBeenCalled()
   mockDownload.mockClear()
+})
+
+test.each([
+  { name: 'an X record', platform: Platform.X },
+  { name: 'a Threads record', platform: Platform.Threads },
+])('retries $name on its own platform', async ({ platform }) => {
+  const downloadRecordRepo = new MockDownloadRecordRepo()
+  const downloadMediaFile = new MockDownloadMediaFile()
+  jest.spyOn(downloadMediaFile, 'process').mockImplementation(jest.fn())
+  const downloaderBuilder = jest.fn(() => downloadMediaFile)
+  jest
+    .spyOn(downloadRecordRepo, 'getById')
+    .mockResolvedValueOnce(
+      toSuccessResult(generateDownloadRecord({ platform }))
+    )
+
+  const handle = retryFailedDownload(
+    new MockDownloadSettingsRepository(),
+    downloadRecordRepo,
+    downloaderBuilder
+  )
+  await handle(
+    new DownloadFailedNotificationRetryButtonClicked(1),
+    getEventPublisher()
+  )
+
+  expect(downloaderBuilder).toHaveBeenCalledWith(
+    expect.objectContaining({ platform })
+  )
 })

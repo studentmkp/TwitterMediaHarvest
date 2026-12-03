@@ -1,4 +1,5 @@
 import { DownloadRecordNotFound } from '#domain/repositories/downloadRecord'
+import Platform from '#enums/platform'
 import { downloadIDB } from '#libs/idb/download/db'
 import { DownloadDBSchema } from '#libs/idb/download/schema'
 import { generateDownloadRecord } from '#utils/test/downloadRecord'
@@ -58,6 +59,31 @@ describe('integrated test for idb download record repository', () => {
     const error = await repo.save(generateDownloadRecord())
 
     expect(error).toBeUndefined()
+  })
+
+  it.each([
+    { name: 'X', platform: Platform.X },
+    { name: 'Threads', platform: Platform.Threads },
+  ])('keeps the platform of a $name record', async ({ platform }) => {
+    const record = generateDownloadRecord({ platform })
+
+    await repo.save(record)
+    const { value } = await repo.getById(
+      record.mapBy(props => props.downloadId)
+    )
+
+    expect(value?.mapBy(props => props.platform)).toBe(platform)
+  })
+
+  it('reads a record saved before platforms were recorded as X', async () => {
+    // The generated item, like an old one, has no `platform`.
+    const item = generateDownloadRecordItem()
+    const client = await downloadIDB.connect()
+    await client.put('record', item)
+
+    const { value } = await repo.getById(item.id)
+
+    expect(value?.mapBy(props => props.platform)).toBe(Platform.X)
   })
 
   it('can delete download record', async () => {
