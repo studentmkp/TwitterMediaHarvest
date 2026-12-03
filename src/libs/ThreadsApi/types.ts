@@ -9,6 +9,8 @@ export const enum ThreadsMediaCode {
   Image = 1,
   Video = 2,
   Carousel = 8,
+  /** A text post: it has no media of its own. */
+  Text = 19,
 }
 
 export type ImageCandidate = {
