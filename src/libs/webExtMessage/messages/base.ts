@@ -12,6 +12,7 @@ export const enum WebExtAction {
   CaptureThreadsResponse = 'capture-threads-response',
   DownloadThreadsMedia = 'download-threads-media',
   DownloadFailed = 'download-failed',
+  DownloadStatusChanged = 'download-status-changed',
 }
 
 export type WebExtMessageObject<

@@ -138,6 +138,16 @@ export class TweetResponseCache implements ITweetCache, IExpirableCache<Tweet> {
       )
   }
 
+  async remove(cacheId: string): Promise<UnsafeTask> {
+    try {
+      const cache = await this.getCache()
+      await cache.delete(makeRequest(cacheId))
+      return undefined
+    } catch (error) {
+      return error as Error
+    }
+  }
+
   /**
    * Clean all cache by dropping the whole cache storage and invalidating the
    * cached handle so it gets reopened lazily on the next access.

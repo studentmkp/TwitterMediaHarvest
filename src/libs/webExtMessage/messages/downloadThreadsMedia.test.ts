@@ -35,7 +35,11 @@ describe('DownloadThreadsMediaMessage', () => {
   })
 
   it.each([
-    { name: 'ok', args: [true] as const, expected: { status: 'ok' } },
+    {
+      name: 'ok',
+      args: [true] as const,
+      expected: { status: 'ok', payload: {} },
+    },
     {
       name: 'error',
       args: [false, 'nope'] as const,

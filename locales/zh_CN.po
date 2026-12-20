@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-20 21:01+0800\n"
+"POT-Creation-Date: 2026-12-20 23:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -83,42 +83,89 @@ msgctxt "hook:useExtensionConflictDiagnostic"
 msgid "Scan completed."
 msgstr "扫描已完成。"
 
-#: src/helpers/notificationConfig.ts:145
+#: src/helpers/notificationConfig.ts:231
 msgctxt "notification:download"
 msgid "API Rate limit exceeded."
 msgstr "已超过 Twitter API 速率限制。"
 
-#: src/helpers/notificationConfig.ts:73
-#: src/helpers/notificationConfig.ts:98
+#: src/helpers/notificationConfig.ts:165
+msgctxt "notification:download"
+msgid "Download blocked by local error"
+msgstr "下载因本地错误而中止"
+
+#: src/helpers/notificationConfig.ts:184
+#: src/helpers/notificationConfig.ts:74
 msgctxt "notification:download"
 msgid "Download failed"
 msgstr "下载失败"
 
-#: src/helpers/notificationConfig.ts:99
+#: src/helpers/notificationConfig.ts:97
+msgctxt "notification:download"
+msgid "Download partially failed"
+msgstr "部分媒体下载失败"
+
+#: src/helpers/notificationConfig.ts:98
+msgctxt "notification:download"
+msgid ""
+"Downloaded {{succeeded}}/{{total}} media files in "
+"{{account}}({{tweet-id}}). Click Retry to download the remaining files."
+msgstr ""
+"已下载 {{account}}({{tweet-id}}) 的 {{succeeded}}/{{total}} "
+"个媒体文件。点击“重试”即可补下剩余文件。"
+
+#: src/helpers/notificationConfig.ts:131
+msgctxt "notification:download"
+msgid ""
+"Insufficient disk space to save media in {{account}}({{tweet-id}}). Please "
+"free up space and try again."
+msgstr "磁盘空间不足，无法保存 {{account}}({{tweet-id}}) 的媒体。请清理空间后再试。"
+
+#: src/helpers/notificationConfig.ts:185
 msgctxt "notification:download"
 msgid ""
 "Media in {{account}}({{post-id}}) could not be downloaded. Please refresh "
 "the page and try again."
 msgstr "无法下载 {{account}}({{post-id}}) 的媒体。请刷新页面后重试。"
 
-#: src/helpers/notificationConfig.ts:66
+#: src/helpers/notificationConfig.ts:67
 msgctxt "notification:download"
 msgid "Media in {{account}}({{tweet-id}}) download failed."
 msgstr "在 {{account}}({{tweet-id}}) 的媒体下载失败。"
 
-#: src/helpers/notificationConfig.ts:144
+#: src/helpers/notificationConfig.ts:138
+msgctxt "notification:download"
+msgid ""
+"Permission denied when saving media in {{account}}({{tweet-id}}). Please "
+"check your download folder permissions."
+msgstr "保存 {{account}}({{tweet-id}}) 的媒体时权限被拒绝。请检查下载文件夹权限。"
+
+#: src/helpers/notificationConfig.ts:145
+msgctxt "notification:download"
+msgid ""
+"The filename for media in {{account}}({{tweet-id}}) is too long. Please "
+"shorten your filename pattern in settings."
+msgstr "{{account}}({{tweet-id}}) 的媒体文件名过长。请在设置中缩短文件名格式。"
+
+#: src/helpers/notificationConfig.ts:230
 msgctxt "notification:download"
 msgid "Too many requests"
 msgstr "请求过于频繁"
 
-#: src/helpers/notificationConfig.ts:229
+#: src/helpers/notificationConfig.ts:152
+msgctxt "notification:download"
+msgid ""
+"Unable to save media in {{account}}({{tweet-id}}) due to a local file error "
+"({{reason}}). Please check your download settings."
+msgstr "因本地文件错误（{{reason}}），无法保存 {{account}}({{tweet-id}}) 的媒体。请检查下载设置。"
+
+#: src/helpers/notificationConfig.ts:315
 msgctxt "notification:filename"
 msgid ""
 "The filename is modified by other extensions, please check extensions' "
 "settings."
 msgstr "文件名可能已被其他扩展修改，请检查扩展设置。"
 
-#: src/helpers/notificationConfig.ts:228
+#: src/helpers/notificationConfig.ts:314
 msgctxt "notification:filename"
 msgid "WARNING: Filename is modified"
 msgstr "警告：文件名已被修改"
@@ -133,22 +180,22 @@ msgctxt "notification:filename:button"
 msgid "Ignore"
 msgstr "忽略"
 
-#: src/helpers/notificationConfig.ts:206
+#: src/helpers/notificationConfig.ts:292
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information"
 msgstr "推文信息解析失败"
 
-#: src/helpers/notificationConfig.ts:210
+#: src/helpers/notificationConfig.ts:296
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information. Please report bug to developer."
 msgstr "推文信息解析失败。请向开发者报告错误。"
 
-#: src/helpers/notificationConfig.ts:254
+#: src/helpers/notificationConfig.ts:340
 msgctxt "notification:quota"
 msgid "Download Quota Warning"
 msgstr "下载额度警告"
 
-#: src/helpers/notificationConfig.ts:255
+#: src/helpers/notificationConfig.ts:341
 msgctxt "notification:quota"
 msgid "Remaining quota: {{quota}}. Resets at {{time}}"
 msgstr "剩余额度：{{quota}}。将于 {{time}} 重置"
@@ -163,42 +210,42 @@ msgctxt "notification:tweet:button"
 msgid "View"
 msgstr "查看"
 
-#: src/helpers/notificationConfig.ts:180
+#: src/helpers/notificationConfig.ts:266
 msgctxt "notification:tweetFetch"
 msgid "Forbidden"
 msgstr "访问被拒绝"
 
-#: src/helpers/notificationConfig.ts:168
+#: src/helpers/notificationConfig.ts:254
 msgctxt "notification:tweetFetch"
 msgid "Please check your login session and your permission."
 msgstr "请检查你的登录会话和权限。"
 
-#: src/helpers/notificationConfig.ts:196
+#: src/helpers/notificationConfig.ts:282
 msgctxt "notification:tweetFetch"
 msgid "Please contact with developer."
 msgstr "请联系开发者。"
 
-#: src/helpers/notificationConfig.ts:154
+#: src/helpers/notificationConfig.ts:240
 msgctxt "notification:tweetFetch"
 msgid "The tweet cannot be found"
 msgstr "找不到该推文"
 
-#: src/helpers/notificationConfig.ts:155
+#: src/helpers/notificationConfig.ts:241
 msgctxt "notification:tweetFetch"
 msgid "The tweet might be deleted."
 msgstr "推文可能已被删除。"
 
-#: src/helpers/notificationConfig.ts:167
+#: src/helpers/notificationConfig.ts:253
 msgctxt "notification:tweetFetch"
 msgid "Unauthorized"
 msgstr "未授权"
 
-#: src/helpers/notificationConfig.ts:193
+#: src/helpers/notificationConfig.ts:279
 msgctxt "notification:tweetFetch"
 msgid "Unknown Error ({{code}})"
 msgstr "未知错误 ({{code}})"
 
-#: src/helpers/notificationConfig.ts:181
+#: src/helpers/notificationConfig.ts:267
 msgctxt "notification:tweetFetch"
 msgid "Your login session might be expired, please refresh the session."
 msgstr "你的登录会话可能已过期，请刷新页面。"

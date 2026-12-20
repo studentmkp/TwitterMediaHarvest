@@ -4,15 +4,33 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { CheckDownloadWasTriggeredBySelf } from '#domain/useCases/checkDownloadWasTriggeredBySelf'
+import Platform from '#enums/platform'
+import { DownloadScheduler } from '#infra/delivery/downloadScheduler'
+import { RetryScheduler } from '#infra/delivery/retryScheduler'
+import { getEventPublisher } from '#infra/eventPublisher'
 import { BlobUrlDelivery } from '#infra/media/blobUrlDelivery'
 import { MediaPipeline } from '#infra/media/mediaPipeline'
 import { BrowserDownloadFile } from '#infra/useCases/browserDownloadFile'
+import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
 import { NativeFetchTweetSolution } from '#infra/useCases/nativeFetchTweetSolution'
 import { SearchDownloadHistoryFromIDB } from '#infra/useCases/searchDownloadHistoryFromIDB'
 import { SearchTweetIdsByHashtagsFromIDB } from '#infra/useCases/searchTweetIdsByHashtagsFromIDB'
 import { downloadIDB } from '#libs/idb/download/db'
+import { DeliveryCoordinator } from '../applicationUseCases/deliveryCoordinator'
+import { ReconcileDownloads } from '../applicationUseCases/reconcileDownloads'
+import { tweetResponseCache } from './caches'
 import { xApiClient } from './client'
-import { solutionQuotaRepo, xTokenRepo } from './repos'
+import {
+  deliveryJobRepo,
+  downloadHistoryRepo,
+  downloadRecordRepo,
+  downloadRepo,
+  downloadSettingsRepo,
+  featureSettingsRepo,
+  filenameSettingsRepo,
+  solutionQuotaRepo,
+  xTokenRepo,
+} from './repos'
 import { runtime } from 'webextension-polyfill'
 
 export const mediaPipeline = new MediaPipeline()
@@ -38,3 +56,52 @@ export const nativeFetchTweetSolution = new NativeFetchTweetSolution(
   },
   { quotaThreshold: 10, reservedQuota: 10 }
 )
+
+export const downloadScheduler = new DownloadScheduler()
+
+export const retryScheduler = new RetryScheduler({
+  onDue: async () => {
+    await deliveryCoordinator.processDueRetries()
+  },
+})
+
+export const deliveryCoordinator = new DeliveryCoordinator({
+  deliveryJobRepo,
+  downloadHistoryRepo,
+  downloadRecordRepo,
+  downloadRepo,
+  downloadSettingsRepo,
+  featureSettingsRepo,
+  filenameSettingRepo: filenameSettingsRepo,
+  tweetCacheRepo: tweetResponseCache,
+  solutionProvider: () => nativeFetchTweetSolution,
+  invalidateNativeTweetCache: tweetId =>
+    nativeFetchTweetSolution.invalidateTweet(tweetId),
+  downloaderBuilder: params =>
+    new BrowserDownloadMediaFile(
+      params.targetTweet,
+      params.shouldPrompt,
+      params.platform,
+      params.platform === Platform.X
+        ? {
+            embedMetadata: params.embedMetadata,
+            mediaPipeline,
+            blobUrlDelivery,
+          }
+        : undefined
+    ),
+  eventPublisher: getEventPublisher(),
+  downloadScheduler,
+  retryScheduler,
+})
+
+export const reconcileDownloads = new ReconcileDownloads({
+  deliveryJobRepo,
+  downloadRecordRepo,
+  downloadRepo,
+  deliveryCoordinator,
+  downloadScheduler,
+  retryScheduler,
+  eventPublisher: getEventPublisher(),
+  blobUrlDelivery,
+})

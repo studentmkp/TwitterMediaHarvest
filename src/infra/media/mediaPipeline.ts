@@ -16,6 +16,7 @@ import {
   HlsDownloader,
   shouldUpgradeToHls,
 } from './hlsDownloader'
+import { MediaFetchError } from './mediaFetchError'
 
 export type MediaPipelineRequest = {
   url: string
@@ -186,14 +187,26 @@ export class MediaPipeline implements IMediaPipeline {
       const response = await this.fetchFn(url)
       if (!response.ok) {
         return toErrorResult(
-          new Error(`Failed to fetch media (${response.status}): ${url}`)
+          new MediaFetchError({
+            message: `Failed to fetch media (${response.status}): ${url}`,
+            url,
+            httpStatus: response.status,
+            isNetworkError: false,
+          })
         )
       }
       const buffer = await response.arrayBuffer()
       return toSuccessResult(new Uint8Array(buffer))
     } catch (error) {
       return toErrorResult(
-        error instanceof Error ? error : new Error(String(error))
+        error instanceof MediaFetchError
+          ? error
+          : new MediaFetchError({
+              message: error instanceof Error ? error.message : String(error),
+              url,
+              isNetworkError: true,
+              cause: error,
+            })
       )
     }
   }

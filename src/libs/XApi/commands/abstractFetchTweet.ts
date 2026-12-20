@@ -30,6 +30,7 @@ export interface FetchTweetCommandInput extends LiteralObject {
   csrfToken: string
   tweetId: string
   cacheProvider: CommandCache | AsyncProvider<CommandCache>
+  bypassCache?: boolean
   transactionIdProvider?: (
     path: string,
     method: string
@@ -139,6 +140,7 @@ export abstract class FetchTweetCommand
   }
 
   async readFromCache(request: Request): Promise<Response | undefined> {
+    if (this.config.bypassCache) return undefined
     const cache = await this.getCache()
     return cache.get(request)
   }

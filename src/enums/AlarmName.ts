@@ -6,6 +6,7 @@
 
 const enum AlarmName {
   EvictTweetCache = 'evict-tweet-cache',
+  RetryDelivery = 'retry-delivery',
 }
 
 export default AlarmName

@@ -11,6 +11,8 @@ import type { AsyncUseCase } from './base'
 
 export type DownloadMediaFileCommand = {
   target: DownloadTarget | DownloadConfig
+  jobId?: string
+  assetKey?: string
 }
 
 export interface DownloadMediaFileUseCase

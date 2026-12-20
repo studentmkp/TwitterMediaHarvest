@@ -23,11 +23,11 @@ const checkDownloadHistoryHandler = (
     )
     if (error) return ctx.response(makeErrorResponse(error.message))
 
-    const isExist = await checkMediaTweetHasBeenDownloaded.process({
+    const status = await checkMediaTweetHasBeenDownloaded.process({
       tweetId: message.payload.tweetId,
     })
 
-    return ctx.response(message.makeResponse(true, { isExist }))
+    return ctx.response(message.makeResponse(true, status))
   }
 }
 

@@ -3,13 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DeliveryJobStatus } from '#enums/deliveryStatus'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import {
   WebExtAction,
   WebExtMessage,
   WebExtMessageErrorResponse,
   WebExtMessagePayloadObject,
-  WebExtMessageResponse,
+  WebExtMessagePayloadResponse,
 } from './base'
 import Joi from 'joi'
 
@@ -17,6 +18,10 @@ type DownloadThreadsMediaMessagePayload = {
   /** Post shortcode. */
   postId: string
   username: string
+}
+
+export type DownloadThreadsMediaResponsePayload = {
+  deliveryStatus?: DeliveryJobStatus
 }
 
 const messageSchema: Joi.ObjectSchema<
@@ -34,17 +39,25 @@ const messageSchema: Joi.ObjectSchema<
 
 export class DownloadThreadsMediaMessage implements WebExtMessage<
   WebExtAction.DownloadThreadsMedia,
-  DownloadThreadsMediaMessagePayload
+  DownloadThreadsMediaMessagePayload,
+  DownloadThreadsMediaResponsePayload
 > {
   constructor(readonly payload: DownloadThreadsMediaMessagePayload) {}
 
-  makeResponse(isOk: true): WebExtMessageResponse
+  makeResponse(
+    isOk: true,
+    payload?: DownloadThreadsMediaResponsePayload
+  ): WebExtMessagePayloadResponse<DownloadThreadsMediaResponsePayload>
   makeResponse(isOk: false, reason: string): WebExtMessageErrorResponse
   makeResponse(
-    ...args: [true] | [false, string]
-  ): WebExtMessageResponse | WebExtMessageErrorResponse {
-    const [isOk, reason] = args
-    return isOk ? { status: 'ok' } : { status: 'error', reason: reason }
+    ...args: [true, DownloadThreadsMediaResponsePayload?] | [false, string]
+  ):
+    | WebExtMessagePayloadResponse<DownloadThreadsMediaResponsePayload>
+    | WebExtMessageErrorResponse {
+    const [isOk, payloadOrReason] = args
+    return isOk
+      ? { status: 'ok', payload: payloadOrReason ?? {} }
+      : { status: 'error', reason: payloadOrReason }
   }
 
   toObject(): WebExtMessagePayloadObject<

@@ -3,13 +3,18 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import {
+  type MediaFileDeliveryItemInit,
+  downloadHistoryToDraft,
+  makeDeliveryAssetKey,
+} from '#domain/entities/deliveryJob'
 import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
 import TweetApiFailed from '#domain/events/TweetApiFailed'
 import TweetParsingFailed from '#domain/events/TweetParsingFailed'
 import { tweetToDownloadHistory } from '#domain/factories/tweetToDownloadHistory'
 import { tweetToAvailableTweetMediaFiles } from '#domain/factories/tweetToTweetMediaFiles'
-import { ICache } from '#domain/repositories/cache'
+import type { ICache } from '#domain/repositories/cache'
 import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
 import type {
   ISettingsRepository,
@@ -35,18 +40,25 @@ import {
 } from '#domain/useCases/fetchTweetSolution'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
-import { Tweet } from '#domain/valueObjects/tweet'
+import type { Tweet } from '#domain/valueObjects/tweet'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import type { TweetMediaFile } from '#domain/valueObjects/tweetMediaFile'
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
 import Platform from '#enums/platform'
 import { setDuration } from '#helpers/time'
 import type { DownloadSettings, FeatureSettings } from '#schema'
 import { isErrorResult, isSuccessResult } from '#utils/result'
+import type { DeliveryCoordinator } from './deliveryCoordinator'
 import { metrics } from '@sentry/browser'
 
-type DownloadTweetMediaCommand = {
+export type DownloadTweetMediaCommand = {
   tweetInfo: TweetInfo
   xTransactionIdProvider?: TransactionIdProvider
+}
+
+export type DownloadTweetMediaResult = {
+  isOk: boolean
+  deliveryStatus?: DeliveryJobStatus
 }
 
 export type InfraProvider = {
@@ -58,31 +70,46 @@ export type InfraProvider = {
   downloaderBuilder: DownloaderBuilderMap
   eventPublisher: DomainEventPublisher
   solutionProvider: () => FetchTweetSolution
+  deliveryCoordinator?: DeliveryCoordinator
 }
 
 /**
  * Download the media of a tweet, from the cache when the page has loaded it.
  *
- * Resolves `false` when the download cannot be dispatched (the browser refuses
- * it, or aria2 cannot be reached); the history is then left untouched. Unlike
- * `DownloadThreadsMedia`, a failed dispatch only marks the button as failed:
- * no notification is shown.
+ * For browser downloads managed by `DeliveryCoordinator`, history is written
+ * only once every Media File completes with valid bytes (`fileSize > 0`).
+ * For Aria2 downloads, dispatch still records history immediately.
  */
 export class DownloadTweetMedia implements AsyncUseCase<
   DownloadTweetMediaCommand,
-  boolean
+  DownloadTweetMediaResult
 > {
   constructor(readonly infra: InfraProvider) {}
 
   async process({
     tweetInfo,
     xTransactionIdProvider,
-  }: DownloadTweetMediaCommand): Promise<boolean> {
+  }: DownloadTweetMediaCommand): Promise<DownloadTweetMediaResult> {
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.invoked', 1)
-    const cachedTweet = await this.getCachedTweet(tweetInfo)
-    // A cached tweet is not refetched when its download fails: the API would
-    // return the same media, and the download would fail the same way.
-    if (cachedTweet) return this.downloadFromCache(tweetInfo, cachedTweet)
+
+    const shouldBypassCache =
+      (await this.infra.deliveryCoordinator?.shouldBypassCacheForPost(
+        Platform.X,
+        tweetInfo.tweetId
+      )) ?? false
+
+    if (shouldBypassCache) {
+      await this.infra.tweetCacheRepo.remove(tweetInfo.tweetId)
+    } else {
+      const cachedTweet = await this.getCachedTweet(tweetInfo)
+      if (cachedTweet) {
+        return this.downloadFromCache(
+          tweetInfo,
+          cachedTweet,
+          xTransactionIdProvider
+        )
+      }
+    }
 
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheMiss', 1)
     const solution = this.infra.solutionProvider()
@@ -90,10 +117,12 @@ export class DownloadTweetMedia implements AsyncUseCase<
     const tweetResult = isTransactionIdConsumer(solution)
       ? await solution.process({
           tweetId: tweetInfo.tweetId,
+          bypassCache: shouldBypassCache,
           transactionIdProvider: xTransactionIdProvider,
         })
       : await solution.process({
           tweetId: tweetInfo.tweetId,
+          bypassCache: shouldBypassCache,
         })
 
     if (__METRICS__) {
@@ -114,7 +143,11 @@ export class DownloadTweetMedia implements AsyncUseCase<
 
     return isErrorResult(tweetResult)
       ? this.failDownload(tweetResult.error, tweetInfo)
-      : this.processDownload(tweetInfo, tweetResult.value)
+      : this.processDownload(
+          tweetInfo,
+          tweetResult.value,
+          xTransactionIdProvider
+        )
   }
 
   private async getCachedTweet(
@@ -128,18 +161,45 @@ export class DownloadTweetMedia implements AsyncUseCase<
 
   private async downloadFromCache(
     tweetInfo: TweetInfo,
-    tweet: Tweet
-  ): Promise<boolean> {
+    tweet: Tweet,
+    xTransactionIdProvider?: TransactionIdProvider
+  ): Promise<DownloadTweetMediaResult> {
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheHit', 1)
     if (__DEV__)
       // eslint-disable-next-line no-console
       console.debug(`Get tweet from injection cache (id: ${tweet.id})`)
 
-    return this.processDownload(tweetInfo, tweet)
+    return this.processDownload(tweetInfo, tweet, xTransactionIdProvider)
   }
 
-  private async processDownload(tweetInfo: TweetInfo, tweet: Tweet) {
-    const downloader = await this.buildDownloader(tweetInfo)
+  private async processDownload(
+    tweetInfo: TweetInfo,
+    tweet: Tweet,
+    xTransactionIdProvider?: TransactionIdProvider
+  ): Promise<DownloadTweetMediaResult> {
+    const downloadSettings = await this.infra.downloadSettingsRepo.get()
+
+    if (!downloadSettings.enableAria2 && this.infra.deliveryCoordinator) {
+      const items = await this.createDeliveryItems(tweet)
+      const historyDraft = downloadHistoryToDraft(tweetToDownloadHistory(tweet))
+      const deliveryStatus =
+        await this.infra.deliveryCoordinator.startOrResumeJob({
+          platform: Platform.X,
+          postId: tweetInfo.tweetId,
+          screenName: tweetInfo.screenName,
+          items,
+          historyDraft,
+          xTransactionIdProvider,
+        })
+
+      if (__METRICS__) {
+        metrics.count('usecase.downloadTweetMedia.success', 1)
+      }
+
+      return { isOk: true, deliveryStatus }
+    }
+
+    const downloader = await this.buildDownloader(tweetInfo, downloadSettings)
     const downloadCommands = await this.createDownloadCommands(tweet)
 
     const results = await Promise.allSettled(
@@ -148,7 +208,6 @@ export class DownloadTweetMedia implements AsyncUseCase<
 
     await this.infra.eventPublisher.publishAll(...downloader.events)
     const isOk = downloader.isOk && results.every(isFulfilled)
-    // Recorded only once dispatched, so a failed download can be retried.
     if (isOk) await this.saveDownloadHistory(tweetToDownloadHistory(tweet))
 
     if (__METRICS__)
@@ -160,7 +219,39 @@ export class DownloadTweetMedia implements AsyncUseCase<
         })
       }
 
-    return isOk
+    return {
+      isOk,
+      deliveryStatus: isOk
+        ? DeliveryJobStatus.Completed
+        : DeliveryJobStatus.Failed,
+    }
+  }
+
+  private async createDeliveryItems(
+    tweet: Tweet
+  ): Promise<MediaFileDeliveryItemInit[]> {
+    const filenameSetting = await this.infra.filenameSettingRepo.get()
+    const { includeVideoThumbnail } = await this.infra.featureSettingsRepo.get()
+    const thumbnailShouldBeIncluded = (mediaFile: TweetMediaFile) =>
+      includeVideoThumbnail || !mediaFile.isThumbnail
+
+    return tweetToAvailableTweetMediaFiles(tweet)
+      .filter(thumbnailShouldBeIncluded)
+      .map(mediaFile => {
+        const mediaType = mediaFile.mapBy(props => props.type)
+        const hlsUrl = mediaFile.mapBy(props => props.hlsUrl)
+        const mp4Bitrate = mediaFile.mapBy(props => props.mp4Bitrate)
+        const metadata = mediaFile.mapBy(props => props.metadata)
+        return {
+          assetKey: makeDeliveryAssetKey(mediaType, mediaFile.serial),
+          url: mediaFile.mapBy(props => props.source),
+          filename: filenameSetting.makeFilename(mediaFile),
+          mediaType,
+          ...(hlsUrl ? { hlsUrl } : {}),
+          ...(mp4Bitrate !== undefined ? { mp4Bitrate } : {}),
+          ...(metadata ? { metadata: metadata.mapBy(props => props) } : {}),
+        }
+      })
   }
 
   private async createDownloadCommands(tweet: Tweet) {
@@ -178,7 +269,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
   private async failDownload(
     error: FetchTweetSolutionError,
     tweetInfo: TweetInfo
-  ) {
+  ): Promise<DownloadTweetMediaResult> {
     if (error instanceof NoValidSolutionToken) {
       const errorCode = ensureErrorHasCode(error?.cause) ?? 401
       await this.infra.eventPublisher.publish(
@@ -207,14 +298,9 @@ export class DownloadTweetMedia implements AsyncUseCase<
         attributes: { error: error.name, tweetId: tweetInfo.tweetId },
       })
 
-    return false
+    return { isOk: false, deliveryStatus: DeliveryJobStatus.Failed }
   }
 
-  /**
-   * If error happens, it will not affect the download process.
-   * Although user may be curious why the history didn't record correctly,
-   * we should capture the error by logger or issue tracker(e.g. Sentry) and solve it implicitly in future patch.
-   */
   private async saveDownloadHistory(downloadHistory: DownloadHistory) {
     const saveHistoryError =
       await this.infra.downloadHistoryRepo.save(downloadHistory)
@@ -224,9 +310,11 @@ export class DownloadTweetMedia implements AsyncUseCase<
     }
   }
 
-  private async buildDownloader(tweetInfo: TweetInfo) {
-    const { enableAria2, askWhereToSave } =
-      await this.infra.downloadSettingsRepo.get()
+  private async buildDownloader(
+    tweetInfo: TweetInfo,
+    downloadSettings: DownloadSettings
+  ) {
+    const { enableAria2, askWhereToSave } = downloadSettings
     const { embedMetadata } = await this.infra.featureSettingsRepo.get()
 
     const buildDownloaderWith = enableAria2
@@ -254,11 +342,13 @@ const isFulfilled = <T>(
 
 const tweetMediaFileToDownloadTargetWithFilenameSettting =
   (filenameSetting: FilenameSetting) =>
-  (mediaFile: TweetMediaFile): DownloadTarget =>
-    new DownloadTarget({
+  (mediaFile: TweetMediaFile): DownloadTarget => {
+    const mediaType = mediaFile.mapBy(props => props.type)
+    return new DownloadTarget({
       url: mediaFile.mapBy(props => props.source),
       filename: filenameSetting.makeFilename(mediaFile),
-      mediaType: mediaFile.mapBy(props => props.type),
+      assetKey: makeDeliveryAssetKey(mediaType, mediaFile.serial),
+      mediaType,
       ...(mediaFile.mapBy(props => props.hlsUrl)
         ? { hlsUrl: mediaFile.mapBy(props => props.hlsUrl) }
         : {}),
@@ -269,27 +359,20 @@ const tweetMediaFileToDownloadTargetWithFilenameSettting =
         ? { metadata: mediaFile.mapBy(props => props.metadata) }
         : {}),
     })
+  }
 
 const downloadTargetToDownloadCommand = (
   target: DownloadTarget
 ): DownloadMediaFileCommand => ({ target })
 
-/**
- * Ensures that the error cause has a numeric code property.
- * This is used to extract HTTP status codes or other error codes from various error objects.
- * @param cause The error cause to check
- * @returns The error code as a number, or undefined if no valid code is found
- */
 const ensureErrorHasCode = (cause: unknown): number | undefined => {
   if (!cause) return undefined
 
   if (typeof cause === 'object') {
-    // Check for code property
     if ('code' in cause && typeof cause.code === 'number') {
       return cause.code
     }
 
-    // Check for statusCode property
     if ('statusCode' in cause && typeof cause.statusCode === 'number') {
       return cause.statusCode
     }

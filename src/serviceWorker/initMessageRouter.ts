@@ -11,6 +11,8 @@ import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFi
 import { WebExtAction } from '#libs/webExtMessage'
 import {
   blobUrlDelivery,
+  deliveryCoordinator,
+  deliveryJobRepo,
   downloadHistoryRepo,
   downloadSettingsRepo,
   featureSettingsRepo,
@@ -60,11 +62,12 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
         downloaderBuilder,
         tweetCacheRepo: tweetResponseCache,
         solutionProvider: () => nativeFetchTweetSolution,
+        deliveryCoordinator,
       })
     )
     .route(
       WebExtAction.CheckDownloadHistory,
-      checkDownloadHistoryHandler({ downloadHistoryRepo })
+      checkDownloadHistoryHandler({ downloadHistoryRepo, deliveryJobRepo })
     )
     .route(
       WebExtAction.CaptureResponse,
@@ -83,5 +86,6 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
         downloadSettingsRepo,
         eventPublisher,
         downloaderBuilder,
+        deliveryCoordinator,
       })
     )

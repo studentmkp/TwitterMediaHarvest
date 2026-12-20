@@ -15,6 +15,10 @@ export class MockThreadsPostCache implements IThreadsPostCache {
     return new Error('Method not implemented.')
   }
 
+  async remove(_cacheId: string): Promise<UnsafeTask> {
+    return undefined
+  }
+
   async clean(): Promise<UnsafeTask> {
     return new Error('Method not implemented.')
   }

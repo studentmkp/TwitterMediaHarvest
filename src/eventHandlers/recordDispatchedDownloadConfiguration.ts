@@ -18,6 +18,8 @@ export const recordDispatchedDownloadConfiguration =
       recordedAt: event.occuredAt,
       tweetInfo: event.tweetInfo,
       downloadConfig: event.downloadConfig,
+      ...(event.jobId !== undefined ? { jobId: event.jobId } : {}),
+      ...(event.assetKey !== undefined ? { assetKey: event.assetKey } : {}),
     })
 
     await downloadRecordRepo.save(record)
