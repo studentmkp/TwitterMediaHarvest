@@ -16,7 +16,7 @@ declare namespace XApi {
   }
 
   interface MpegUrlVariant {
-    bitrate: 0
+    bitrate?: number
     content_type: 'application/x-mpegURL'
     url: string
   }

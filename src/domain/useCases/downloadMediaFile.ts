@@ -22,6 +22,7 @@ type BuilderParams = {
   targetTweet: TweetInfo
   shouldPrompt: boolean
   platform: Platform
+  embedMetadata?: boolean
 }
 
 export type DownloadMediaFileUseCaseBuilder = (

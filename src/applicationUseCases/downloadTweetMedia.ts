@@ -227,6 +227,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
   private async buildDownloader(tweetInfo: TweetInfo) {
     const { enableAria2, askWhereToSave } =
       await this.infra.downloadSettingsRepo.get()
+    const { embedMetadata } = await this.infra.featureSettingsRepo.get()
 
     const buildDownloaderWith = enableAria2
       ? this.infra.downloaderBuilder.aria2
@@ -236,6 +237,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
       targetTweet: tweetInfo,
       shouldPrompt: askWhereToSave,
       platform: Platform.X,
+      embedMetadata,
     })
   }
 
@@ -256,6 +258,16 @@ const tweetMediaFileToDownloadTargetWithFilenameSettting =
     new DownloadTarget({
       url: mediaFile.mapBy(props => props.source),
       filename: filenameSetting.makeFilename(mediaFile),
+      mediaType: mediaFile.mapBy(props => props.type),
+      ...(mediaFile.mapBy(props => props.hlsUrl)
+        ? { hlsUrl: mediaFile.mapBy(props => props.hlsUrl) }
+        : {}),
+      ...(mediaFile.mapBy(props => props.mp4Bitrate) !== undefined
+        ? { mp4Bitrate: mediaFile.mapBy(props => props.mp4Bitrate) }
+        : {}),
+      ...(mediaFile.mapBy(props => props.metadata)
+        ? { metadata: mediaFile.mapBy(props => props.metadata) }
+        : {}),
     })
 
 const downloadTargetToDownloadCommand = (

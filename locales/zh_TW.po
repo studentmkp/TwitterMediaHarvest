@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-03 12:49+0800\n"
+"POT-Creation-Date: 2026-12-20 21:01+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Elton Chou <plscd748@gmail.com>\n"
 "Language-Team: \n"
@@ -288,6 +288,18 @@ msgstr "檔案為影片時，自動下載縮圖。"
 msgctxt "options:features"
 msgid "Download video thumbnail"
 msgstr "下載影片縮圖"
+
+#: src/pages/components/FeatureOptions.tsx:70
+msgctxt "options:features"
+msgid "Embed source metadata"
+msgstr "內嵌來源中繼資料"
+
+#: src/pages/components/FeatureOptions.tsx:71
+msgctxt "options:features"
+msgid ""
+"Embed tweet author, link, text, alt text, hashtags, and timestamp into "
+"downloaded images and videos without re-encoding."
+msgstr "在不重新編碼的情況下，將推文作者、連結、內文、替代文字、主題標籤與發文時間直接寫入下載的圖片與影片。"
 
 #: src/pages/components/FeatureOptions.tsx:53
 msgctxt "options:features"

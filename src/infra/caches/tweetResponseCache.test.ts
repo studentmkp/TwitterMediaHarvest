@@ -140,6 +140,29 @@ describe('TweetResponseCache.get', () => {
     expect(value?.mapBy(p => p.images[0].mapBy(m => m.altText))).toBe('alt')
   })
 
+  it('keeps hlsUrl and mp4Bitrate of video media through save and get', async () => {
+    const fakeCache = new FakeCache()
+    const cache = new TestableTweetResponseCache(fakeCache)
+    const withHls = Tweet.create({
+      ...tweet.mapBy(p => p),
+      videos: [
+        TweetMedia.create({
+          type: 'video',
+          index: 0,
+          url: 'https://video.twimg.com/v.mp4',
+          hlsUrl: 'https://video.twimg.com/v.m3u8',
+          mp4Bitrate: 2176000,
+        }),
+      ],
+    })
+    await cache.save(withHls)
+
+    const { value } = await cache.get(withHls.id)
+
+    expect(value?.videos[0].hlsUrl).toBe('https://video.twimg.com/v.m3u8')
+    expect(value?.videos[0].mp4Bitrate).toBe(2176000)
+  })
+
   // Remove once legacy `{ tweet, content }` entries have expired.
   it('reads a tweet saved in the legacy shape', async () => {
     const fakeCache = new FakeCache()

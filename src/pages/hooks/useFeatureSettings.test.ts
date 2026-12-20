@@ -13,12 +13,13 @@ describe('unit test for useFeatureSettings hook', () => {
   })
 
   it.each<{
-    name: 'nsfw' | 'thumbnail' | 'keyboardShortcut'
+    name: 'nsfw' | 'thumbnail' | 'keyboardShortcut' | 'embedMetadata'
     key: keyof FeatureSettings
   }>([
     { name: 'nsfw', key: 'autoRevealNsfw' },
     { name: 'thumbnail', key: 'includeVideoThumbnail' },
     { name: 'keyboardShortcut', key: 'keyboardShortcut' },
+    { name: 'embedMetadata', key: 'embedMetadata' },
   ])('can toggle $name', async ({ name, key }) => {
     const featureSettingsRepo = new MockFeatureSettingsRepository()
     const spyGet = jest.spyOn(featureSettingsRepo, 'get')

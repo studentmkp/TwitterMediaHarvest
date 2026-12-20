@@ -134,3 +134,82 @@ describe('parseMedias availability parsing', () => {
     expect(videoAvailabilities).toEqual([true, false])
   })
 })
+
+describe('parseMedias video variant parsing (MP4 & HLS)', () => {
+  it.each([
+    {
+      name: 'selects highest bitrate MP4 and preserves HLS URL',
+      variants: [
+        {
+          content_type: 'application/x-mpegURL',
+          url: 'https://video.twimg.com/pl/master.m3u8',
+        },
+        {
+          bitrate: 256000,
+          content_type: 'video/mp4',
+          url: 'https://video.twimg.com/low.mp4',
+        },
+        {
+          bitrate: 2176000,
+          content_type: 'video/mp4',
+          url: 'https://video.twimg.com/high.mp4',
+        },
+      ] satisfies XApi.VideoVariant[],
+      expectedCount: 1,
+      expectedUrl: 'https://video.twimg.com/high.mp4',
+      expectedHlsUrl: 'https://video.twimg.com/pl/master.m3u8',
+      expectedMp4Bitrate: 2176000,
+      expectedIsHlsOnly: false,
+    },
+    {
+      name: 'falls back to HLS without throwing when no MP4 variant exists',
+      variants: [
+        {
+          content_type: 'application/x-mpegURL',
+          url: 'https://video.twimg.com/pl/hls-only.m3u8',
+        },
+      ] satisfies XApi.VideoVariant[],
+      expectedCount: 1,
+      expectedUrl: 'https://video.twimg.com/pl/hls-only.m3u8',
+      expectedHlsUrl: 'https://video.twimg.com/pl/hls-only.m3u8',
+      expectedMp4Bitrate: undefined,
+      expectedIsHlsOnly: true,
+    },
+    {
+      name: 'skips video without throwing when variants array is empty',
+      variants: [] satisfies XApi.VideoVariant[],
+      expectedCount: 0,
+      expectedUrl: undefined,
+      expectedHlsUrl: undefined,
+      expectedMp4Bitrate: undefined,
+      expectedIsHlsOnly: undefined,
+    },
+  ])(
+    '$name',
+    ({
+      variants,
+      expectedCount,
+      expectedUrl,
+      expectedHlsUrl,
+      expectedMp4Bitrate,
+      expectedIsHlsOnly,
+    }) => {
+      const media: XApi.VideoMedia = {
+        type: 'video',
+        media_url_https: 'https://pbs.twimg.com/thumb.jpg',
+        video_info: { variants },
+      }
+
+      const result = parseMedias([media])
+
+      expect(result.videos).toHaveLength(expectedCount)
+      if (expectedCount > 0) {
+        const video = result.videos[0]
+        expect(video.mapBy(p => p.url)).toBe(expectedUrl)
+        expect(video.hlsUrl).toBe(expectedHlsUrl)
+        expect(video.mp4Bitrate).toBe(expectedMp4Bitrate)
+        expect(video.isHlsOnly).toBe(expectedIsHlsOnly)
+      }
+    }
+  )
+})

@@ -66,6 +66,16 @@ const FeatureOptions = ({ featureSettingsRepo }: FeatureOptionsProps) => {
         handleClick={toggler.thumbnail}
         testId="videoThumbnail-feature-switch"
       />
+      <RichFeatureSwitch
+        name={i18n('Embed source metadata', 'options:features')}
+        desc={i18n(
+          'Embed tweet author, link, text, alt text, hashtags, and timestamp into downloaded images and videos without re-encoding.',
+          'options:features'
+        )}
+        isOn={featureSettings.embedMetadata}
+        handleClick={toggler.embedMetadata}
+        testId="embedMetadata-feature-switch"
+      />
     </VStack>
   )
 }

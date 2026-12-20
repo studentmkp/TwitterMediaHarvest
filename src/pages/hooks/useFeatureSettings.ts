@@ -9,7 +9,7 @@ import useSettingsStore from './useSettingsStore'
 import { useCallback } from 'react'
 
 type Toggler = Record<
-  'nsfw' | 'thumbnail' | 'keyboardShortcut',
+  'nsfw' | 'thumbnail' | 'keyboardShortcut' | 'embedMetadata',
   () => Promise<void>
 >
 
@@ -42,12 +42,21 @@ const useFeatureSettings = (
     [featureSettings.keyboardShortcut, featureSettingsRepo]
   )
 
+  const toggleEmbedMetadata = useCallback(
+    () =>
+      featureSettingsRepo.save({
+        embedMetadata: !featureSettings.embedMetadata,
+      }),
+    [featureSettings.embedMetadata, featureSettingsRepo]
+  )
+
   return [
     featureSettings,
     {
       nsfw: toggleRevealNsfw,
       thumbnail: toggleThumbnail,
       keyboardShortcut: toggleKeyboardShortcut,
+      embedMetadata: toggleEmbedMetadata,
     },
   ]
 }

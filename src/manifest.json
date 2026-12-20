@@ -71,6 +71,7 @@
     "*://tweetdeck.twitter.com/*",
     "*://x.com/*",
     "*://*.x.com/*",
+    "*://*.twimg.com/*",
     "*://*.threads.com/*",
     "*://*.threads.net/*"
   ],
@@ -80,7 +81,8 @@
     "storage",
     "notifications",
     "unlimitedStorage",
-    "alarms"
+    "alarms",
+    "offscreen"
   ],
   "optional_permissions": ["management"],
   "web_accessible_resources": [

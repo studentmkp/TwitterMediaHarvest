@@ -4,6 +4,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { CheckDownloadWasTriggeredBySelf } from '#domain/useCases/checkDownloadWasTriggeredBySelf'
+import { BlobUrlDelivery } from '#infra/media/blobUrlDelivery'
+import { MediaPipeline } from '#infra/media/mediaPipeline'
 import { BrowserDownloadFile } from '#infra/useCases/browserDownloadFile'
 import { NativeFetchTweetSolution } from '#infra/useCases/nativeFetchTweetSolution'
 import { SearchDownloadHistoryFromIDB } from '#infra/useCases/searchDownloadHistoryFromIDB'
@@ -12,6 +14,9 @@ import { downloadIDB } from '#libs/idb/download/db'
 import { xApiClient } from './client'
 import { solutionQuotaRepo, xTokenRepo } from './repos'
 import { runtime } from 'webextension-polyfill'
+
+export const mediaPipeline = new MediaPipeline()
+export const blobUrlDelivery = new BlobUrlDelivery()
 
 export const searchDownloadHistory = new SearchDownloadHistoryFromIDB(
   downloadIDB

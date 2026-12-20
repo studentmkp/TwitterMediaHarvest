@@ -5,6 +5,7 @@
  */
 import { DomainEventPublisher } from '#domain/eventPublisher'
 import DownloadInterruptReason from '#enums/downloadInterruptReason'
+import Platform from '#enums/platform'
 import {
   broadcastDownloadFailed,
   checkCompletedDownload,
@@ -40,10 +41,12 @@ import LockCriteria from '#libs/locks/enums'
 import { acquireWebLock } from '#libs/locks/nativeWebLock'
 import { broadcastTabMessage } from '#libs/webExtMessage'
 import {
+  blobUrlDelivery,
   clientRepo,
   downloadRecordRepo,
   downloadRepo,
   downloadSettingsRepo,
+  mediaPipeline,
   nativeFetchTweetSolution,
   solutionQuotaRepo,
   usageStatisticsRepo,
@@ -103,12 +106,14 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
       recordDispatchedDownloadConfiguration(downloadRecordRepo),
     ])
     .register('download:status:completed', [
+      async event => await blobUrlDelivery.revokeForDownload(event.downloadId),
       checkCompletedDownload(downloadRepo, downloadRecordRepo),
       increaseUsageStats,
       syncClientInfoWithLock,
       cleanDownloadRecord,
     ])
     .register('download:status:interrupted', [
+      async event => await blobUrlDelivery.revokeForDownload(event.downloadId),
       publishDownloadFailed(downloadRecordRepo, {
         ignoredReasons: INTERRUPT_REASONS_TO_IGNORE,
       }),
@@ -138,7 +143,14 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
           new BrowserDownloadMediaFile(
             params.targetTweet,
             params.shouldPrompt,
-            params.platform
+            params.platform,
+            params.platform === Platform.X
+              ? {
+                  embedMetadata: params.embedMetadata,
+                  mediaPipeline,
+                  blobUrlDelivery,
+                }
+              : undefined
           )
       ),
       cleanDownloadRecord,

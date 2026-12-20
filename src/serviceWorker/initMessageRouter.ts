@@ -4,15 +4,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type { DownloaderBuilderMap } from '#domain/useCases/downloadMediaFile'
+import Platform from '#enums/platform'
 import { getEventPublisher } from '#infra/eventPublisher'
 import { Aria2DownloadMediaFile } from '#infra/useCases/aria2DownloadMediaFile'
 import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
 import { WebExtAction } from '#libs/webExtMessage'
 import {
+  blobUrlDelivery,
   downloadHistoryRepo,
   downloadSettingsRepo,
   featureSettingsRepo,
   filenameSettingsRepo,
+  mediaPipeline,
   nativeFetchTweetSolution,
   threadsPostCache,
   tweetResponseCache,
@@ -33,7 +36,14 @@ const downloaderBuilder: DownloaderBuilderMap = {
     new BrowserDownloadMediaFile(
       params.targetTweet,
       params.shouldPrompt,
-      params.platform
+      params.platform,
+      params.platform === Platform.X
+        ? {
+            embedMetadata: params.embedMetadata,
+            mediaPipeline,
+            blobUrlDelivery,
+          }
+        : undefined
     ),
 }
 

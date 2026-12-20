@@ -4,10 +4,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { ValueObject } from './base'
+import type { MediaMetadata } from './mediaMetadata'
 
-type DownloadTargetProps = {
+export type DownloadTargetProps = {
   url: string
   filename: string
+  mediaType?: 'image' | 'thumbnail' | 'video'
+  hlsUrl?: string
+  mp4Bitrate?: number
+  metadata?: MediaMetadata
 }
 
 export class DownloadTarget extends ValueObject<DownloadTargetProps> {}

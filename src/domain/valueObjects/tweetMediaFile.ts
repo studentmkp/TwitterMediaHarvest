@@ -5,6 +5,7 @@
  */
 import Platform from '#enums/platform'
 import { ValueObject } from './base'
+import type { MediaMetadata } from './mediaMetadata'
 import type { NamableMediaFile } from './namableMediaFile'
 import type { TweetUser } from './tweetUser'
 
@@ -24,6 +25,9 @@ type TweetMediaFileProps = {
    * @example `.jpg`, `.png`, `.mp4`
    */
   ext: string
+  hlsUrl?: string
+  mp4Bitrate?: number
+  metadata?: MediaMetadata
 }
 
 export class TweetMediaFile
