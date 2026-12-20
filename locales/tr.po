@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-03 12:49+0800\n"
+"POT-Creation-Date: 2026-12-20 21:01+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Translators <>\n"
 "Language-Team: Turkish\n"
@@ -296,6 +296,21 @@ msgstr "Medya video olduğunda küçük resmi de indir."
 msgctxt "options:features"
 msgid "Download video thumbnail"
 msgstr "Video küçük resmini indir"
+
+#: src/pages/components/FeatureOptions.tsx:70
+msgctxt "options:features"
+msgid "Embed source metadata"
+msgstr "Kaynak meta verilerini göm"
+
+#: src/pages/components/FeatureOptions.tsx:71
+msgctxt "options:features"
+msgid ""
+"Embed tweet author, link, text, alt text, hashtags, and timestamp into "
+"downloaded images and videos without re-encoding."
+msgstr ""
+"Yeniden kodlama yapmadan tweet yazarını, bağlantısını, metnini, alternatif "
+"metnini, etiketlerini ve zaman damgasını indirilen görsel ve videolara "
+"gömer."
 
 #: src/pages/components/FeatureOptions.tsx:53
 msgctxt "options:features"

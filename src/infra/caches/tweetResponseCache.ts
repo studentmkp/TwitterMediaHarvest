@@ -22,6 +22,8 @@ const mediaPropsSchema: Joi.ObjectSchema<PropsOf<TweetMedia>> = Joi.object({
   url: Joi.string().required(),
   available: Joi.boolean().optional().default(true),
   altText: Joi.string().optional(),
+  hlsUrl: Joi.string().optional(),
+  mp4Bitrate: Joi.number().optional(),
 })
 
 const userPropsSchema: Joi.ObjectSchema<PropsOf<TweetUser>> = Joi.object({

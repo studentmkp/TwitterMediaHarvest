@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-03 12:49+0800\n"
+"POT-Creation-Date: 2026-12-20 21:01+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Translators <noreply@example.com>\n"
 "Language-Team: Italian\n"
@@ -302,6 +302,20 @@ msgstr "Scarica la miniatura quando il media è un video."
 msgctxt "options:features"
 msgid "Download video thumbnail"
 msgstr "Scarica la miniatura del video"
+
+#: src/pages/components/FeatureOptions.tsx:70
+msgctxt "options:features"
+msgid "Embed source metadata"
+msgstr "Incorpora metadati sorgente"
+
+#: src/pages/components/FeatureOptions.tsx:71
+msgctxt "options:features"
+msgid ""
+"Embed tweet author, link, text, alt text, hashtags, and timestamp into "
+"downloaded images and videos without re-encoding."
+msgstr ""
+"Incorpora autore del tweet, link, testo, testo alternativo, hashtag e data "
+"nelle immagini e nei video scaricati senza ricodifica."
 
 #: src/pages/components/FeatureOptions.tsx:53
 msgctxt "options:features"

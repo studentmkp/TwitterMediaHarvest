@@ -58,7 +58,8 @@
     "*://api.twitter.com/*",
     "*://tweetdeck.twitter.com/*",
     "*://x.com/*",
-    "*://*.x.com/*"
+    "*://*.x.com/*",
+    "*://*.twimg.com/*"
   ],
   "permissions": [
     "downloads",

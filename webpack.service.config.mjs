@@ -125,6 +125,9 @@ export default (env, argv) => {
     entry: {
       sw: resolve('./src/serviceWorker/sw.ts'),
       pages: resolve('./src/pages/index.tsx'),
+      ...(isChromium
+        ? { offscreen: resolve('./src/offscreen/offscreen.ts') }
+        : {}),
     },
     module: {
       rules: [
@@ -201,6 +204,15 @@ export default (env, argv) => {
             context: 'src',
             to: '[name][ext]',
           },
+          ...(isChromium
+            ? [
+                {
+                  from: 'offscreen/offscreen.html',
+                  context: 'src',
+                  to: 'offscreen.html',
+                },
+              ]
+            : []),
           {
             from: 'static/**/*',
             context: 'src',

@@ -14,8 +14,20 @@ import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
 import type Platform from '#enums/platform'
+import type { IBlobUrlDelivery } from '#infra/media/blobUrlDelivery'
+import type {
+  IMediaPipeline,
+  MediaPipelineRequest,
+} from '#infra/media/mediaPipeline'
 import { downloadConfigToBrowserDownloadOptions } from '#mappers/downloadConfig'
+import { isErrorResult } from '#utils/result'
 import { downloads, runtime } from 'webextension-polyfill'
+
+export type BrowserDownloadMediaFileOptions = {
+  embedMetadata?: boolean
+  mediaPipeline?: IMediaPipeline
+  blobUrlDelivery?: IBlobUrlDelivery
+}
 
 export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
   #ok: boolean
@@ -24,15 +36,22 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
   readonly askWhereToSave: boolean
   readonly targetTweet: TweetInfo
   readonly platform: Platform
+  private readonly embedMetadata: boolean
+  private readonly mediaPipeline?: IMediaPipeline
+  private readonly blobUrlDelivery?: IBlobUrlDelivery
 
   constructor(
     targetTweet: TweetInfo,
     askWhereToSave: boolean,
-    platform: Platform
+    platform: Platform,
+    options: BrowserDownloadMediaFileOptions = {}
   ) {
     this.targetTweet = targetTweet
     this.askWhereToSave = askWhereToSave
     this.platform = platform
+    this.embedMetadata = options.embedMetadata ?? true
+    this.mediaPipeline = options.mediaPipeline
+    this.blobUrlDelivery = options.blobUrlDelivery
     this.#events = []
     this.#ok = true
   }
@@ -49,13 +68,34 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
     return new DownloadConfig({
       conflictAction: ConflictAction.Overwrite,
       saveAs: this.askWhereToSave,
-      ...target.mapBy(props => props),
+      url: target.mapBy(props => props.url),
+      filename: target.mapBy(props => props.filename),
     })
+  }
+
+  private buildPipelineRequest(
+    target: DownloadTarget | DownloadConfig
+  ): MediaPipelineRequest {
+    if (target instanceof DownloadTarget) {
+      return target.mapBy(props => ({
+        url: props.url,
+        mediaType: props.mediaType,
+        hlsUrl: props.hlsUrl,
+        mp4Bitrate: props.mp4Bitrate,
+        metadata: props.metadata,
+        embedMetadata: this.embedMetadata,
+      }))
+    }
+
+    return target.mapBy(props => ({
+      url: props.url,
+      embedMetadata: false,
+    }))
   }
 
   /**
    * @fires BrowserDownloadDispatched - When the download operation is dispatched successfully.
-   * @fires BrowserDownloadDispatchFailed - When the browser refuses to start the download.
+   * @fires BrowserDownloadDispatchFailed - When the browser refuses to start the download or media validation fails.
    */
   async process(command: DownloadMediaFileCommand): Promise<void> {
     const config =
@@ -63,11 +103,50 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
         ? this.downloadTargetToConfig(command.target)
         : command.target
 
+    const baseOptions = downloadConfigToBrowserDownloadOptions(config)
+    let deliveryBlobUrl: string | undefined
+
+    if (this.mediaPipeline && this.blobUrlDelivery) {
+      const processed = await this.mediaPipeline.process(
+        this.buildPipelineRequest(command.target)
+      )
+
+      if (isErrorResult(processed)) {
+        this.#events.push(
+          new BrowserDownloadDispatchFailed({
+            reason: processed.error,
+            tweetInfo: this.targetTweet,
+          })
+        )
+        this.#ok = false
+        return
+      }
+
+      try {
+        deliveryBlobUrl = await this.blobUrlDelivery.createBlobUrl(
+          processed.value.bytes,
+          processed.value.mimeType
+        )
+      } catch (error) {
+        this.#events.push(
+          new BrowserDownloadDispatchFailed({
+            reason: error instanceof Error ? error : String(error),
+            tweetInfo: this.targetTweet,
+          })
+        )
+        this.#ok = false
+        return
+      }
+    }
+
     const downloadId = await downloads.download(
-      downloadConfigToBrowserDownloadOptions(config)
+      deliveryBlobUrl ? { ...baseOptions, url: deliveryBlobUrl } : baseOptions
     )
 
     if (isDownloadFailed(downloadId)) {
+      if (deliveryBlobUrl && this.blobUrlDelivery) {
+        await this.blobUrlDelivery.revokeUrl(deliveryBlobUrl)
+      }
       this.#events.push(
         new BrowserDownloadDispatchFailed({
           reason: (runtime.lastError as Error) ?? 'Failed to download',
@@ -76,6 +155,10 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
       )
       this.#ok = false
       return
+    }
+
+    if (deliveryBlobUrl && this.blobUrlDelivery) {
+      this.blobUrlDelivery.trackDownload(downloadId, deliveryBlobUrl)
     }
 
     this.#events.push(

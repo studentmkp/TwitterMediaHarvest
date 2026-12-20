@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type { PropsOf } from '#domain/valueObjects/base'
+import { MediaMetadata } from '#domain/valueObjects/mediaMetadata'
 import type { Tweet } from '#domain/valueObjects/tweet'
 import type { TweetMedia } from '#domain/valueObjects/tweetMedia'
 import { TweetMediaFile } from '#domain/valueObjects/tweetMediaFile'
@@ -36,15 +37,26 @@ const mediaFromTweetToTweetMediaFile = (
 
   return tweetMedia => {
     const pathInfo = mediaToParsedPath(tweetMedia)
+    const mediaType = mediaToTweetMediaType(tweetMedia)
+    const ext =
+      mediaType === 'video' && pathInfo.ext.toLowerCase() === '.m3u8'
+        ? '.mp4'
+        : pathInfo.ext
+    const hlsUrl = tweetMedia.hlsUrl
+    const mp4Bitrate = tweetMedia.mp4Bitrate
+
     return new TweetMediaFile({
       tweetId: tweetId,
       createdAt: createdAt,
       tweetUser: tweet.user,
-      type: mediaToTweetMediaType(tweetMedia),
+      type: mediaType,
       source: tweetMedia.getVariantUrl('orig'),
       serial: mediaToSerial(tweetMedia),
-      ext: pathInfo.ext,
+      ext,
       hash: pathInfo.name,
+      ...(hlsUrl ? { hlsUrl } : {}),
+      ...(mp4Bitrate !== undefined ? { mp4Bitrate } : {}),
+      metadata: MediaMetadata.fromTweetAndMedia(tweet, tweetMedia),
     })
   }
 }

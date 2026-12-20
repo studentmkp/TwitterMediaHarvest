@@ -11,6 +11,8 @@ export type TweetMediaProps = {
   url: string
   available?: boolean
   altText?: string
+  hlsUrl?: string
+  mp4Bitrate?: number
 }
 
 export class TweetMedia extends ValueObject<TweetMediaProps> {
@@ -24,6 +26,22 @@ export class TweetMedia extends ValueObject<TweetMediaProps> {
 
   get isThumbnail() {
     return this.props.type === 'thumbnail'
+  }
+
+  get hlsUrl(): string | undefined {
+    return this.props.hlsUrl
+  }
+
+  get mp4Bitrate(): number | undefined {
+    return this.props.mp4Bitrate
+  }
+
+  get isHlsOnly(): boolean {
+    return (
+      this.isVideo &&
+      Boolean(this.props.hlsUrl) &&
+      this.props.url === this.props.hlsUrl
+    )
   }
 
   get mightBeThumbnail() {

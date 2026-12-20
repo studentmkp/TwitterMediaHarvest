@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-03 12:49+0800\n"
+"POT-Creation-Date: 2026-12-20 21:01+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Elton Chou <plscd748@gmail.com>\n"
 "Language-Team: \n"
@@ -288,6 +288,18 @@ msgstr "メディアがビデオの場合、サムネイルもダウンロード
 msgctxt "options:features"
 msgid "Download video thumbnail"
 msgstr "ビデオサムネイルのダウンロード"
+
+#: src/pages/components/FeatureOptions.tsx:70
+msgctxt "options:features"
+msgid "Embed source metadata"
+msgstr "ソースのメタデータを埋め込む"
+
+#: src/pages/components/FeatureOptions.tsx:71
+msgctxt "options:features"
+msgid ""
+"Embed tweet author, link, text, alt text, hashtags, and timestamp into "
+"downloaded images and videos without re-encoding."
+msgstr "再エンコードせずに、ツイートの作成者、リンク、本文、代替テキスト、ハッシュタグ、投稿日時をダウンロードした画像や動画に埋め込みます。"
 
 #: src/pages/components/FeatureOptions.tsx:53
 msgctxt "options:features"
