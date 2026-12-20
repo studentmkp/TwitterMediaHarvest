@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-20 21:01+0800\n"
+"POT-Creation-Date: 2026-12-20 23:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -84,18 +84,46 @@ msgctxt "hook:useExtensionConflictDiagnostic"
 msgid "Scan completed."
 msgstr "Đã quét xong."
 
-#: src/helpers/notificationConfig.ts:145
+#: src/helpers/notificationConfig.ts:231
 msgctxt "notification:download"
 msgid "API Rate limit exceeded."
 msgstr "Đã vượt quá giới hạn yêu cầu API."
 
-#: src/helpers/notificationConfig.ts:73
-#: src/helpers/notificationConfig.ts:98
+#: src/helpers/notificationConfig.ts:165
+msgctxt "notification:download"
+msgid "Download blocked by local error"
+msgstr "Tải xuống bị chặn do lỗi cục bộ"
+
+#: src/helpers/notificationConfig.ts:184
+#: src/helpers/notificationConfig.ts:74
 msgctxt "notification:download"
 msgid "Download failed"
 msgstr "Tải xuống thất bại"
 
-#: src/helpers/notificationConfig.ts:99
+#: src/helpers/notificationConfig.ts:97
+msgctxt "notification:download"
+msgid "Download partially failed"
+msgstr "Tải xuống thất bại một phần"
+
+#: src/helpers/notificationConfig.ts:98
+msgctxt "notification:download"
+msgid ""
+"Downloaded {{succeeded}}/{{total}} media files in "
+"{{account}}({{tweet-id}}). Click Retry to download the remaining files."
+msgstr ""
+"Đã tải xuống {{succeeded}}/{{total}} tệp phương tiện trong "
+"{{account}}({{tweet-id}}). Nhấp Thử lại để tải các tệp còn lại."
+
+#: src/helpers/notificationConfig.ts:131
+msgctxt "notification:download"
+msgid ""
+"Insufficient disk space to save media in {{account}}({{tweet-id}}). Please "
+"free up space and try again."
+msgstr ""
+"Không đủ dung lượng đĩa để lưu phương tiện trong {{account}}({{tweet-id}}). "
+"Vui lòng giải phóng dung lượng và thử lại."
+
+#: src/helpers/notificationConfig.ts:185
 msgctxt "notification:download"
 msgid ""
 "Media in {{account}}({{post-id}}) could not be downloaded. Please refresh "
@@ -104,17 +132,44 @@ msgstr ""
 "Không thể tải phương tiện trong {{account}}({{post-id}}). Vui lòng tải lại "
 "trang và thử lại."
 
-#: src/helpers/notificationConfig.ts:66
+#: src/helpers/notificationConfig.ts:67
 msgctxt "notification:download"
 msgid "Media in {{account}}({{tweet-id}}) download failed."
 msgstr "Tải phương tiện trong {{account}}({{tweet-id}}) thất bại."
 
-#: src/helpers/notificationConfig.ts:144
+#: src/helpers/notificationConfig.ts:138
+msgctxt "notification:download"
+msgid ""
+"Permission denied when saving media in {{account}}({{tweet-id}}). Please "
+"check your download folder permissions."
+msgstr ""
+"Bị từ chối quyền khi lưu phương tiện trong {{account}}({{tweet-id}}). Vui "
+"lòng kiểm tra quyền thư mục tải xuống."
+
+#: src/helpers/notificationConfig.ts:145
+msgctxt "notification:download"
+msgid ""
+"The filename for media in {{account}}({{tweet-id}}) is too long. Please "
+"shorten your filename pattern in settings."
+msgstr ""
+"Tên tệp cho phương tiện trong {{account}}({{tweet-id}}) quá dài. Vui lòng "
+"rút ngắn mẫu tên tệp trong cài đặt."
+
+#: src/helpers/notificationConfig.ts:230
 msgctxt "notification:download"
 msgid "Too many requests"
 msgstr "Quá nhiều yêu cầu"
 
-#: src/helpers/notificationConfig.ts:229
+#: src/helpers/notificationConfig.ts:152
+msgctxt "notification:download"
+msgid ""
+"Unable to save media in {{account}}({{tweet-id}}) due to a local file error "
+"({{reason}}). Please check your download settings."
+msgstr ""
+"Không thể lưu phương tiện trong {{account}}({{tweet-id}}) do lỗi tệp cục bộ "
+"({{reason}}). Vui lòng kiểm tra cài đặt tải xuống."
+
+#: src/helpers/notificationConfig.ts:315
 msgctxt "notification:filename"
 msgid ""
 "The filename is modified by other extensions, please check extensions' "
@@ -123,7 +178,7 @@ msgstr ""
 "Tên tệp đã bị tiện ích khác sửa đổi, vui lòng kiểm tra cài đặt của các tiện "
 "ích."
 
-#: src/helpers/notificationConfig.ts:228
+#: src/helpers/notificationConfig.ts:314
 msgctxt "notification:filename"
 msgid "WARNING: Filename is modified"
 msgstr "CẢNH BÁO: Tên tệp đã bị sửa đổi"
@@ -138,22 +193,22 @@ msgctxt "notification:filename:button"
 msgid "Ignore"
 msgstr "Bỏ qua"
 
-#: src/helpers/notificationConfig.ts:206
+#: src/helpers/notificationConfig.ts:292
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information"
 msgstr "Không thể phân tích thông tin tweet"
 
-#: src/helpers/notificationConfig.ts:210
+#: src/helpers/notificationConfig.ts:296
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information. Please report bug to developer."
 msgstr "Không thể phân tích thông tin tweet. Vui lòng báo lỗi cho nhà phát triển."
 
-#: src/helpers/notificationConfig.ts:254
+#: src/helpers/notificationConfig.ts:340
 msgctxt "notification:quota"
 msgid "Download Quota Warning"
 msgstr "Cảnh báo hạn mức tải xuống"
 
-#: src/helpers/notificationConfig.ts:255
+#: src/helpers/notificationConfig.ts:341
 msgctxt "notification:quota"
 msgid "Remaining quota: {{quota}}. Resets at {{time}}"
 msgstr "Hạn mức còn lại: {{quota}}. Đặt lại lúc {{time}}"
@@ -168,42 +223,42 @@ msgctxt "notification:tweet:button"
 msgid "View"
 msgstr "Xem"
 
-#: src/helpers/notificationConfig.ts:180
+#: src/helpers/notificationConfig.ts:266
 msgctxt "notification:tweetFetch"
 msgid "Forbidden"
 msgstr "Bị cấm"
 
-#: src/helpers/notificationConfig.ts:168
+#: src/helpers/notificationConfig.ts:254
 msgctxt "notification:tweetFetch"
 msgid "Please check your login session and your permission."
 msgstr "Vui lòng kiểm tra phiên đăng nhập và quyền của bạn."
 
-#: src/helpers/notificationConfig.ts:196
+#: src/helpers/notificationConfig.ts:282
 msgctxt "notification:tweetFetch"
 msgid "Please contact with developer."
 msgstr "Vui lòng liên hệ nhà phát triển."
 
-#: src/helpers/notificationConfig.ts:154
+#: src/helpers/notificationConfig.ts:240
 msgctxt "notification:tweetFetch"
 msgid "The tweet cannot be found"
 msgstr "Không tìm thấy tweet"
 
-#: src/helpers/notificationConfig.ts:155
+#: src/helpers/notificationConfig.ts:241
 msgctxt "notification:tweetFetch"
 msgid "The tweet might be deleted."
 msgstr "Tweet có thể đã bị xóa."
 
-#: src/helpers/notificationConfig.ts:167
+#: src/helpers/notificationConfig.ts:253
 msgctxt "notification:tweetFetch"
 msgid "Unauthorized"
 msgstr "Không được phép"
 
-#: src/helpers/notificationConfig.ts:193
+#: src/helpers/notificationConfig.ts:279
 msgctxt "notification:tweetFetch"
 msgid "Unknown Error ({{code}})"
 msgstr "Lỗi không xác định ({{code}})"
 
-#: src/helpers/notificationConfig.ts:181
+#: src/helpers/notificationConfig.ts:267
 msgctxt "notification:tweetFetch"
 msgid "Your login session might be expired, please refresh the session."
 msgstr "Phiên đăng nhập của bạn có thể đã hết hạn, vui lòng làm mới phiên."

@@ -16,6 +16,8 @@ type DownloadRecordProps = {
   tweetInfo: TweetInfo
   downloadConfig: DownloadConfig
   recordedAt: Date
+  jobId?: string
+  assetKey?: string
 }
 
 export class DownloadRecord extends ValueObject<DownloadRecordProps> {}

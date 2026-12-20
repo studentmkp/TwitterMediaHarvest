@@ -12,6 +12,7 @@ import {
 } from '#domain/media/hls/playlistParser'
 import { type HlsStreamInput, remuxHlsToMp4 } from '#domain/media/hls/remuxHls'
 import { isErrorResult, toErrorResult, toSuccessResult } from '#utils/result'
+import { MediaFetchError } from './mediaFetchError'
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
@@ -32,6 +33,8 @@ const DEFAULT_CONCURRENCY = 4
 const DEFAULT_MAX_RETRIES = 3
 const DEFAULT_RETRY_DELAY_MS = 200
 export const DEFAULT_HLS_UPGRADE_RATIO = 1.2
+
+const NON_RETRYABLE_HLS_HTTP_STATUSES = new Set<number>([401, 403, 404, 410])
 
 const sleep = (ms: number): Promise<void> =>
   ms <= 0 ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, ms))
@@ -189,18 +192,37 @@ export class HlsDownloader {
   }
 
   private async fetchTextWithRetry(url: string): AsyncResult<string, Error> {
-    let lastError: Error = new Error(`Failed to fetch HLS playlist: ${url}`)
+    let lastError: Error = new MediaFetchError({
+      message: `Failed to fetch HLS playlist: ${url}`,
+      url,
+      isNetworkError: true,
+    })
     for (let attempt = 0; attempt < this.maxRetries; attempt++) {
       try {
         const response = await this.fetchFn(url)
         if (!response.ok) {
-          throw new Error(
-            `HTTP ${response.status} fetching HLS playlist: ${url}`
-          )
+          const httpError = new MediaFetchError({
+            message: `HTTP ${response.status} fetching HLS playlist: ${url}`,
+            url,
+            httpStatus: response.status,
+            isNetworkError: false,
+          })
+          if (NON_RETRYABLE_HLS_HTTP_STATUSES.has(response.status)) {
+            return toErrorResult(httpError)
+          }
+          throw httpError
         }
         return toSuccessResult(await response.text())
       } catch (err) {
-        lastError = err instanceof Error ? err : new Error(String(err))
+        lastError =
+          err instanceof MediaFetchError
+            ? err
+            : new MediaFetchError({
+                message: err instanceof Error ? err.message : String(err),
+                url,
+                isNetworkError: true,
+                cause: err,
+              })
         if (attempt + 1 < this.maxRetries) {
           await sleep(this.retryDelayMs * (attempt + 1))
         }
@@ -219,7 +241,11 @@ export class HlsDownloader {
       headers['Range'] = `bytes=${byteRange.offset}-${end}`
     }
 
-    let lastError: Error = new Error(`Failed to fetch HLS segment: ${url}`)
+    let lastError: Error = new MediaFetchError({
+      message: `Failed to fetch HLS segment: ${url}`,
+      url,
+      isNetworkError: true,
+    })
     for (let attempt = 0; attempt < this.maxRetries; attempt++) {
       try {
         const response = await this.fetchFn(
@@ -227,17 +253,36 @@ export class HlsDownloader {
           byteRange ? { headers } : undefined
         )
         if (!response.ok) {
-          throw new Error(
-            `HTTP ${response.status} fetching HLS segment: ${url}`
-          )
+          const httpError = new MediaFetchError({
+            message: `HTTP ${response.status} fetching HLS segment: ${url}`,
+            url,
+            httpStatus: response.status,
+            isNetworkError: false,
+          })
+          if (NON_RETRYABLE_HLS_HTTP_STATUSES.has(response.status)) {
+            return toErrorResult(httpError)
+          }
+          throw httpError
         }
         const buf = await response.arrayBuffer()
         if (buf.byteLength === 0) {
-          throw new Error(`Empty HLS segment received: ${url}`)
+          throw new MediaFetchError({
+            message: `Empty HLS segment received: ${url}`,
+            url,
+            isNetworkError: true,
+          })
         }
         return toSuccessResult(new Uint8Array(buf))
       } catch (err) {
-        lastError = err instanceof Error ? err : new Error(String(err))
+        lastError =
+          err instanceof MediaFetchError
+            ? err
+            : new MediaFetchError({
+                message: err instanceof Error ? err.message : String(err),
+                url,
+                isNetworkError: true,
+                cause: err,
+              })
         if (attempt + 1 < this.maxRetries) {
           await sleep(this.retryDelayMs * (attempt + 1))
         }

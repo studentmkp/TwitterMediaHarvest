@@ -61,6 +61,24 @@ describe('integrated test for idb download record repository', () => {
     expect(error).toBeUndefined()
   })
 
+  it('can list all download records and preserve jobId and assetKey', async () => {
+    const tagged = generateDownloadRecord({
+      jobId: 'job-42',
+      assetKey: 'image:2',
+    })
+    await repo.save(tagged)
+
+    const { value: all, error } = await repo.getAll()
+    expect(error).toBeUndefined()
+    expect(all?.length).toBe(downloadRecordItems.length + 1)
+
+    const loaded = all?.find(
+      r => r.mapBy(p => p.downloadId) === tagged.mapBy(p => p.downloadId)
+    )
+    expect(loaded?.mapBy(p => p.jobId)).toBe('job-42')
+    expect(loaded?.mapBy(p => p.assetKey)).toBe('image:2')
+  })
+
   it.each([
     { name: 'X', platform: Platform.X },
     { name: 'Threads', platform: Platform.Threads },

@@ -23,7 +23,10 @@ import TweetDeckBetaObserver from './observers/TweetDeckBetaObserver'
 import TwitterMediaObserver from './observers/TwitterMediaObserver'
 import XMediaObserver from './observers/XMediaObserver'
 import type { IHarvestObserver, ObserverOptions } from './observers/types'
-import { handleDownloadFailedMessage } from './utils/button'
+import {
+  handleDownloadFailedMessage,
+  handleDownloadStatusChangedMessage,
+} from './utils/button'
 import { isBetaTweetDeck, isTwitter, isX } from './utils/checker'
 import { runtime } from 'webextension-polyfill'
 
@@ -155,7 +158,10 @@ document.addEventListener('mh:media-response', async e => {
 runtime.onMessage.addListener((message, _sender, sendResponse) => {
   // A report of the service worker. There is nothing to tell it, but it is
   // answered so that the message channel does not stay open.
-  if (handleDownloadFailedMessage(message)) {
+  if (
+    handleDownloadFailedMessage(message) ||
+    handleDownloadStatusChangedMessage(message)
+  ) {
     sendResponse(undefined)
     return true
   }

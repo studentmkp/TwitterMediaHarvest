@@ -21,11 +21,11 @@ const downloadThreadsMediaHandler = (
     )
     if (error) return ctx.response(makeErrorResponse(error.message))
 
-    const isOk = await useCase.process(message.payload)
+    const { isOk, deliveryStatus } = await useCase.process(message.payload)
 
     return ctx.response(
       isOk
-        ? message.makeResponse(true)
+        ? message.makeResponse(true, { deliveryStatus })
         : message.makeResponse(false, 'Failed to complete download task.')
     )
   }

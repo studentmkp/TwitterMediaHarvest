@@ -6,6 +6,7 @@
 
 const enum LockCriteria {
   ClientSync = 'client:sync',
+  DeliveryJob = 'delivery:job',
 }
 
 export default LockCriteria

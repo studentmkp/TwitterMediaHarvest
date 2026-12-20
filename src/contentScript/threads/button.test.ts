@@ -1,9 +1,12 @@
 /**
  * @jest-environment jsdom
  */
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
+import Platform from '#enums/platform'
 import {
   BUTTON_CLASS,
   checkHarvestButtonStatus,
+  handleThreadsDownloadStatusChangedMessage,
   makeHarvestButton,
 } from './button'
 import { POST_CONTAINER, findActionBar } from './post'
@@ -202,5 +205,94 @@ describe('Threads harvest button', () => {
       expect(button).toHaveClass('downloading')
       expect(button).not.toHaveClass('downloaded')
     })
+
+    it('restores partial-failed state and progress label from checkHarvestButtonStatus', async () => {
+      jest.spyOn(runtime, 'sendMessage').mockResolvedValue({
+        status: 'ok',
+        payload: {
+          isExist: false,
+          deliveryStatus: DeliveryJobStatus.PartialFailed,
+          completedCount: 1,
+          totalCount: 3,
+        },
+      })
+      const button = renderButton()
+
+      checkHarvestButtonStatus(button, ref)
+      await flushPromises()
+
+      expect(button).toHaveClass('partial-failed')
+      expect(button.getAttribute('title')).toBe('Media Harvest (1/3)')
+    })
+  })
+
+  describe('end-to-end delivery status updates', () => {
+    it('keeps downloading state when SW responds with Downloading', async () => {
+      jest.spyOn(runtime, 'sendMessage').mockResolvedValue({
+        status: 'ok',
+        payload: { deliveryStatus: DeliveryJobStatus.Downloading },
+      })
+      const button = renderButton()
+
+      button.click()
+      await flushPromises()
+
+      expect(button).toHaveClass('downloading')
+      expect(button).not.toHaveClass('success')
+    })
+
+    it.each([
+      {
+        name: 'Completed marks button success',
+        status: DeliveryJobStatus.Completed,
+        completedCount: 2,
+        totalCount: 2,
+        expectedClass: 'success',
+      },
+      {
+        name: 'PartialFailed marks button partial-failed with label',
+        status: DeliveryJobStatus.PartialFailed,
+        completedCount: 1,
+        totalCount: 2,
+        expectedClass: 'partial-failed',
+        expectedLabel: 'Media Harvest (1/2)',
+      },
+      {
+        name: 'Failed marks button error',
+        status: DeliveryJobStatus.Failed,
+        completedCount: 0,
+        totalCount: 2,
+        expectedClass: 'error',
+      },
+    ])(
+      'handleThreadsDownloadStatusChangedMessage: $name',
+      ({
+        status,
+        completedCount,
+        totalCount,
+        expectedClass,
+        expectedLabel,
+      }) => {
+        const button = renderButton()
+        button.classList.add('downloading')
+
+        const handled = handleThreadsDownloadStatusChangedMessage({
+          action: 'download-status-changed',
+          payload: {
+            platform: Platform.Threads,
+            postId: ref.shortcode,
+            status,
+            completedCount,
+            totalCount,
+          },
+        })
+
+        expect(handled).toBe(true)
+        expect(button).toHaveClass(expectedClass)
+        if (expectedLabel) {
+          expect(button.getAttribute('title')).toBe(expectedLabel)
+        }
+      }
+    )
   })
 })

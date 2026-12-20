@@ -2,11 +2,14 @@
  * @jest-environment jsdom
  */
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
+import Platform from '#enums/platform'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import { getTweetInfoFromArticleChildElement } from './article'
 import {
   checkButtonStatus,
   handleDownloadFailedMessage,
+  handleDownloadStatusChangedMessage,
   makeButtonListener,
 } from './button'
 import { waitFor } from '@testing-library/dom'
@@ -39,7 +42,13 @@ const downloadFailedMessage = (tweetId: string) => ({
   payload: { tweetId, reason: 'NETWORK_FAILED' },
 })
 
-const STATUS_CLASSES = ['downloading', 'success', 'error', 'downloaded']
+const STATUS_CLASSES = [
+  'downloading',
+  'success',
+  'error',
+  'partial-failed',
+  'downloaded',
+]
 
 const statusOf = (button: HTMLElement) =>
   STATUS_CLASSES.filter(status => button.classList.contains(status))
@@ -244,6 +253,98 @@ describe('X harvest button', () => {
 
       expect(isHandled).toBe(false)
       expect(statusOf(button)).toEqual(['success'])
+    })
+  })
+
+  describe('end-to-end delivery status updates', () => {
+    it('keeps button in downloading state when dispatch responds with Downloading', async () => {
+      const button = makeButtonListener(makeButton())
+      assignTweets(new Map([[button, '1145141919']]))
+      jest.spyOn(runtime, 'sendMessage').mockResolvedValue({
+        status: 'ok',
+        payload: { deliveryStatus: DeliveryJobStatus.Downloading },
+      })
+
+      button.click()
+      await flushPromises()
+
+      expect(statusOf(button)).toEqual(['downloading'])
+    })
+
+    it.each([
+      {
+        name: 'Completed transitions button to success',
+        status: DeliveryJobStatus.Completed,
+        completedCount: 4,
+        totalCount: 4,
+        expected: ['success'],
+      },
+      {
+        name: 'PartialFailed transitions button to partial-failed with progress label',
+        status: DeliveryJobStatus.PartialFailed,
+        completedCount: 3,
+        totalCount: 4,
+        expected: ['partial-failed'],
+        expectedLabel: 'Media Harvest (3/4)',
+      },
+      {
+        name: 'Failed transitions button to error',
+        status: DeliveryJobStatus.Failed,
+        completedCount: 0,
+        totalCount: 4,
+        expected: ['error'],
+      },
+      {
+        name: 'Downloading transitions button to downloading',
+        status: DeliveryJobStatus.Downloading,
+        completedCount: 1,
+        totalCount: 4,
+        expected: ['downloading'],
+      },
+    ])(
+      'handleDownloadStatusChangedMessage: $name',
+      ({ status, completedCount, totalCount, expected, expectedLabel }) => {
+        const button = makeButton('downloading')
+        assignTweets(new Map([[button, '1145141919']]))
+
+        const handled = handleDownloadStatusChangedMessage({
+          action: 'download-status-changed',
+          payload: {
+            platform: Platform.X,
+            postId: '1145141919',
+            status,
+            completedCount,
+            totalCount,
+          },
+        })
+
+        expect(handled).toBe(true)
+        expect(statusOf(button)).toEqual(expected)
+        if (expectedLabel) {
+          expect(button.getAttribute('title')).toBe(expectedLabel)
+          expect(button.getAttribute('aria-label')).toBe(expectedLabel)
+        }
+      }
+    )
+
+    it('restores partial-failed state and label during checkButtonStatus', async () => {
+      const button = makeButton()
+      assignTweets(new Map([[button, '1145141919']]))
+      jest.spyOn(runtime, 'sendMessage').mockResolvedValue({
+        status: 'ok',
+        payload: {
+          isExist: false,
+          deliveryStatus: DeliveryJobStatus.PartialFailed,
+          completedCount: 2,
+          totalCount: 4,
+        },
+      })
+
+      checkButtonStatus(button)
+      await flushPromises()
+
+      expect(statusOf(button)).toEqual(['partial-failed'])
+      expect(button.getAttribute('title')).toBe('Media Harvest (2/4)')
     })
   })
 })

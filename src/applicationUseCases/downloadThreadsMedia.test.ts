@@ -12,6 +12,7 @@ import {
 } from '#domain/valueObjects/threadsMedia'
 import { ThreadsPost } from '#domain/valueObjects/threadsPost'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
 import PatternToken from '#enums/patternToken'
 import Platform from '#enums/platform'
 import { MockThreadsPostCache } from '#mocks/caches/threadsPostCache'
@@ -100,7 +101,9 @@ describe('DownloadThreadsMedia', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
     const publish = jest.spyOn(eventPublisher, 'publish')
 
-    await expect(makeUseCase().process(command)).resolves.toBe(false)
+    await expect(makeUseCase().process(command)).resolves.toMatchObject({
+      isOk: false,
+    })
     expect(downloaderBuilder).not.toHaveBeenCalled()
     expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
     expect(publish).toHaveBeenCalledWith(
@@ -133,7 +136,9 @@ describe('DownloadThreadsMedia', () => {
     breakRepo()
     const publish = jest.spyOn(eventPublisher, 'publish')
 
-    await expect(makeUseCase().process(command)).resolves.toBe(false)
+    await expect(makeUseCase().process(command)).resolves.toMatchObject({
+      isOk: false,
+    })
     expect(publish).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'threads:download:failed',
@@ -182,7 +187,9 @@ describe('DownloadThreadsMedia', () => {
       const publish = jest.spyOn(eventPublisher, 'publish')
       breakDownloader(downloader)
 
-      await expect(makeUseCase().process(command)).resolves.toBe(false)
+      await expect(makeUseCase().process(command)).resolves.toMatchObject({
+        isOk: false,
+      })
       expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
       expect(publish.mock.calls.map(([event]) => event.name)).toEqual([
         'threads:download:failed',
@@ -197,7 +204,9 @@ describe('DownloadThreadsMedia', () => {
       .mockResolvedValue(new Error('db is gone'))
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    await expect(makeUseCase().process(command)).resolves.toBe(true)
+    await expect(makeUseCase().process(command)).resolves.toMatchObject({
+      isOk: true,
+    })
     expect(downloader.process).toHaveBeenCalledTimes(2)
   })
 
@@ -302,7 +311,37 @@ describe('DownloadThreadsMedia', () => {
     jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
     downloader.isOk = isOk
 
-    await expect(makeUseCase().process(command)).resolves.toBe(isOk)
+    await expect(makeUseCase().process(command)).resolves.toMatchObject({
+      isOk,
+    })
+  })
+
+  it('delegates browser downloads to DeliveryCoordinator without writing history prematurely', async () => {
+    jest.spyOn(threadsPostCache, 'get').mockResolvedValue(toSuccessResult(post))
+    const startOrResumeJob = jest.fn(async () => DeliveryJobStatus.Downloading)
+    const useCase = new DownloadThreadsMedia({
+      threadsPostCache,
+      downloadHistoryRepo,
+      filenameSettingRepo,
+      downloadSettingsRepo,
+      eventPublisher,
+      downloaderBuilder: {
+        browser: downloaderBuilder,
+        aria2: aria2DownloaderBuilder,
+      },
+      deliveryCoordinator: {
+        startOrResumeJob,
+      } as unknown as import('./deliveryCoordinator').DeliveryCoordinator,
+    })
+
+    const result = await useCase.process(command)
+
+    expect(result).toEqual({
+      isOk: true,
+      deliveryStatus: DeliveryJobStatus.Downloading,
+    })
+    expect(startOrResumeJob).toHaveBeenCalledTimes(1)
+    expect(downloadHistoryRepo.save).not.toHaveBeenCalled()
   })
 
   it.each([

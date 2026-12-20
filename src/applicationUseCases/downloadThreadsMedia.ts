@@ -3,6 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import {
+  type MediaFileDeliveryItemInit,
+  downloadHistoryToDraft,
+  makeDeliveryAssetKey,
+} from '#domain/entities/deliveryJob'
 import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
 import ThreadsDownloadFailed from '#domain/events/ThreadsDownloadFailed'
@@ -21,16 +26,24 @@ import type {
 } from '#domain/useCases/downloadMediaFile'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { FilenameSetting } from '#domain/valueObjects/filenameSetting'
+import { ThreadsMediaType } from '#domain/valueObjects/threadsMedia'
 import type { ThreadsMediaFile } from '#domain/valueObjects/threadsMediaFile'
 import type { ThreadsPost } from '#domain/valueObjects/threadsPost'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
 import Platform from '#enums/platform'
 import type { DownloadSettings } from '#schema'
+import type { DeliveryCoordinator } from './deliveryCoordinator'
 
 export type DownloadThreadsMediaCommand = {
   /** Post shortcode. */
   postId: string
   username: string
+}
+
+export type DownloadThreadsMediaResult = {
+  isOk: boolean
+  deliveryStatus?: DeliveryJobStatus
 }
 
 export type InfraProvider = {
@@ -40,6 +53,7 @@ export type InfraProvider = {
   downloadSettingsRepo: ISettingsRepository<DownloadSettings>
   downloaderBuilder: DownloaderBuilderMap
   eventPublisher: DomainEventPublisher
+  deliveryCoordinator?: DeliveryCoordinator
 }
 
 /**
@@ -53,30 +67,32 @@ export type InfraProvider = {
  */
 export class DownloadThreadsMedia implements AsyncUseCase<
   DownloadThreadsMediaCommand,
-  boolean
+  DownloadThreadsMediaResult
 > {
   constructor(readonly infra: InfraProvider) {}
 
-  async process(command: DownloadThreadsMediaCommand): Promise<boolean> {
+  async process(
+    command: DownloadThreadsMediaCommand
+  ): Promise<DownloadThreadsMediaResult> {
     const { value: post, error } = await this.infra.threadsPostCache.get(
       command.postId
     )
     // eslint-disable-next-line no-console
     if (error) console.error(error)
-    const isOk = post?.hasMedia
+    const result: DownloadThreadsMediaResult = post?.hasMedia
       ? await this.processDownload(command, post).catch(
           this.handleUnexpectedError
         )
-      : false
+      : { isOk: false, deliveryStatus: DeliveryJobStatus.Failed }
 
-    if (!isOk) await this.publishFailure(command)
-    return isOk
+    if (!result.isOk) await this.publishFailure(command)
+    return result
   }
 
-  private handleUnexpectedError(error: unknown): false {
+  private handleUnexpectedError(error: unknown): DownloadThreadsMediaResult {
     // eslint-disable-next-line no-console
     console.error('An unexpected error occurred', error)
-    return false
+    return { isOk: false, deliveryStatus: DeliveryJobStatus.Failed }
   }
 
   private async publishFailure({
@@ -91,9 +107,26 @@ export class DownloadThreadsMedia implements AsyncUseCase<
   private async processDownload(
     { postId, username }: DownloadThreadsMediaCommand,
     post: ThreadsPost
-  ) {
+  ): Promise<DownloadThreadsMediaResult> {
     const { askWhereToSave, enableAria2 } =
       await this.infra.downloadSettingsRepo.get()
+
+    if (!enableAria2 && this.infra.deliveryCoordinator) {
+      const items = await this.createDeliveryItems(post)
+      const historyDraft = downloadHistoryToDraft(
+        threadsPostToDownloadHistory(post)
+      )
+      const deliveryStatus =
+        await this.infra.deliveryCoordinator.startOrResumeJob({
+          platform: Platform.Threads,
+          postId,
+          screenName: username,
+          items,
+          historyDraft,
+        })
+      return { isOk: true, deliveryStatus }
+    }
+
     const buildDownloader = enableAria2
       ? this.infra.downloaderBuilder.aria2
       : this.infra.downloaderBuilder.browser
@@ -112,9 +145,13 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     await this.infra.eventPublisher.publishAll(...downloader.events)
 
     const isOk = downloader.isOk && results.every(isFulfilled)
-    // Recorded only once dispatched, so a failed download can be retried.
     if (isOk) await this.saveDownloadHistory(threadsPostToDownloadHistory(post))
-    return isOk
+    return {
+      isOk,
+      deliveryStatus: isOk
+        ? DeliveryJobStatus.Completed
+        : DeliveryJobStatus.Failed,
+    }
   }
 
   /** Like the X download, a failure to record does not stop the download. */
@@ -122,6 +159,25 @@ export class DownloadThreadsMedia implements AsyncUseCase<
     const error = await this.infra.downloadHistoryRepo.save(downloadHistory)
     // eslint-disable-next-line no-console
     if (error) console.error(error)
+  }
+
+  private async createDeliveryItems(
+    post: ThreadsPost
+  ): Promise<MediaFileDeliveryItemInit[]> {
+    const filenameSetting = await this.infra.filenameSettingRepo.get()
+
+    return threadsPostToThreadsMediaFiles(post).map(mediaFile => {
+      const mediaType =
+        mediaFile.mapBy(props => props.type) === ThreadsMediaType.Video
+          ? 'video'
+          : 'image'
+      return {
+        assetKey: makeDeliveryAssetKey(mediaType, mediaFile.serial),
+        url: mediaFile.source,
+        filename: filenameSetting.makeFilename(mediaFile),
+        mediaType,
+      }
+    })
   }
 
   private async createDownloadCommands(

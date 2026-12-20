@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { IDBDeliveryJobRepository } from '#infra/repositories/IDBDeliveryJob'
 import { IDBDownloadHistoryRepository } from '#infra/repositories/IDBDownloadHistory'
 import { IDBDownloadRecordRepository } from '#infra/repositories/IDBDownloadRecord'
 import { IDBPortableDownloadHistoryRepository } from '#infra/repositories/IDBPortableDownloadHistory'
@@ -41,6 +42,7 @@ export const usageStatisticsRepo = new WebExtUsageStatisticsRepository(
 
 export const downloadHistoryRepo = new IDBDownloadHistoryRepository(downloadIDB)
 export const downloadRecordRepo = new IDBDownloadRecordRepository(downloadIDB)
+export const deliveryJobRepo = new IDBDeliveryJobRepository(downloadIDB)
 export const portableDownloadRepo = new IDBPortableDownloadHistoryRepository(
   downloadIDB
 )

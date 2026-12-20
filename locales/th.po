@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.12)\n"
-"POT-Creation-Date: 2026-12-20 21:01+0800\n"
+"POT-Creation-Date: 2026-12-20 23:12+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Translators <>\n"
 "Language-Team: Thai\n"
@@ -84,18 +84,46 @@ msgctxt "hook:useExtensionConflictDiagnostic"
 msgid "Scan completed."
 msgstr "การสแกนเสร็จสิ้น"
 
-#: src/helpers/notificationConfig.ts:145
+#: src/helpers/notificationConfig.ts:231
 msgctxt "notification:download"
 msgid "API Rate limit exceeded."
 msgstr "เกินขีดจำกัดอัตราการเรียกใช้ API แล้ว"
 
-#: src/helpers/notificationConfig.ts:73
-#: src/helpers/notificationConfig.ts:98
+#: src/helpers/notificationConfig.ts:165
+msgctxt "notification:download"
+msgid "Download blocked by local error"
+msgstr "การดาวน์โหลดถูกบล็อกเนื่องจากข้อผิดพลาดในเครื่อง"
+
+#: src/helpers/notificationConfig.ts:184
+#: src/helpers/notificationConfig.ts:74
 msgctxt "notification:download"
 msgid "Download failed"
 msgstr "ดาวน์โหลดไม่สำเร็จ"
 
-#: src/helpers/notificationConfig.ts:99
+#: src/helpers/notificationConfig.ts:97
+msgctxt "notification:download"
+msgid "Download partially failed"
+msgstr "ดาวน์โหลดล้มเหลวบางส่วน"
+
+#: src/helpers/notificationConfig.ts:98
+msgctxt "notification:download"
+msgid ""
+"Downloaded {{succeeded}}/{{total}} media files in "
+"{{account}}({{tweet-id}}). Click Retry to download the remaining files."
+msgstr ""
+"ดาวน์โหลดไฟล์สื่อแล้ว {{succeeded}}/{{total}} ไฟล์จาก "
+"{{account}}({{tweet-id}}) คลิก ลองใหม่ เพื่อดาวน์โหลดไฟล์ที่เหลือ"
+
+#: src/helpers/notificationConfig.ts:131
+msgctxt "notification:download"
+msgid ""
+"Insufficient disk space to save media in {{account}}({{tweet-id}}). Please "
+"free up space and try again."
+msgstr ""
+"พื้นที่ดิสก์ไม่เพียงพอสำหรับบันทึกสื่อจาก {{account}}({{tweet-id}}) "
+"โปรดเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง"
+
+#: src/helpers/notificationConfig.ts:185
 msgctxt "notification:download"
 msgid ""
 "Media in {{account}}({{post-id}}) could not be downloaded. Please refresh "
@@ -104,24 +132,52 @@ msgstr ""
 "ดาวน์โหลดสื่อจาก {{account}}({{post-id}}) ไม่สำเร็จ "
 "โปรดรีเฟรชหน้าแล้วลองอีกครั้ง"
 
-#: src/helpers/notificationConfig.ts:66
+#: src/helpers/notificationConfig.ts:67
 msgctxt "notification:download"
 msgid "Media in {{account}}({{tweet-id}}) download failed."
 msgstr "ดาวน์โหลดสื่อจาก {{account}}({{tweet-id}}) ไม่สำเร็จ"
 
-#: src/helpers/notificationConfig.ts:144
+#: src/helpers/notificationConfig.ts:138
+msgctxt "notification:download"
+msgid ""
+"Permission denied when saving media in {{account}}({{tweet-id}}). Please "
+"check your download folder permissions."
+msgstr ""
+"ไม่ได้รับอนุญาตให้บันทึกสื่อจาก {{account}}({{tweet-id}}) "
+"โปรดตรวจสอบสิทธิ์ของโฟลเดอร์ดาวน์โหลด"
+
+#: src/helpers/notificationConfig.ts:145
+msgctxt "notification:download"
+msgid ""
+"The filename for media in {{account}}({{tweet-id}}) is too long. Please "
+"shorten your filename pattern in settings."
+msgstr ""
+"ชื่อไฟล์สำหรับสื่อจาก {{account}}({{tweet-id}}) ยาวเกินไป "
+"โปรดย่อรูปแบบชื่อไฟล์ในการตั้งค่า"
+
+#: src/helpers/notificationConfig.ts:230
 msgctxt "notification:download"
 msgid "Too many requests"
 msgstr "คำขอมากเกินไป"
 
-#: src/helpers/notificationConfig.ts:229
+#: src/helpers/notificationConfig.ts:152
+msgctxt "notification:download"
+msgid ""
+"Unable to save media in {{account}}({{tweet-id}}) due to a local file error "
+"({{reason}}). Please check your download settings."
+msgstr ""
+"ไม่สามารถบันทึกสื่อจาก {{account}}({{tweet-id}}) "
+"เนื่องจากข้อผิดพลาดของไฟล์ในเครื่อง ({{reason}}) "
+"โปรดตรวจสอบการตั้งค่าการดาวน์โหลด"
+
+#: src/helpers/notificationConfig.ts:315
 msgctxt "notification:filename"
 msgid ""
 "The filename is modified by other extensions, please check extensions' "
 "settings."
 msgstr "ชื่อไฟล์ถูกแก้ไขโดยส่วนขยายอื่น กรุณาตรวจสอบการตั้งค่าส่วนขยาย"
 
-#: src/helpers/notificationConfig.ts:228
+#: src/helpers/notificationConfig.ts:314
 msgctxt "notification:filename"
 msgid "WARNING: Filename is modified"
 msgstr "คำเตือน: ชื่อไฟล์ถูกแก้ไข"
@@ -136,22 +192,22 @@ msgctxt "notification:filename:button"
 msgid "Ignore"
 msgstr "ละเว้น"
 
-#: src/helpers/notificationConfig.ts:206
+#: src/helpers/notificationConfig.ts:292
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information"
 msgstr "ไม่สามารถแยกวิเคราะห์ข้อมูลทวีตได้"
 
-#: src/helpers/notificationConfig.ts:210
+#: src/helpers/notificationConfig.ts:296
 msgctxt "notification:parseTweetInfo"
 msgid "Failed to parse tweet information. Please report bug to developer."
 msgstr "ไม่สามารถแยกวิเคราะห์ข้อมูลทวีตได้ กรุณาแจ้งบั๊กให้นักพัฒนาทราบ"
 
-#: src/helpers/notificationConfig.ts:254
+#: src/helpers/notificationConfig.ts:340
 msgctxt "notification:quota"
 msgid "Download Quota Warning"
 msgstr "คำเตือนโควต้าการดาวน์โหลด"
 
-#: src/helpers/notificationConfig.ts:255
+#: src/helpers/notificationConfig.ts:341
 msgctxt "notification:quota"
 msgid "Remaining quota: {{quota}}. Resets at {{time}}"
 msgstr "โควต้าคงเหลือ: {{quota}} รีเซ็ตเวลา {{time}}"
@@ -166,42 +222,42 @@ msgctxt "notification:tweet:button"
 msgid "View"
 msgstr "ดูทวีต"
 
-#: src/helpers/notificationConfig.ts:180
+#: src/helpers/notificationConfig.ts:266
 msgctxt "notification:tweetFetch"
 msgid "Forbidden"
 msgstr "ถูกปฏิเสธการเข้าถึง"
 
-#: src/helpers/notificationConfig.ts:168
+#: src/helpers/notificationConfig.ts:254
 msgctxt "notification:tweetFetch"
 msgid "Please check your login session and your permission."
 msgstr "กรุณาตรวจสอบเซสชันการเข้าสู่ระบบและสิทธิ์ของคุณ"
 
-#: src/helpers/notificationConfig.ts:196
+#: src/helpers/notificationConfig.ts:282
 msgctxt "notification:tweetFetch"
 msgid "Please contact with developer."
 msgstr "กรุณาติดต่อนักพัฒนา"
 
-#: src/helpers/notificationConfig.ts:154
+#: src/helpers/notificationConfig.ts:240
 msgctxt "notification:tweetFetch"
 msgid "The tweet cannot be found"
 msgstr "ไม่พบทวีตนี้"
 
-#: src/helpers/notificationConfig.ts:155
+#: src/helpers/notificationConfig.ts:241
 msgctxt "notification:tweetFetch"
 msgid "The tweet might be deleted."
 msgstr "ทวีตนี้อาจถูกลบแล้ว"
 
-#: src/helpers/notificationConfig.ts:167
+#: src/helpers/notificationConfig.ts:253
 msgctxt "notification:tweetFetch"
 msgid "Unauthorized"
 msgstr "ไม่ได้รับอนุญาต"
 
-#: src/helpers/notificationConfig.ts:193
+#: src/helpers/notificationConfig.ts:279
 msgctxt "notification:tweetFetch"
 msgid "Unknown Error ({{code}})"
 msgstr "ข้อผิดพลาดที่ไม่ทราบสาเหตุ ({{code}})"
 
-#: src/helpers/notificationConfig.ts:181
+#: src/helpers/notificationConfig.ts:267
 msgctxt "notification:tweetFetch"
 msgid "Your login session might be expired, please refresh the session."
 msgstr "เซสชันการเข้าสู่ระบบอาจหมดอายุ กรุณาเข้าสู่ระบบใหม่"

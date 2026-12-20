@@ -12,6 +12,7 @@ import { AggregationToken } from '#domain/valueObjects/filenameSetting'
 import { Tweet } from '#domain/valueObjects/tweet'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import { TweetUser } from '#domain/valueObjects/tweetUser'
+import { DeliveryJobStatus } from '#enums/deliveryStatus'
 import PatternToken from '#enums/patternToken'
 import Platform from '#enums/platform'
 import { MockTweetResponseCache } from '#mocks/caches/tweetResponseCache'
@@ -116,7 +117,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(true)
+      expect(result.isOk).toBe(true)
       expect(mockhistorySave).toHaveBeenCalled()
       expect(mockPublishAll).toHaveBeenCalled()
       expect(browserDownloaderBuilder).toHaveBeenCalledWith(
@@ -153,7 +154,8 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(true)
+      expect(result.isOk).toBe(true)
+      expect(result.deliveryStatus).toBe(DeliveryJobStatus.Completed)
       expect(mockAria2DownloadBuilder).toHaveBeenCalled()
     })
 
@@ -173,7 +175,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(false)
+      expect(result.isOk).toBe(false)
       expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetApiFailed))
     })
 
@@ -193,7 +195,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(false)
+      expect(result.isOk).toBe(false)
       expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetApiFailed))
     })
 
@@ -213,7 +215,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(false)
+      expect(result.isOk).toBe(false)
       expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetApiFailed))
     })
 
@@ -233,7 +235,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(false)
+      expect(result.isOk).toBe(false)
       expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetParsingFailed))
     })
 
@@ -257,7 +259,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       // Assert
-      expect(result).toBe(true) // Should still succeed even if history save fails
+      expect(result.isOk).toBe(true) // Should still succeed even if history save fails
     })
 
     it('should use tweet cache from cache repository', async () => {
@@ -285,7 +287,7 @@ describe('DownloadTweetMedia', () => {
         xTransactionIdProvider: mockXTransactionIdProvider,
       })
 
-      expect(result).toBeTrue()
+      expect(result.isOk).toBeTrue()
       expect(mockhistorySave).toHaveBeenCalledOnce()
       expect(mockSolutionProcess).not.toHaveBeenCalled()
       expect(mockCacheGet).toHaveBeenCalledOnce()
@@ -321,7 +323,7 @@ describe('DownloadTweetMedia', () => {
           xTransactionIdProvider: mockXTransactionIdProvider,
         })
 
-        expect(result).toBeFalse()
+        expect(result.isOk).toBeFalse()
         expect(mockhistorySave).not.toHaveBeenCalled()
       }
     )
@@ -343,8 +345,46 @@ describe('DownloadTweetMedia', () => {
         xTransactionIdProvider: mockXTransactionIdProvider,
       })
 
-      expect(result).toBeFalse()
+      expect(result.isOk).toBeFalse()
       expect(mockSolutionProcess).not.toHaveBeenCalled()
+      expect(mockhistorySave).not.toHaveBeenCalled()
+    })
+
+    it('delegates browser downloads to DeliveryCoordinator without writing history prematurely', async () => {
+      const startOrResumeJob = jest.fn(
+        async () => DeliveryJobStatus.Downloading
+      )
+      const shouldBypassCacheForPost = jest.fn(async () => false)
+      const coordinatedUseCase = new DownloadTweetMedia({
+        downloadHistoryRepo: mockDownloadHistoryRepo,
+        filenameSettingRepo: mockFilenameSettingRepo,
+        downloadSettingsRepo: mockDownloadSettingsRepo,
+        featureSettingsRepo: mockFeatureSettingsRepo,
+        downloaderBuilder: mockDownloaderBuilder,
+        eventPublisher: mockEventPublisher,
+        tweetCacheRepo: mockTweetResponseCache,
+        solutionProvider: () => mockNativeFetchTweetSolution,
+        deliveryCoordinator: {
+          startOrResumeJob,
+          shouldBypassCacheForPost,
+        } as unknown as import('./deliveryCoordinator').DeliveryCoordinator,
+      })
+
+      jest
+        .spyOn(mockTweetResponseCache, 'get')
+        .mockResolvedValueOnce(toSuccessResult(generateTweet()))
+      const mockhistorySave = jest.spyOn(mockDownloadHistoryRepo, 'save')
+
+      const result = await coordinatedUseCase.process({
+        tweetInfo: mockTweetInfo,
+        xTransactionIdProvider: mockXTransactionIdProvider,
+      })
+
+      expect(result).toEqual({
+        isOk: true,
+        deliveryStatus: DeliveryJobStatus.Downloading,
+      })
+      expect(startOrResumeJob).toHaveBeenCalledTimes(1)
       expect(mockhistorySave).not.toHaveBeenCalled()
     })
   })

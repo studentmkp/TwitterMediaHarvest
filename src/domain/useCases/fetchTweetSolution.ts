@@ -8,6 +8,7 @@ import type { AsyncUseCase } from './base'
 
 export type FetchTweetSolutionCommand = {
   tweetId: string
+  bypassCache?: boolean
 }
 
 export type FetchTweetSolutionWithTransactinIdCommand = {

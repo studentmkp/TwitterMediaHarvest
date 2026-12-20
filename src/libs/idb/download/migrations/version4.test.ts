@@ -153,7 +153,7 @@ describe('integrated test for download IDB v4 migration', () => {
   it('should create byPlatform index on fresh install', async () => {
     client = await downloadIDB.connect()
 
-    expect(client.version).toBe(4)
+    expect(client.version).toBeGreaterThanOrEqual(4)
     expect(
       client.transaction('history').store.indexNames.contains('byPlatform')
     ).toBeTruthy()

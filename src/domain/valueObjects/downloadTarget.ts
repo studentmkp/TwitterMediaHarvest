@@ -9,6 +9,7 @@ import type { MediaMetadata } from './mediaMetadata'
 export type DownloadTargetProps = {
   url: string
   filename: string
+  assetKey?: string
   mediaType?: 'image' | 'thumbnail' | 'video'
   hlsUrl?: string
   mp4Bitrate?: number

@@ -14,9 +14,15 @@ export const retryFailedDownload =
   (
     downloadSettingsRepo: ISettingsRepository<DownloadSettings>,
     recordRepo: IDownloadRecordRepository,
-    buildDownloader: DownloadMediaFileUseCaseBuilder
+    buildDownloader: DownloadMediaFileUseCaseBuilder,
+    retryDeliveryJob?: (downloadId: number) => Promise<boolean>
   ): DomainEventHandler<DownloadFailedNotificationEvent> =>
   async (event, publisher) => {
+    if (retryDeliveryJob) {
+      const handled = await retryDeliveryJob(event.downloadId)
+      if (handled) return
+    }
+
     const { value: record, error } = await recordRepo.getById(event.downloadId)
     if (error) return
 

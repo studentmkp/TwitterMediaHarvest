@@ -9,7 +9,9 @@ import { getEventPublisher } from '#infra/eventPublisher'
 import { init as initMonitor } from '#monitor'
 import {
   clientRepo,
+  deliveryCoordinator,
   downloadRepo,
+  reconcileDownloads,
   threadsPostCache,
   tweetResponseCache,
 } from '#provider'
@@ -45,6 +47,9 @@ Browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 })
 
 Browser.runtime.onInstalled.addListener(handleRuntimeInstalled(eventPublisher))
+Browser.runtime.onStartup.addListener(() => {
+  void reconcileDownloads.process()
+})
 Browser.downloads.onChanged.addListener(
   handleDownloadChanged(
     downloadRepo,
@@ -74,5 +79,9 @@ alarms.onAlarm.addListener(async alarm => {
     await threadsPostCache.evictExpired()
     if (__DEV__) console.timeEnd(timeInfo)
     /* eslint-enable no-console */
+  } else if (alarm.name === AlarmName.RetryDelivery) {
+    await deliveryCoordinator.processDueRetries()
   }
 })
+
+void reconcileDownloads.process()

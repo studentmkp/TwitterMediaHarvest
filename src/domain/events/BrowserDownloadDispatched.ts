@@ -13,6 +13,8 @@ type BrowserDownloadDispatchedInitParams = {
   tweetInfo: TweetInfo
   config: DownloadConfig
   platform: Platform
+  jobId?: string
+  assetKey?: string
 }
 
 export default class BrowserDownloadDispatched
@@ -23,6 +25,8 @@ export default class BrowserDownloadDispatched
   readonly tweetInfo: TweetInfo
   readonly downloadConfig: DownloadConfig
   readonly platform: Platform
+  readonly jobId?: string
+  readonly assetKey?: string
 
   constructor(params: BrowserDownloadDispatchedInitParams) {
     super('download:status:dispatched:browser')
@@ -30,5 +34,7 @@ export default class BrowserDownloadDispatched
     this.tweetInfo = params.tweetInfo
     this.downloadConfig = params.config
     this.platform = params.platform
+    this.jobId = params.jobId
+    this.assetKey = params.assetKey
   }
 }

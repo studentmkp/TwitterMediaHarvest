@@ -7,17 +7,21 @@ import { DomainEventPublisher } from '#domain/eventPublisher'
 import DownloadInterruptReason from '#enums/downloadInterruptReason'
 import Platform from '#enums/platform'
 import {
+  broadcastDeliveryStatus,
   broadcastDownloadFailed,
   checkCompletedDownload,
   cleanDownloadRecord as cleanDownloadRecordHandler,
   cleanDownloadRecordOnReason,
+  handleBrowserDispatchFailed,
   ignoreFilenameOverwritten,
   increaseUsageStatistics,
   initClient,
+  notifyDeliveryOutcome,
   notifyDownloadFailed,
   notifyFilenameIsOverwritten,
   notifyThreadsDownloadFailed,
   notifyTweetApiError,
+  notifyTweetParsingFailed,
   openDiagnosticsPageInNewTab,
   openFailedThreadsPostInNewTab,
   openFailedTweetInNewTab,
@@ -43,6 +47,7 @@ import { broadcastTabMessage } from '#libs/webExtMessage'
 import {
   blobUrlDelivery,
   clientRepo,
+  deliveryCoordinator,
   downloadRecordRepo,
   downloadRepo,
   downloadSettingsRepo,
@@ -65,6 +70,12 @@ const X_CONTENT_SCRIPT_URLS = [
   '*://mobile.twitter.com/*',
   '*://tweetdeck.twitter.com/*',
   '*://x.com/*',
+]
+
+/** Where the Threads content script runs: the same as its `matches` in the manifests. */
+const THREADS_CONTENT_SCRIPT_URLS = [
+  '*://*.threads.com/*',
+  '*://*.threads.net/*',
 ]
 
 const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
@@ -104,24 +115,43 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
     ])
     .register('download:status:dispatched:browser', [
       recordDispatchedDownloadConfiguration(downloadRecordRepo),
+      async event => await deliveryCoordinator.onDownloadDispatched(event),
     ])
     .register('download:status:completed', [
       async event => await blobUrlDelivery.revokeForDownload(event.downloadId),
       checkCompletedDownload(downloadRepo, downloadRecordRepo),
+      async event => {
+        await deliveryCoordinator.onDownloadCompleted(event)
+      },
       increaseUsageStats,
       syncClientInfoWithLock,
       cleanDownloadRecord,
     ])
     .register('download:status:interrupted', [
       async event => await blobUrlDelivery.revokeForDownload(event.downloadId),
-      publishDownloadFailed(downloadRecordRepo, {
-        ignoredReasons: INTERRUPT_REASONS_TO_IGNORE,
+      async (event, eventPub) => {
+        const handled = await deliveryCoordinator.onDownloadInterrupted(event)
+        if (handled) return
+
+        await publishDownloadFailed(downloadRecordRepo, {
+          ignoredReasons: INTERRUPT_REASONS_TO_IGNORE,
+        })(event, eventPub)
+        await reportInterruptedThreadsDownload(downloadRecordRepo)(
+          event,
+          eventPub
+        )
+        await cleanDownloadRecordOnReason(
+          downloadRecordRepo,
+          INTERRUPT_REASONS_TO_IGNORE
+        )(event, eventPub)
+      },
+    ])
+    .register('delivery:job:status-changed', [
+      broadcastDeliveryStatus({
+        [Platform.X]: broadcastTabMessage(X_CONTENT_SCRIPT_URLS),
+        [Platform.Threads]: broadcastTabMessage(THREADS_CONTENT_SCRIPT_URLS),
       }),
-      reportInterruptedThreadsDownload(downloadRecordRepo),
-      cleanDownloadRecordOnReason(
-        downloadRecordRepo,
-        INTERRUPT_REASONS_TO_IGNORE
-      ),
+      notifyDeliveryOutcome(notifier),
     ])
     .register('download:status:failed', [
       notifyDownloadFailed(notifier),
@@ -131,9 +161,7 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
       notifyFilenameIsOverwritten(notifier, warningSettingsRepo),
     ])
     .register('api:twitter:failed', [notifyTweetApiError(notifier)])
-    .register('parse:tweet:failed', [
-      /** TODO: Notify user that tweet parsing is failed. */
-    ])
+    .register('parse:tweet:failed', [notifyTweetParsingFailed(notifier)])
     .register('notification:downloadFailed:self:closed', cleanDownloadRecord)
     .register('notification:downloadFailed:retryButton:clicked', [
       retryFailedDownload(
@@ -151,7 +179,8 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
                   blobUrlDelivery,
                 }
               : undefined
-          )
+          ),
+        downloadId => deliveryCoordinator.retryJobFromNotification(downloadId)
       ),
       cleanDownloadRecord,
     ])
@@ -177,7 +206,7 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
     )
     .register('client:synced', setUser)
     .register('download:status:dispatch-failed:browser', [
-      // Nothing to do: the page is answered that its download failed.
+      handleBrowserDispatchFailed(deliveryCoordinator),
     ])
     .register('tweetSolution:quota:insufficient', [
       warnInsufficientNativeSolutionQuota(solutionQuotaRepo, notifier),

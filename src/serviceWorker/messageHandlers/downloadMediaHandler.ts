@@ -53,7 +53,7 @@ const downloadMessageHandler = (
     )
     if (error) return ctx.response(makeErrorResponse(error.message))
 
-    const isOk = await downloadTweetMedia.process({
+    const { isOk, deliveryStatus } = await downloadTweetMedia.process({
       tweetInfo: new TweetInfo(message.payload),
       xTransactionIdProvider:
         isSenderTab(ctx.sender) && isTabTransactionIdProvider(ctx.sender.tab)
@@ -63,8 +63,8 @@ const downloadMessageHandler = (
 
     return ctx.response(
       isOk
-        ? message.makeResponse(isOk)
-        : message.makeResponse(isOk, 'Failed to complete download task.')
+        ? message.makeResponse(true, { deliveryStatus })
+        : message.makeResponse(false, 'Failed to complete download task.')
     )
   }
 }

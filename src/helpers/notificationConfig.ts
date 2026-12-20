@@ -7,6 +7,7 @@ import type { ThreadsPostRef } from '#domain/events/ThreadsPostInteracted'
 import type { Factory } from '#domain/factories/base'
 import type { PropsOf } from '#domain/valueObjects/base'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import DownloadInterruptReason from '#enums/downloadInterruptReason'
 import { getText } from '#libs/i18n'
 import {
   DownloadNotificationButton,
@@ -83,6 +84,91 @@ export class MediaDownloadNotificationConfig {
           DownloadNotificationButton.retryDownload(),
         ],
       ]),
+      requireInteraction: true,
+    })
+  }
+
+  static partialFailed(
+    tweetInfo: PropsOf<TweetInfo>,
+    counts: { succeeded: number; total: number },
+    eventTime: Date
+  ): Notifications.CreateNotificationOptions {
+    return createNotificationOptions({
+      title: getText('Download partially failed', 'notification:download'),
+      message: getText(
+        'Downloaded {{succeeded}}/{{total}} media files in {{account}}({{tweet-id}}). Click Retry to download the remaining files.',
+        'notification:download',
+        {
+          succeeded: counts.succeeded.toString(),
+          total: counts.total.toString(),
+          account: tweetInfo.screenName,
+          'tweet-id': tweetInfo.tweetId,
+        }
+      ),
+      eventTime: eventTime.getTime(),
+      buttons: buildNotificationButtons([
+        [
+          MediaDownloadNotificationErrorButton.ViewTweet,
+          TweetNotificationButton.viewTweet(),
+        ],
+        [
+          MediaDownloadNotificationErrorButton.RetryDownload,
+          DownloadNotificationButton.retryDownload(),
+        ],
+      ]),
+      requireInteraction: true,
+    })
+  }
+
+  static unrecoverableLocalError(
+    tweetInfo: PropsOf<TweetInfo>,
+    reason: string,
+    eventTime: Date
+  ): Notifications.CreateNotificationOptions {
+    let detail: string
+    switch (reason) {
+      case DownloadInterruptReason.FileNoSpace:
+        detail = getText(
+          'Insufficient disk space to save media in {{account}}({{tweet-id}}). Please free up space and try again.',
+          'notification:download',
+          { account: tweetInfo.screenName, 'tweet-id': tweetInfo.tweetId }
+        )
+        break
+      case DownloadInterruptReason.FileAccessDenied:
+        detail = getText(
+          'Permission denied when saving media in {{account}}({{tweet-id}}). Please check your download folder permissions.',
+          'notification:download',
+          { account: tweetInfo.screenName, 'tweet-id': tweetInfo.tweetId }
+        )
+        break
+      case DownloadInterruptReason.FileNameTooLong:
+        detail = getText(
+          'The filename for media in {{account}}({{tweet-id}}) is too long. Please shorten your filename pattern in settings.',
+          'notification:download',
+          { account: tweetInfo.screenName, 'tweet-id': tweetInfo.tweetId }
+        )
+        break
+      default:
+        detail = getText(
+          'Unable to save media in {{account}}({{tweet-id}}) due to a local file error ({{reason}}). Please check your download settings.',
+          'notification:download',
+          {
+            account: tweetInfo.screenName,
+            'tweet-id': tweetInfo.tweetId,
+            reason,
+          }
+        )
+        break
+    }
+
+    return createNotificationOptions({
+      title: getText(
+        'Download blocked by local error',
+        'notification:download'
+      ),
+      message: detail,
+      eventTime: eventTime.getTime(),
+      buttons: [TweetNotificationButton.viewTweet()],
       requireInteraction: true,
     })
   }

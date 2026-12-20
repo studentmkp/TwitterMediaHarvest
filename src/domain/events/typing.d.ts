@@ -23,6 +23,7 @@ interface DomainEventMap {
   'download:status:dispatched:browser': BrowserDownloadDispatchedEvent
   'download:status:dispatch-failed:browser': BrowserDownloadDispatchFailedEvent
   'download:status:dispatched:aria2': IDomainEvent
+  'delivery:job:status-changed': DeliveryJobStatusChangedEvent
   'filename:overwritten': FilenameOverwrittenEvent
   'notification:downloadFailed:self:clicked': DownloadFailedNotificationEvent
   'notification:downloadFailed:self:closed': DownloadFailedNotificationEvent
@@ -64,10 +65,32 @@ interface BrowserDownloadDispatchedEvent extends IDomainEvent {
   readonly tweetInfo: import('#domain/valueObjects/tweetInfo').TweetInfo
   readonly downloadConfig: import('#domain/valueObjects/downloadConfig').DownloadConfig
   readonly platform: import('#enums/platform').default
+  readonly jobId?: string
+  readonly assetKey?: string
 }
 
 interface BrowserDownloadDispatchFailedEvent extends TweetInfoEvent {
   readonly reason: Error | string
+  readonly jobId?: string
+  readonly assetKey?: string
+  readonly platform?: import('#enums/platform').default
+  readonly httpStatus?: number
+  readonly isNetworkError?: boolean
+}
+
+interface DeliveryJobStatusChangedEvent extends IDomainEvent {
+  readonly jobId: string
+  readonly platform: import('#enums/platform').default
+  readonly postId: string
+  readonly screenName: string
+  readonly status: import('#enums/deliveryStatus').DeliveryJobStatus
+  readonly completedCount: number
+  readonly totalCount: number
+  readonly failedCount: number
+  readonly lastErrorCategory?: import('#enums/downloadErrorCategory').DownloadErrorCategory
+  readonly lastErrorReason?: string
+  readonly lastDownloadId?: number
+  readonly silent?: boolean
 }
 
 interface DownloadEvent extends IDomainEvent {

@@ -63,6 +63,12 @@ class CacheStorage implements CommandCache {
     return this.cache.put(request, response)
   }
 
+  async deleteMatching(predicate: (request: Request) => boolean) {
+    const keys = await this.cache.keys()
+    const matched = keys.filter(predicate)
+    return Promise.allSettled(matched.map(key => this.cache.delete(key)))
+  }
+
   async clear() {
     const keys = await this.cache.keys()
     return Promise.allSettled(keys.map(key => this.cache.delete(key)))
@@ -158,6 +164,21 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
   }
 
   /**
+   * Invalidates cached API responses for a specific tweet in `fetch-tweet` Cache Storage.
+   */
+  async invalidateTweet(tweetId: string): Promise<boolean> {
+    const cache = await this.getCacheStorage()
+    const failedResults = (
+      await cache.deleteMatching(request => request.url.includes(tweetId))
+    ).filter(result => result.status === 'rejected')
+
+    // eslint-disable-next-line no-console
+    failedResults.forEach(failedResult => console.error(failedResult.reason))
+
+    return failedResults.length === 0
+  }
+
+  /**
    * @internal
    * @returns clear is success or not
    */
@@ -178,12 +199,14 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
       tweetId: string
       csrfToken: string
       statIdentity: StatisticIdentity
+      bypassCache?: boolean
       transactionIdProvider?: TransactionIdProvider
     }) => {
       const command = new CommandConstructor({
         tweetId: config.tweetId,
         csrfToken: config.csrfToken,
-        cacheProvider: this.getCacheStorage,
+        cacheProvider: () => this.getCacheStorage(),
+        bypassCache: config.bypassCache,
         transactionIdProvider: async (path, method) => {
           if (config.transactionIdProvider) {
             const txIdResult = await config.transactionIdProvider(path, method)
@@ -222,6 +245,7 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
         statIdentity: 'guest',
         tweetId: command.tweetId,
         csrfToken: guestCsrfToken,
+        bypassCache: command.bypassCache,
       })
       if (isSuccessfulTweetResult(guestResult))
         return guestResult.value.tweetResult
@@ -260,6 +284,7 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
         statIdentity: 'general',
         tweetId: command.tweetId,
         csrfToken: csrfToken.value,
+        bypassCache: command.bypassCache,
         transactionIdProvider: command.transactionIdProvider,
       })
 
@@ -299,6 +324,7 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
         statIdentity: 'fallback',
         tweetId: command.tweetId,
         csrfToken: csrfToken.value,
+        bypassCache: command.bypassCache,
       })
 
       if (isSuccessfulTweetResult(fallbackResult))

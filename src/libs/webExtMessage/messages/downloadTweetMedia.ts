@@ -3,19 +3,24 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DeliveryJobStatus } from '#enums/deliveryStatus'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import {
   WebExtAction,
   WebExtMessage,
   WebExtMessageErrorResponse,
   WebExtMessagePayloadObject,
-  WebExtMessageResponse,
+  WebExtMessagePayloadResponse,
 } from './base'
 import Joi from 'joi'
 
 type DownloadTweetMediaMessagePayload = {
   tweetId: string
   screenName: string
+}
+
+export type DownloadTweetMediaResponsePayload = {
+  deliveryStatus?: DeliveryJobStatus
 }
 
 const payloadSchema: Joi.ObjectSchema<
@@ -33,17 +38,25 @@ const payloadSchema: Joi.ObjectSchema<
 
 export class DownloadTweetMediaMessage implements WebExtMessage<
   WebExtAction.DownloadMedia,
-  DownloadTweetMediaMessagePayload
+  DownloadTweetMediaMessagePayload,
+  DownloadTweetMediaResponsePayload
 > {
   constructor(readonly payload: DownloadTweetMediaMessagePayload) {}
 
-  makeResponse(isOk: true): WebExtMessageResponse
+  makeResponse(
+    isOk: true,
+    payload?: DownloadTweetMediaResponsePayload
+  ): WebExtMessagePayloadResponse<DownloadTweetMediaResponsePayload>
   makeResponse(isOk: false, reason: string): WebExtMessageErrorResponse
   makeResponse(
-    ...args: [true] | [false, string]
-  ): WebExtMessageResponse | WebExtMessageErrorResponse {
-    const [isOk, reason] = args
-    return isOk ? { status: 'ok' } : { status: 'error', reason: reason }
+    ...args: [true, DownloadTweetMediaResponsePayload?] | [false, string]
+  ):
+    | WebExtMessagePayloadResponse<DownloadTweetMediaResponsePayload>
+    | WebExtMessageErrorResponse {
+    const [isOk, payloadOrReason] = args
+    return isOk
+      ? { status: 'ok', payload: payloadOrReason ?? {} }
+      : { status: 'error', reason: payloadOrReason }
   }
 
   static validate(message: unknown): Result<DownloadTweetMediaMessage> {

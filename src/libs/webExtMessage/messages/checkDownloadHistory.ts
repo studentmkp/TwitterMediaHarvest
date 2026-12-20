@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DeliveryJobStatus } from '#enums/deliveryStatus'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import {
   WebExtAction,
@@ -19,6 +20,9 @@ type CheckDownloadHistoryMessagePayload = {
 
 type CheckDownloadHistoryResponsePayload = {
   isExist: boolean
+  deliveryStatus?: DeliveryJobStatus
+  completedCount?: number
+  totalCount?: number
 }
 
 const messageSchema: Joi.ObjectSchema<
@@ -57,7 +61,21 @@ export class CheckDownloadHistoryMessage implements WebExtMessage<
     | WebExtMessageErrorResponse {
     const [isOk, payload] = args
     return isOk
-      ? { status: 'ok', payload: { isExist: payload.isExist } }
+      ? {
+          status: 'ok',
+          payload: {
+            isExist: payload.isExist,
+            ...(payload.deliveryStatus !== undefined
+              ? { deliveryStatus: payload.deliveryStatus }
+              : {}),
+            ...(payload.completedCount !== undefined
+              ? { completedCount: payload.completedCount }
+              : {}),
+            ...(payload.totalCount !== undefined
+              ? { totalCount: payload.totalCount }
+              : {}),
+          },
+        }
       : { status: 'error', reason: payload }
   }
 

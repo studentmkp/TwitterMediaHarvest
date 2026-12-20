@@ -4,16 +4,20 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+export { broadcastDeliveryStatus } from './broadcastDeliveryStatus'
 export { broadcastDownloadFailed } from './broadcastDownloadFailed'
 export { checkCompletedDownload } from './checkCompletedDownload'
 export { cleanDownloadRecord } from './cleanDownloadRecord'
 export { cleanDownloadRecordOnReason } from './cleanDownloadRecordOnReason'
+export { handleBrowserDispatchFailed } from './handleBrowserDispatchFailed'
 export { ignoreFilenameOverwritten } from './ignoreFilenameIsOverwritten'
 export { increaseUsageStatistics } from './increaseUsageStatistics'
 export { initClient } from './initClient'
+export { notifyDeliveryOutcome } from './notifyDeliveryOutcome'
 export { notifyDownloadFailed } from './notifyDownloadFailed'
 export { notifyFilenameIsOverwritten } from './notifyFilenameIsOverwritten'
 export { notifyTweetApiError } from './notifyTweetApiError'
+export { notifyTweetParsingFailed } from './notifyTweetParsingFailed'
 export { openFailedTweetInNewTab } from './openFailedTweetInNewTab'
 export { openTweetOfFailedDownloadInNewTab } from './openTweetOfFailedDownloadInNewTab'
 export { publishDownloadFailed } from './publishDownloadFailed'

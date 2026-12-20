@@ -1,5 +1,6 @@
 // Download button states, shared by the X and Threads content scripts.
 $harvest-yellow: rgb(241, 185, 26)
+$partial-failed-orange: #f58220
 
 @keyframes spin
   from
@@ -49,6 +50,9 @@ $harvest-yellow: rgb(241, 185, 26)
   &.error
     svg
       fill: red !important
+  &.partial-failed
+    svg
+      fill: $partial-failed-orange !important
   &.success
     svg
       fill: rgb(0, 186, 124) !important

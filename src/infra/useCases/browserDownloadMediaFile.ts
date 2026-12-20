@@ -15,6 +15,7 @@ import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
 import type Platform from '#enums/platform'
 import type { IBlobUrlDelivery } from '#infra/media/blobUrlDelivery'
+import { isMediaFetchError } from '#infra/media/mediaFetchError'
 import type {
   IMediaPipeline,
   MediaPipelineRequest,
@@ -102,6 +103,12 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
       command.target instanceof DownloadTarget
         ? this.downloadTargetToConfig(command.target)
         : command.target
+    const jobId = command.jobId
+    const assetKey =
+      command.assetKey ??
+      (command.target instanceof DownloadTarget
+        ? command.target.mapBy(props => props.assetKey)
+        : undefined)
 
     const baseOptions = downloadConfigToBrowserDownloadOptions(config)
     let deliveryBlobUrl: string | undefined
@@ -112,10 +119,20 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
       )
 
       if (isErrorResult(processed)) {
+        const error = processed.error
         this.#events.push(
           new BrowserDownloadDispatchFailed({
-            reason: processed.error,
+            reason: error,
             tweetInfo: this.targetTweet,
+            jobId,
+            assetKey,
+            platform: this.platform,
+            ...(isMediaFetchError(error)
+              ? {
+                  httpStatus: error.httpStatus,
+                  isNetworkError: error.isNetworkError,
+                }
+              : {}),
           })
         )
         this.#ok = false
@@ -132,6 +149,9 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
           new BrowserDownloadDispatchFailed({
             reason: error instanceof Error ? error : String(error),
             tweetInfo: this.targetTweet,
+            jobId,
+            assetKey,
+            platform: this.platform,
           })
         )
         this.#ok = false
@@ -139,9 +159,27 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
       }
     }
 
-    const downloadId = await downloads.download(
-      deliveryBlobUrl ? { ...baseOptions, url: deliveryBlobUrl } : baseOptions
-    )
+    let downloadId: number | undefined
+    try {
+      downloadId = await downloads.download(
+        deliveryBlobUrl ? { ...baseOptions, url: deliveryBlobUrl } : baseOptions
+      )
+    } catch (error) {
+      if (deliveryBlobUrl && this.blobUrlDelivery) {
+        await this.blobUrlDelivery.revokeUrl(deliveryBlobUrl)
+      }
+      this.#events.push(
+        new BrowserDownloadDispatchFailed({
+          reason: error instanceof Error ? error : String(error),
+          tweetInfo: this.targetTweet,
+          jobId,
+          assetKey,
+          platform: this.platform,
+        })
+      )
+      this.#ok = false
+      return
+    }
 
     if (isDownloadFailed(downloadId)) {
       if (deliveryBlobUrl && this.blobUrlDelivery) {
@@ -151,6 +189,9 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
         new BrowserDownloadDispatchFailed({
           reason: (runtime.lastError as Error) ?? 'Failed to download',
           tweetInfo: this.targetTweet,
+          jobId,
+          assetKey,
+          platform: this.platform,
         })
       )
       this.#ok = false
@@ -167,6 +208,8 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
         config: config,
         tweetInfo: this.targetTweet,
         platform: this.platform,
+        jobId,
+        assetKey,
       })
     )
   }

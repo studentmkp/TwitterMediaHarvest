@@ -15,6 +15,10 @@ export type DownloadItem = {
   url: string
   byExtensionId?: string
   mime?: string
+  state?: 'in_progress' | 'interrupted' | 'complete'
+  error?: string
+  bytesReceived?: number
+  exists?: boolean
 }
 
 export interface IDownloadRepository<

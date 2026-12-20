@@ -36,6 +36,18 @@ export class IDBDownloadRecordRepository implements IDownloadRecordRepository {
     }
   }
 
+  async getAll(): AsyncResult<DownloadRecord[]> {
+    const { value: client, error: clientError } = await this.connect()
+    if (clientError) return toErrorResult(clientError)
+
+    try {
+      const items = await client.getAll('record')
+      return toSuccessResult(items.map(itemToDownloadRecord))
+    } catch (error) {
+      return toErrorResult(toError(error))
+    }
+  }
+
   async save(downloadRecord: DownloadRecord): Promise<UnsafeTask> {
     const { value: client, error: clientError } = await this.connect()
     if (clientError) return clientError
@@ -83,6 +95,8 @@ const itemToDownloadRecord: Factory<
     platform: item.platform ?? Platform.X,
     tweetInfo: new TweetInfo(item.tweetInfo),
     recordedAt: new Date(item.recordedAt),
+    ...(item.jobId !== undefined ? { jobId: item.jobId } : {}),
+    ...(item.assetKey !== undefined ? { assetKey: item.assetKey } : {}),
   })
 
 const downloadRecordToItem: Factory<
@@ -95,4 +109,6 @@ const downloadRecordToItem: Factory<
     recordedAt: props.recordedAt.getTime(),
     tweetInfo: props.tweetInfo.mapBy(props => props),
     ...props.downloadConfig.mapBy(props => props),
+    ...(props.jobId !== undefined ? { jobId: props.jobId } : {}),
+    ...(props.assetKey !== undefined ? { assetKey: props.assetKey } : {}),
   }))

@@ -115,6 +115,16 @@ export class ThreadsPostCache
       )
   }
 
+  async remove(cacheId: string): Promise<UnsafeTask> {
+    try {
+      const cache = await this.getCache()
+      await cache.delete(makeRequest(cacheId))
+      return undefined
+    } catch (error) {
+      return error as Error
+    }
+  }
+
   async clean(): Promise<UnsafeTask> {
     try {
       await caches.delete(CACHE_NAME)

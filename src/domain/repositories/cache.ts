@@ -30,6 +30,10 @@ export interface ICache<T> {
    */
   saveAll(...items: T[]): Promise<UnsafeTask>
   /**
+   * Removes a single item from the cache by its ID.
+   */
+  remove(cacheId: string): Promise<UnsafeTask>
+  /**
    * Clean the cache.
    */
   clean(): Promise<UnsafeTask>
