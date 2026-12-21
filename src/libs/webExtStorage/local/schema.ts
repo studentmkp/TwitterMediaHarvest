@@ -7,6 +7,7 @@ import type {
   ClientInfo,
   DownloadSettings,
   FeatureSettings,
+  GraphQLContractCollection,
   SentryExceptionRecord,
   SolutionQuotaCollection,
   V4Statistics,
@@ -23,4 +24,5 @@ export interface LocalStorageSchema
     SentryExceptionRecord,
     WarningSettings,
     SolutionQuotaCollection,
-    XTransactionIdCollection {}
+    XTransactionIdCollection,
+    GraphQLContractCollection {}

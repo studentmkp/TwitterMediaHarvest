@@ -39,11 +39,12 @@ export const enum ResponseType {
   TweetNotificationsQuery = 'tweetNotificationsQuery',
   ListTimeline = 'ListTimeline',
   NotificationsDeviceFollow = 'NotificationDeviceFollow',
+  GraphQL = 'GraphQL',
   Unknown = 0,
 }
 
 type CaptureResponseMessagePayload = {
-  type: ResponseType
+  type: ResponseType | string
   body: string
 }
 
@@ -55,35 +56,7 @@ const messageSchema: Joi.ObjectSchema<
 > = Joi.object({
   action: Joi.valid(WebExtAction.CaptureResponse).required(),
   payload: Joi.object({
-    type: Joi.string()
-      .valid(
-        ResponseType.TweetDetail,
-        ResponseType.TweetResultByRestId,
-        ResponseType.UserTweets,
-        ResponseType.UserMedia,
-        ResponseType.HomeTimeline,
-        ResponseType.UserTweetsAndReplies,
-        ResponseType.UserHighlightsTweets,
-        ResponseType.UserArticlesTweets,
-        ResponseType.Bookmarks,
-        ResponseType.Likes,
-        ResponseType.CommunitiesExploreTimeline,
-        ResponseType.ListLatestTweetsTimeline,
-        ResponseType.HomeLatestTimeline,
-        ResponseType.SearchTimeline,
-        ResponseType.UserOriginalsTimeline,
-        ResponseType.SearchByRawQuery,
-        ResponseType.UserRepliesTimeline,
-        ResponseType.UserRepostsTimeline,
-        ResponseType.UserVideoTimeline,
-        ResponseType.UserPhotoTimeline,
-        ResponseType.LikesQuery,
-        ResponseType.BookmarkTimeline,
-        ResponseType.TweetNotificationsQuery,
-        ResponseType.ListTimeline,
-        ResponseType.NotificationsDeviceFollow
-      )
-      .required(),
+    type: Joi.string().min(1).required(),
     body: Joi.string().required(),
   }).required(),
 })

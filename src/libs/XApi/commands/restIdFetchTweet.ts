@@ -65,18 +65,20 @@ const fieldTogglesParams = {
   withDisallowedReplyControls: false,
 }
 
+export const STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID = '2Acdg-VztGlHX7MjX67Ysw'
+
 export class RestIdFetchTweetCommand extends FetchTweetCommand {
   readonly authType: AuthType = AuthType.Auth
 
   constructor(config: FetchTweetCommandInput) {
     super(config, {
-      id: '2Acdg-VztGlHX7MjX67Ysw',
+      id: config.contract?.queryId ?? STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID,
       name: 'TweetResultByRestId',
       method: HttpMethod.Get,
       params: {
         variable: makeVariableParams(config.tweetId),
-        feature: featureParams,
-        fieldToggles: fieldTogglesParams,
+        feature: config.contract?.features ?? featureParams,
+        fieldToggles: config.contract?.fieldToggles ?? fieldTogglesParams,
       },
     })
   }

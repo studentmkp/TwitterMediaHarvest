@@ -84,3 +84,16 @@ type XTransactionIdItem = {
 type XTransactionIdCollection = {
   xTransactionIdCollection: { [endpoint: string]: XTransactionIdItem[] }
 }
+
+type GraphQLContractItem = {
+  operationName: string
+  queryId: string
+  features?: Record<string, boolean>
+  fieldToggles?: Record<string, boolean>
+  capturedAt: number
+  invalidatedQueryId?: string
+}
+
+type GraphQLContractCollection = {
+  graphqlContractCollection: { [operationName: string]: GraphQLContractItem }
+}

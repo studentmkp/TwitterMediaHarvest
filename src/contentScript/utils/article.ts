@@ -176,9 +176,9 @@ const LEGACY_CARD_QUERY = '[data-testid="card.wrapper"]:not([role="link"] *)'
 const isCardArticle = (article: HTMLElement): boolean =>
   elementExists(isX() ? X_CARD_QUERY : LEGACY_CARD_QUERY, article)
 
-const isVideoInQuotedContent = (ele: HTMLElement) =>
+export const isVideoInQuotedContent = (ele: HTMLElement) =>
   Boolean(ele?.closest('[role="link"]')?.querySelector('time'))
-const isPhotoInQuotedContent = (ele: HTMLElement) =>
+export const isPhotoInQuotedContent = (ele: HTMLElement) =>
   Boolean(
     ele?.closest('[id^="id"]:not([aria-labelledby])')?.querySelector('time')
   )

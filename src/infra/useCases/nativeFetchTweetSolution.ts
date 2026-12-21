@@ -7,6 +7,7 @@ import { SolutionQuota } from '#domain/entities/solutionQuota'
 import TweetSolutionQuotaChanged from '#domain/events/TweetSolutionQuotaChanged'
 import TweetSolutionQuotaInsufficient from '#domain/events/TweetSolutionQuotaInsufficient'
 import type { Factory } from '#domain/factories/base'
+import type { IGraphQLContractRepository } from '#domain/repositories/graphqlContract'
 import type { ISolutionQuotaRepository } from '#domain/repositories/solutionQuota'
 import type { ITwitterTokenRepository } from '#domain/repositories/twitterToken'
 import type {
@@ -25,10 +26,12 @@ import {
 } from '#domain/useCases/fetchTweetSolution'
 import { Tweet } from '#domain/valueObjects/tweet'
 import FetchTweetSolutionId from '#enums/FetchTweetSolution'
+import { GraphQLOperation } from '#enums/graphqlOperation'
 import type {
   FetchTweetCommand,
   FetchTweetCommandInput,
   FetchTweetCommandOutput,
+  GraphQLQueryContractOverride,
   ApiClient as XApiClient,
 } from '#libs/XApi'
 import {
@@ -37,6 +40,8 @@ import {
   LatestFetchTweetCommand,
   ParseTweetError,
   RestIdFetchTweetCommand,
+  STATIC_TWEET_DETAIL_QUERY_ID,
+  STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID,
 } from '#libs/XApi'
 import { FetchTweetError } from '#libs/XApi'
 import type { CommandCache } from '#libs/XApi/commands/types'
@@ -46,6 +51,7 @@ export interface InfraProvider {
   solutionQuotaRepo: ISolutionQuotaRepository
   xTokenRepo: ITwitterTokenRepository
   xApiClient: XApiClient
+  graphqlContractRepo?: IGraphQLContractRepository
 }
 
 interface FetchCommandConstructor {
@@ -200,6 +206,7 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
       csrfToken: string
       statIdentity: StatisticIdentity
       bypassCache?: boolean
+      contract?: GraphQLQueryContractOverride
       transactionIdProvider?: TransactionIdProvider
     }) => {
       const command = new CommandConstructor({
@@ -207,6 +214,7 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
         csrfToken: config.csrfToken,
         cacheProvider: () => this.getCacheStorage(),
         bypassCache: config.bypassCache,
+        contract: config.contract,
         transactionIdProvider: async (path, method) => {
           if (config.transactionIdProvider) {
             const txIdResult = await config.transactionIdProvider(path, method)
@@ -229,6 +237,61 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
     }
   }
 
+  private execCommandWithContract(
+    CommandConstructor: FetchCommandConstructor,
+    operationName: GraphQLOperation
+  ) {
+    return async (config: {
+      tweetId: string
+      csrfToken: string
+      statIdentity: StatisticIdentity
+      bypassCache?: boolean
+      transactionIdProvider?: TransactionIdProvider
+    }) => {
+      const contract = await this.infra.graphqlContractRepo?.get(operationName)
+      const contractOverride: GraphQLQueryContractOverride | undefined =
+        contract
+          ? {
+              queryId: contract.queryId,
+              ...(contract.features ? { features: contract.features } : {}),
+              ...(contract.fieldToggles
+                ? { fieldToggles: contract.fieldToggles }
+                : {}),
+            }
+          : undefined
+
+      const result = await this.execCommand(CommandConstructor)({
+        ...config,
+        contract: contractOverride,
+      })
+
+      if (!contract || isSuccessfulTweetResult(result)) return result
+
+      const commandError = result.error ?? result.value?.tweetResult.error
+      if (isContractInvalidationError(commandError)) {
+        await this.infra.graphqlContractRepo?.invalidate(
+          operationName,
+          contract.queryId
+        )
+
+        const staticQueryId = STATIC_QUERY_ID_BY_OPERATION[operationName]
+        const isIdenticalToStaticDefault =
+          contract.queryId === staticQueryId &&
+          contract.features === undefined &&
+          contract.fieldToggles === undefined
+
+        if (!isIdenticalToStaticDefault) {
+          return this.execCommand(CommandConstructor)({
+            ...config,
+            contract: undefined,
+          })
+        }
+      }
+
+      return result
+    }
+  }
+
   async process(
     command: FetchTweetSolutionWithTransactinIdCommand
   ): Promise<Result<Tweet, FetchTweetSolutionError>> {
@@ -237,10 +300,11 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
 
     const guestCsrfToken = guestToken?.value ?? csrfToken?.value
     if (guestCsrfToken) {
-      const guestResult = await this.execCommand(
+      const guestResult = await this.execCommandWithContract(
         guestCsrfToken.match(guestTokenPattern)
           ? GuestFetchTweetCommand
-          : RestIdFetchTweetCommand
+          : RestIdFetchTweetCommand,
+        GraphQLOperation.TweetResultByRestId
       )({
         statIdentity: 'guest',
         tweetId: command.tweetId,
@@ -280,7 +344,10 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
     }
 
     if (csrfToken) {
-      const generalResult = await this.execCommand(LatestFetchTweetCommand)({
+      const generalResult = await this.execCommandWithContract(
+        LatestFetchTweetCommand,
+        GraphQLOperation.TweetDetail
+      )({
         statIdentity: 'general',
         tweetId: command.tweetId,
         csrfToken: csrfToken.value,
@@ -464,3 +531,13 @@ const hasValidQuotaValue = (
 }
 
 const guestTokenPattern = /^\d+$/
+
+const STATIC_QUERY_ID_BY_OPERATION: Record<GraphQLOperation, string> = {
+  [GraphQLOperation.TweetDetail]: STATIC_TWEET_DETAIL_QUERY_ID,
+  [GraphQLOperation.TweetResultByRestId]:
+    STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID,
+}
+
+const isContractInvalidationError = (error: unknown): boolean =>
+  error instanceof FetchTweetError &&
+  (error.statusCode === 400 || error.statusCode === 404)

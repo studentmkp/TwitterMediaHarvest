@@ -5,6 +5,7 @@
  */
 import { Tweet } from '#domain/valueObjects/tweet'
 import { toErrorResult, toSuccessResult } from '#utils/result'
+import { extractTweetByIdFromGraph } from '../parsers/graphExtractor'
 import {
   Instruction,
   isRestIdTweetBody,
@@ -26,11 +27,18 @@ import type {
 import * as O from 'fp-ts/Option'
 import { pipe } from 'fp-ts/function'
 
+export type GraphQLQueryContractOverride = {
+  queryId?: string
+  features?: Record<string, boolean>
+  fieldToggles?: Record<string, boolean>
+}
+
 export interface FetchTweetCommandInput extends LiteralObject {
   csrfToken: string
   tweetId: string
   cacheProvider: CommandCache | AsyncProvider<CommandCache>
   bypassCache?: boolean
+  contract?: GraphQLQueryContractOverride
   transactionIdProvider?: (
     path: string,
     method: string
@@ -79,8 +87,11 @@ export abstract class FetchTweetCommand
           Instruction.isTimelineAddEntries
         )
 
-      if (!addEntriesInstruction)
+      if (!addEntriesInstruction) {
+        const graphTweet = extractTweetByIdFromGraph(body, this.config.tweetId)
+        if (graphTweet) return toSuccessResult(graphTweet)
         return toErrorResult(new ParseTweetError('Invalid instructions'))
+      }
 
       // TODO: Maybe we should let the retriever has an early return mechanism
       // when it finds target tweet.
@@ -88,15 +99,21 @@ export abstract class FetchTweetCommand
         addEntriesInstruction
       ).filter(tweet => tweet.rest_id === this.config.tweetId)
 
-      if (!targetTweet)
+      if (!targetTweet) {
+        const graphTweet = extractTweetByIdFromGraph(body, this.config.tweetId)
+        if (graphTweet) return toSuccessResult(graphTweet)
         return toErrorResult(
           new ParseTweetError(
             `Cannot find target tweet. (tweetId: ${this.config.tweetId})`
           )
         )
+      }
 
       return toSuccessResult(parseTweet(targetTweet))
     }
+
+    const graphTweet = extractTweetByIdFromGraph(body, this.config.tweetId)
+    if (graphTweet) return toSuccessResult(graphTweet)
 
     return toErrorResult(new ParseTweetError('Invalid body'))
   }

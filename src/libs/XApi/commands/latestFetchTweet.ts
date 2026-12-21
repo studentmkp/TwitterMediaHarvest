@@ -59,11 +59,13 @@ const fieldTogglesParams = {
   withDisallowedReplyControls: false,
 }
 
+export const STATIC_TWEET_DETAIL_QUERY_ID = 'oCon7R-cgWRFy6EfZjaKfg'
+
 export class LatestFetchTweetCommand extends FetchTweetCommand {
   readonly authType = AuthType.Auth
   constructor(config: FetchTweetCommandInput) {
     super(config, {
-      id: 'oCon7R-cgWRFy6EfZjaKfg',
+      id: config.contract?.queryId ?? STATIC_TWEET_DETAIL_QUERY_ID,
       name: 'TweetDetail',
       method: HttpMethod.Get,
       params: {
@@ -77,8 +79,8 @@ export class LatestFetchTweetCommand extends FetchTweetCommand {
           withBirdwatchNotes: true,
           withVoice: true,
         },
-        feature: featureParams,
-        fieldToggles: fieldTogglesParams,
+        feature: config.contract?.features ?? featureParams,
+        fieldToggles: config.contract?.fieldToggles ?? fieldTogglesParams,
       },
     })
   }

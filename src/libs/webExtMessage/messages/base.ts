@@ -8,6 +8,7 @@ export const enum WebExtAction {
   DownloadMedia = 'download-media',
   CheckDownloadHistory = 'check-download-history',
   CaptureResponse = 'capture-response',
+  CaptureGraphQLContract = 'capture-graphql-contract',
   RequestTransactionId = 'request-tx-id',
   CaptureThreadsResponse = 'capture-threads-response',
   DownloadThreadsMedia = 'download-threads-media',

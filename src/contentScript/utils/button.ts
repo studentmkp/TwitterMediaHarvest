@@ -13,7 +13,11 @@ import {
   sendMessage,
 } from '#libs/webExtMessage'
 import { isSuccessResult } from '#utils/result'
-import { getTweetInfoFromArticleChildElement } from './article'
+import {
+  getClosedTargetArticle,
+  getTweetInfoFromArticleChildElement,
+} from './article'
+import { extractDomFallbackFromArticle } from './domFallback'
 import { $$ } from 'select-dom'
 
 type ButtonElement = HTMLElement
@@ -98,7 +102,14 @@ const buttonClickHandler = (e: MouseEvent) => {
     console.error(error)
     return setButtonStatus(ButtonStatus.Error)(button)
   }
-  const message = new DownloadTweetMediaMessage(value.mapBy(props => props))
+  const article = getClosedTargetArticle(button)
+  const domFallback = article
+    ? extractDomFallbackFromArticle(article)
+    : undefined
+  const message = new DownloadTweetMediaMessage({
+    ...value.mapBy(props => props),
+    ...(domFallback ? { domFallback } : {}),
+  })
   sendMessage(message)
     .then(resp => {
       if (resp.status === 'error') {

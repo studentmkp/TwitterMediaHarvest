@@ -387,5 +387,126 @@ describe('DownloadTweetMedia', () => {
       expect(startOrResumeJob).toHaveBeenCalledTimes(1)
       expect(mockhistorySave).not.toHaveBeenCalled()
     })
+
+    describe('DOM graceful degradation fallback', () => {
+      const validDomFallback = {
+        images: [
+          {
+            url: 'https://pbs.twimg.com/media/GpSxzlHbYAUBbsv.png',
+            altText: 'Art',
+          },
+        ],
+        displayName: 'Test User',
+        content: 'Hello #fallback',
+        createdAt: 1745490300000,
+        hasVideo: false,
+      }
+
+      it.each([
+        {
+          name: '429 InsufficientQuota',
+          apiError: new InsufficientQuota('Rate limit exceeded'),
+        },
+        {
+          name: '404 TweetIsNotFound',
+          apiError: new TweetIsNotFound('Tweet not found'),
+        },
+        {
+          name: '401 NoValidSolutionToken',
+          apiError: new NoValidSolutionToken('Unauthorized'),
+        },
+        {
+          name: 'TweetProcessingError',
+          apiError: new TweetProcessingError('Parse error'),
+        },
+      ])(
+        'downloads orig image via DOM fallback when API fails with $name without polluting cache or firing error events',
+        async ({ apiError }) => {
+          jest
+            .spyOn(mockNativeFetchTweetSolution, 'process')
+            .mockResolvedValueOnce(toErrorResult(apiError))
+          const mockDownloadProcess = jest
+            .spyOn(mockDownloadMediaFile, 'process')
+            .mockResolvedValue()
+          const mockPublish = jest.spyOn(mockEventPublisher, 'publish')
+          const mockCacheSave = jest.spyOn(mockTweetResponseCache, 'save')
+          const mockCacheSaveAll = jest.spyOn(mockTweetResponseCache, 'saveAll')
+          const mockHistorySave = jest
+            .spyOn(mockDownloadHistoryRepo, 'save')
+            .mockResolvedValueOnce()
+
+          const result = await downloadTweetMedia.process({
+            tweetInfo: mockTweetInfo,
+            domFallback: validDomFallback,
+            xTransactionIdProvider: mockXTransactionIdProvider,
+          })
+
+          expect(result.isOk).toBeTrue()
+          expect(mockDownloadProcess).toHaveBeenCalledTimes(1)
+          const target = mockDownloadProcess.mock.calls[0][0].target
+          expect(target.mapBy(p => p.url)).toBe(
+            'https://pbs.twimg.com/media/GpSxzlHbYAUBbsv?format=png&name=orig'
+          )
+          expect(mockPublish).not.toHaveBeenCalled()
+          expect(mockCacheSave).not.toHaveBeenCalled()
+          expect(mockCacheSaveAll).not.toHaveBeenCalled()
+          expect(mockHistorySave).toHaveBeenCalledTimes(1)
+        }
+      )
+
+      it.each([
+        {
+          name: 'domFallback is absent',
+          domFallback: undefined,
+        },
+        {
+          name: 'domFallback indicates hasVideo',
+          domFallback: { ...validDomFallback, hasVideo: true },
+        },
+        {
+          name: 'domFallback has empty images',
+          domFallback: { ...validDomFallback, images: [] },
+        },
+      ])(
+        'still fails and publishes TweetApiFailed when $name',
+        async ({ domFallback }) => {
+          const mockPublish = jest.spyOn(mockEventPublisher, 'publish')
+          jest
+            .spyOn(mockNativeFetchTweetSolution, 'process')
+            .mockResolvedValueOnce(
+              toErrorResult(new InsufficientQuota('Rate limit exceeded'))
+            )
+
+          const result = await downloadTweetMedia.process({
+            tweetInfo: mockTweetInfo,
+            domFallback,
+            xTransactionIdProvider: mockXTransactionIdProvider,
+          })
+
+          expect(result.isOk).toBeFalse()
+          expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetApiFailed))
+        }
+      )
+
+      it('does not trigger DOM fallback when API succeeds', async () => {
+        jest
+          .spyOn(mockNativeFetchTweetSolution, 'process')
+          .mockResolvedValueOnce(toSuccessResult(mockTweet))
+        const mockDownloadProcess = jest
+          .spyOn(mockDownloadMediaFile, 'process')
+          .mockResolvedValue()
+        jest.spyOn(mockDownloadHistoryRepo, 'save').mockResolvedValueOnce()
+
+        const result = await downloadTweetMedia.process({
+          tweetInfo: mockTweetInfo,
+          domFallback: validDomFallback,
+          xTransactionIdProvider: mockXTransactionIdProvider,
+        })
+
+        expect(result.isOk).toBeTrue()
+        // mockTweet has 0 images, proving the API tweet was used rather than domFallback's 1 image
+        expect(mockDownloadProcess).not.toHaveBeenCalled()
+      })
+    })
   })
 })

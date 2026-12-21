@@ -6,11 +6,12 @@
 import type { Factory } from '#domain/factories/base'
 import { FeatureSettingsRepository } from '#infra/repositories/featureSettings'
 import { LocalExtensionStorageProxy } from '#infra/storageProxy'
-import { sendMessage } from '#libs/webExtMessage'
 import {
+  CaptureGraphQLContractMessage,
   CaptureResponseMessage,
   ResponseType,
-} from '#libs/webExtMessage/messages/captureResponse'
+  sendMessage,
+} from '#libs/webExtMessage'
 import { RequestTransactionIdMessage } from '#libs/webExtMessage/messages/requestTransactionId'
 import type { FeatureSettings } from '#schema'
 import { isErrorResult } from '#utils/result'
@@ -102,55 +103,41 @@ featureSettingsRepo.get().then(feature => {
   return feature
 })
 
-const responseTypeByEndpoint = new Map<string, ResponseType>([
-  ['TweetDetail', ResponseType.TweetDetail],
-  ['TweetResultByRestId', ResponseType.TweetResultByRestId],
-  ['UserTweets', ResponseType.UserTweets],
-  ['UserMedia', ResponseType.UserMedia],
-  ['HomeTimeline', ResponseType.HomeTimeline],
-  ['HomeLatestTimeline', ResponseType.HomeLatestTimeline],
-  ['UserArticlesTweets', ResponseType.UserArticlesTweets],
-  ['UserTweetsAndReplies', ResponseType.UserTweetsAndReplies],
-  ['UserHighlightsTweets', ResponseType.UserHighlightsTweets],
-  ['Bookmarks', ResponseType.Bookmarks],
-  ['Likes', ResponseType.Likes],
-  ['CommunitiesExploreTimeline', ResponseType.CommunitiesExploreTimeline],
-  ['ListLatestTweetsTimeline', ResponseType.ListLatestTweetsTimeline],
-  ['SearchTimeline', ResponseType.SearchTimeline],
-  ['UserOriginalsTimeline', ResponseType.UserOriginalsTimeline],
-  ['SearchByRawQuery', ResponseType.SearchByRawQuery],
-  ['UserRepliesTimeline', ResponseType.UserRepliesTimeline],
-  ['UserRepostsTimeline', ResponseType.UserRepostsTimeline],
-  ['UserVideoTimeline', ResponseType.UserVideoTimeline],
-  ['UserPhotoTimeline', ResponseType.UserPhotoTimeline],
-  ['likesQuery', ResponseType.LikesQuery],
-  ['BookmarkTimeline', ResponseType.BookmarkTimeline],
-  ['tweetNotificationsQuery', ResponseType.TweetNotificationsQuery],
-  ['ListTimeline', ResponseType.ListTimeline],
-  ['device_follow.json', ResponseType.NotificationsDeviceFollow],
-])
-
 // path is URL.pathname, so the endpoint is always its last segment
-const detectResponseTypeByEndpoint = (path: string): ResponseType =>
-  responseTypeByEndpoint.get(path.slice(path.lastIndexOf('/') + 1)) ??
-  ResponseType.Unknown
+const detectResponseTypeByEndpoint = (path: string): string => {
+  const segment = path.slice(path.lastIndexOf('/') + 1)
+  return segment.length > 0 ? segment : ResponseType.GraphQL
+}
 
 /* eslint-disable no-console */
 document.addEventListener('mh:media-response', async e => {
   const { path, body } = e.detail
   const type = detectResponseTypeByEndpoint(path)
 
-  if (__DEV__) {
-    if (type === ResponseType.Unknown)
-      console.warn(`[MH:ContentScript] Unknown response type for ${path}`)
-    else console.debug(`[MH:ContentScript] Received ${type} response ${path}`)
-  }
+  if (__DEV__)
+    console.debug(`[MH:ContentScript] Received ${type} response ${path}`)
 
   const response = await sendMessage(new CaptureResponseMessage({ type, body }))
 
   if (__DEV__ && response.status === 'error')
     console.warn(
       `[MH:ContentScript] Failed to send ${type} response: ${response.reason}`
+    )
+})
+
+document.addEventListener('mh:graphql-contract', async e => {
+  const detail = e.detail
+
+  if (__DEV__)
+    console.debug(
+      `[MH:ContentScript] Received GraphQL contract ${detail.operationName} (${detail.queryId})`
+    )
+
+  const response = await sendMessage(new CaptureGraphQLContractMessage(detail))
+
+  if (__DEV__ && response.status === 'error')
+    console.warn(
+      `[MH:ContentScript] Failed to send GraphQL contract ${detail.operationName}: ${response.reason}`
     )
 })
 /* eslint-enable no-console */
