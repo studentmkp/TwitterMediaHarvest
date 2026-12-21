@@ -25,3 +25,46 @@ Then(
 Then('the React root element should be present', async ({ popupPage }) => {
   await popupPage.waitForSelector('#root')
 })
+
+When(
+  'the service worker probes X media endpoints',
+  async ({ context, extensionId: _, cspViolations }) => {
+    const sw =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker'))
+
+    const violations = await sw.evaluate(async () => {
+      const recorded: { blockedURI: string; violatedDirective: string }[] = []
+      const onViolation = (event: SecurityPolicyViolationEvent) => {
+        recorded.push({
+          blockedURI: event.blockedURI,
+          violatedDirective: event.violatedDirective,
+        })
+      }
+      self.addEventListener('securitypolicyviolation', onViolation)
+
+      try {
+        for (const url of [
+          'https://video.twimg.com/ext_tw_video/probe.mp4',
+          'https://pbs.twimg.com/media/probe.jpg',
+        ]) {
+          await fetch(url).catch(() => {})
+        }
+        await new Promise(resolve => setTimeout(resolve, 100))
+      } finally {
+        self.removeEventListener('securitypolicyviolation', onViolation)
+      }
+
+      return recorded
+    })
+
+    cspViolations.push(...violations)
+  }
+)
+
+Then(
+  'no CSP connect-src violations should be reported',
+  async ({ cspViolations }) => {
+    expect(cspViolations).toEqual([])
+  }
+)

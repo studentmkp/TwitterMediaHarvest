@@ -9,3 +9,8 @@ Feature: Extension loads in Chrome
     When I open the extension popup
     Then there should be no JavaScript errors on the page
     And the React root element should be present
+
+  Scenario: Service worker CSP allows fetching X media domains
+    Given the Chrome extension is loaded
+    When the service worker probes X media endpoints
+    Then no CSP connect-src violations should be reported

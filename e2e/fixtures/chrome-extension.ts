@@ -6,11 +6,17 @@ import { test as base, createBdd } from 'playwright-bdd'
 const EXTENSION_PATH = path.resolve('build/chrome')
 const MANIFEST_PATH = path.join(EXTENSION_PATH, 'manifest.json')
 
+export type CspViolation = {
+  blockedURI: string
+  violatedDirective: string
+}
+
 export const test = base.extend<{
   context: BrowserContext
   extensionId: string
   popupPage: Page
   pageErrors: Error[]
+  cspViolations: CspViolation[]
 }>({
   // eslint-disable-next-line no-empty-pattern
   context: async ({}, provide) => {
@@ -47,6 +53,11 @@ export const test = base.extend<{
 
   // eslint-disable-next-line no-empty-pattern
   pageErrors: async ({}, provide) => {
+    await provide([])
+  },
+
+  // eslint-disable-next-line no-empty-pattern
+  cspViolations: async ({}, provide) => {
     await provide([])
   },
 
