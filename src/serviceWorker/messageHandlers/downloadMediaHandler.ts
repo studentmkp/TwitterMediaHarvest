@@ -54,7 +54,11 @@ const downloadMessageHandler = (
     if (error) return ctx.response(makeErrorResponse(error.message))
 
     const { isOk, deliveryStatus } = await downloadTweetMedia.process({
-      tweetInfo: new TweetInfo(message.payload),
+      tweetInfo: new TweetInfo({
+        tweetId: message.payload.tweetId,
+        screenName: message.payload.screenName,
+      }),
+      domFallback: message.payload.domFallback,
       xTransactionIdProvider:
         isSenderTab(ctx.sender) && isTabTransactionIdProvider(ctx.sender.tab)
           ? tabTransactionIdProvider(ctx.sender.tab.id)

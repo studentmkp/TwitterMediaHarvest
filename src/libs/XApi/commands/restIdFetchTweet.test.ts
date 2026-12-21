@@ -3,7 +3,10 @@
  */
 import { MockCommandCache } from '../mock/commandCache'
 import { FetchTweetError, ParseTweetError } from './abstractFetchTweet'
-import { RestIdFetchTweetCommand } from './restIdFetchTweet'
+import {
+  RestIdFetchTweetCommand,
+  STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID,
+} from './restIdFetchTweet'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -193,5 +196,106 @@ describe('unit test for latest fetch tweet command', () => {
     )
     expect(result.tweetResult.error instanceof FetchTweetError).toBeTrue()
     expect(result.tweetResult.value).toBeUndefined()
+  })
+
+  it.each([
+    {
+      name: 'full dynamic contract override',
+      contract: {
+        queryId: 'dynamic-rest-id',
+        features: { feat_x: true },
+        fieldToggles: { toggle_x: false },
+      },
+      expectedQueryId: 'dynamic-rest-id',
+      expectedFeatures: { feat_x: true },
+      expectedFieldToggles: { toggle_x: false },
+    },
+    {
+      name: 'queryId-only override retains static features and fieldToggles',
+      contract: {
+        queryId: 'webpack-rest-id',
+      },
+      expectedQueryId: 'webpack-rest-id',
+      expectedFeatures: undefined,
+      expectedFieldToggles: undefined,
+    },
+    {
+      name: 'no contract uses static queryId',
+      contract: undefined,
+      expectedQueryId: STATIC_TWEET_RESULT_BY_REST_ID_QUERY_ID,
+      expectedFeatures: undefined,
+      expectedFieldToggles: undefined,
+    },
+  ])(
+    'builds request URL with dynamic contract: $name',
+    async ({
+      contract,
+      expectedQueryId,
+      expectedFeatures,
+      expectedFieldToggles,
+    }) => {
+      const command = new RestIdFetchTweetCommand({
+        tweetId: '1587894226695884800',
+        csrfToken: 'token',
+        cacheProvider: mockCache,
+        contract,
+      })
+
+      const request = await command.prepareRequest({
+        hostname: 'x.com',
+        protocol: 'https',
+      })
+      const url = new URL(request.url)
+
+      expect(url.pathname).toBe(
+        `/i/api/graphql/${expectedQueryId}/TweetResultByRestId`
+      )
+      if (expectedFeatures) {
+        expect(JSON.parse(url.searchParams.get('features') ?? '{}')).toEqual(
+          expectedFeatures
+        )
+      } else {
+        expect(
+          Object.keys(JSON.parse(url.searchParams.get('features') ?? '{}'))
+            .length
+        ).toBeGreaterThan(0)
+      }
+      if (expectedFieldToggles) {
+        expect(
+          JSON.parse(url.searchParams.get('fieldToggles') ?? '{}')
+        ).toEqual(expectedFieldToggles)
+      } else {
+        expect(
+          Object.keys(JSON.parse(url.searchParams.get('fieldToggles') ?? '{}'))
+            .length
+        ).toBeGreaterThan(0)
+      }
+    }
+  )
+
+  it('parses v2 TweetResultByRestId response via graph extractor fallback', async () => {
+    const v2Body = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          '../parsers/v2/test-data/TweetResultByRestId.json'
+        ),
+        'utf-8'
+      )
+    )
+    const targetId = v2Body.data.tweet_result_by_rest_id.result.rest_id
+
+    const command = new RestIdFetchTweetCommand({
+      tweetId: targetId,
+      csrfToken: 'token',
+      cacheProvider: mockCache,
+    })
+
+    const result = await command.resolveResponse(
+      new Response(JSON.stringify(v2Body), { status: 200 })
+    )
+
+    expect(result.tweetResult.error).toBeUndefined()
+    expect(result.tweetResult.value?.id).toBe(targetId)
   })
 })

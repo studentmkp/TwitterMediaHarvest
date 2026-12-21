@@ -12,6 +12,7 @@ import { BrowserDownloadRepository } from '#infra/repositories/browserDownload'
 import { DownloadSettingsRepository } from '#infra/repositories/downloadSettings'
 import { FeatureSettingsRepository } from '#infra/repositories/featureSettings'
 import { V4FilenameSettingsRepository } from '#infra/repositories/filenameSettings'
+import { LocalGraphQLContractRepository } from '#infra/repositories/graphqlContract'
 import { SolutionQuotaRepository } from '#infra/repositories/solutionQuota'
 import { WebExtUsageStatisticsRepository } from '#infra/repositories/usageStatistics'
 import { WarningSettingsRepo } from '#infra/repositories/warningSettings'
@@ -48,3 +49,6 @@ export const portableDownloadRepo = new IDBPortableDownloadHistoryRepository(
 )
 export const warningSettingsRepo = new WarningSettingsRepo(localWebExtStorage)
 export const solutionQuotaRepo = new SolutionQuotaRepository(localWebExtStorage)
+export const graphqlContractRepo = new LocalGraphQLContractRepository(
+  localWebExtStorage
+)

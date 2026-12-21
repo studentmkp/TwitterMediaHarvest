@@ -12,6 +12,7 @@ import {
   toSuccessResult,
 } from '#utils/result'
 import { extractHashtags } from '../hashtag'
+import { createdAtFromTweetId } from '../snowflake'
 import { parseMedias } from '../tweetMedia'
 import {
   isTimelineAddEntries,
@@ -46,20 +47,13 @@ export const parseTweet = (tweet: XApi.V2.Tweet): Tweet => {
   })
 }
 
-/** Tweet ids are Snowflakes: the top 41 bits are ms since X's epoch. */
-const X_EPOCH_MS = 1288834974657n
-
-// Floored to the second, like `created_at_ms` from other endpoints.
-const createdAtFromId = (id: string): Date =>
-  new Date(Math.floor(Number((BigInt(id) >> 22n) + X_EPOCH_MS) / 1000) * 1000)
-
 export const parseMediaGridTweet = (tweet: XApi.V2.MediaGridTweet): Tweet => {
   const media = parseMedias(tweet.media_entities2)
   const user = tweet.core.user_results.result
 
   return new Tweet({
     id: tweet.rest_id,
-    createdAt: createdAtFromId(tweet.rest_id),
+    createdAt: createdAtFromTweetId(tweet.rest_id),
     content: tweet.details.full_text,
     images: media.images,
     videos: media.videos,

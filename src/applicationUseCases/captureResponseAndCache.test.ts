@@ -18,11 +18,9 @@ const readTestData = (responseName: ResponseType) =>
 describe('CaptureResponseAndCache', () => {
   const mockCache = new MockTweetResponseCache()
   let useCase: CaptureResponseAndCache
-  let mockSave: jest.SpyInstance
   let mockSaveAll: jest.SpyInstance
 
   beforeAll(() => {
-    mockSave = jest.spyOn(mockCache, 'save')
     mockSaveAll = jest.spyOn(mockCache, 'saveAll')
   })
 
@@ -431,10 +429,10 @@ describe('CaptureResponseAndCache', () => {
       body: JSON.stringify(validResponse),
     })
 
-    expect(mockSave).toHaveBeenCalled()
+    expect(mockSaveAll).toHaveBeenCalledTimes(1)
   })
 
-  it('should handle user tweets response', async () => {
+  it('should skip cache write for empty user tweets response', async () => {
     const validResponse = {
       data: {
         user: {
@@ -450,12 +448,13 @@ describe('CaptureResponseAndCache', () => {
       },
     }
 
-    await useCase.process({
+    const error = await useCase.process({
       type: ResponseType.UserTweets,
       body: JSON.stringify(validResponse),
     })
 
-    expect(mockSaveAll).toHaveBeenCalled()
+    expect(error).toBeUndefined()
+    expect(mockSaveAll).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -464,7 +463,7 @@ describe('CaptureResponseAndCache', () => {
     ResponseType.UserTweets,
     ResponseType.UserTweetsAndReplies,
     ResponseType.UserMedia,
-  ])('should handle %s response', async type => {
+  ])('should handle empty %s response without error', async type => {
     const validResponse = {
       data: {
         user: {
@@ -480,17 +479,20 @@ describe('CaptureResponseAndCache', () => {
       },
     }
 
-    await useCase.process({
+    const error = await useCase.process({
       type,
       body: JSON.stringify(validResponse),
     })
 
-    expect(mockSaveAll).toHaveBeenCalled()
+    expect(error).toBeUndefined()
+    expect(mockSaveAll).not.toHaveBeenCalled()
   })
 
   it.each([
-    { type: ResponseType.UserOriginalsTimeline, mediaTweetCount: 6 },
-    { type: ResponseType.SearchByRawQuery, mediaTweetCount: 19 },
+    // Schema-agnostic traversal also captures quoted_tweet_results media tweets:
+    // UserOriginalsTimeline (+5), SearchByRawQuery (+2), ListTimeline (+1), HomeTimeline (+2)
+    { type: ResponseType.UserOriginalsTimeline, mediaTweetCount: 11 },
+    { type: ResponseType.SearchByRawQuery, mediaTweetCount: 21 },
     { type: ResponseType.UserRepliesTimeline, mediaTweetCount: 5 },
     { type: ResponseType.UserRepostsTimeline, mediaTweetCount: 33 },
     { type: ResponseType.UserVideoTimeline, mediaTweetCount: 19 },
@@ -498,8 +500,8 @@ describe('CaptureResponseAndCache', () => {
     { type: ResponseType.LikesQuery, mediaTweetCount: 20 },
     { type: ResponseType.BookmarkTimeline, mediaTweetCount: 15 },
     { type: ResponseType.TweetNotificationsQuery, mediaTweetCount: 17 },
-    { type: ResponseType.ListTimeline, mediaTweetCount: 7 },
-    { type: ResponseType.HomeTimeline, mediaTweetCount: 34 },
+    { type: ResponseType.ListTimeline, mediaTweetCount: 8 },
+    { type: ResponseType.HomeTimeline, mediaTweetCount: 36 },
     { type: ResponseType.TweetResultByRestId, mediaTweetCount: 1 },
     { type: ResponseType.TweetDetail, mediaTweetCount: 1 },
   ])(
@@ -710,4 +712,91 @@ describe('CaptureResponseAndCache', () => {
 
     expect(mockSaveAll).not.toHaveBeenCalled()
   })
+
+  it.each([
+    {
+      name: 'unknown endpoint name with unknown wrapper',
+      type: 'FutureTimelineV3',
+      body: {
+        data: {
+          new_feed: {
+            edges: [
+              {
+                node: {
+                  __typename: 'Tweet',
+                  rest_id: '888001',
+                  core: {
+                    user_results: {
+                      result: {
+                        __typename: 'User',
+                        rest_id: '10',
+                        core: { name: 'Alice', screen_name: 'alice' },
+                        privacy: { protected: false },
+                      },
+                    },
+                  },
+                  details: { created_at_ms: 1700000000000, full_text: 'hi' },
+                  media_entities2: [
+                    {
+                      type: 'photo',
+                      media_url_https: 'https://pbs.twimg.com/media/hi.jpg',
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+      expectedCount: 1,
+    },
+    {
+      name: 'X Article with cover_media and inline media_entities',
+      type: ResponseType.GraphQL,
+      body: {
+        data: {
+          tweet: {
+            __typename: 'Tweet',
+            rest_id: '888002',
+            core: {
+              user_results: {
+                result: {
+                  __typename: 'User',
+                  rest_id: '11',
+                  core: { name: 'Bob', screen_name: 'bob' },
+                  privacy: { protected: false },
+                },
+              },
+            },
+            details: { created_at_ms: 1700000000000, full_text: 'article' },
+            article: {
+              article_results: {
+                result: {
+                  cover_media: {
+                    media_info: {
+                      original_img_url: 'https://pbs.twimg.com/media/art.jpg',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      expectedCount: 1,
+    },
+  ])(
+    'should cache media tweets from $name',
+    async ({ type, body, expectedCount }) => {
+      mockSaveAll.mockResolvedValue(undefined)
+      const error = await useCase.process({
+        type,
+        body: JSON.stringify(body),
+      })
+
+      expect(error).toBeUndefined()
+      expect(mockSaveAll).toHaveBeenCalledTimes(1)
+      expect(mockSaveAll.mock.calls[0]).toHaveLength(expectedCount)
+    }
+  )
 })

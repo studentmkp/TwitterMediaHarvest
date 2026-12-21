@@ -1,9 +1,13 @@
 import { CaptureResponseMessage, ResponseType } from './captureResponse'
 
 describe('unit test for capture response web ext message', () => {
-  it('can validate valid message', () => {
+  it.each([
+    { name: 'known response type', type: ResponseType.TweetDetail },
+    { name: 'generic GraphQL type', type: ResponseType.GraphQL },
+    { name: 'unknown future endpoint name', type: 'FutureAwesomeTimeline' },
+  ])('can validate valid message ($name)', ({ type }) => {
     const message = new CaptureResponseMessage({
-      type: ResponseType.TweetDetail,
+      type,
       body: 'test body',
     })
     const { value, error } = CaptureResponseMessage.validate(message.toObject())
@@ -12,8 +16,14 @@ describe('unit test for capture response web ext message', () => {
     expect(error).toBeUndefined()
   })
 
-  it('can validate invalid message', () => {
-    const { value, error } = CaptureResponseMessage.validate('123')
+  it.each([
+    { name: 'primitive value', raw: '123' },
+    {
+      name: 'empty type string',
+      raw: { action: 'capture-response', payload: { type: '', body: '{}' } },
+    },
+  ])('can validate invalid message ($name)', ({ raw }) => {
+    const { value, error } = CaptureResponseMessage.validate(raw)
 
     expect(error).toBeDefined()
     expect(value).toBeUndefined()

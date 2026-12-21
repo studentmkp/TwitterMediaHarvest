@@ -28,6 +28,7 @@ import {
   downloadSettingsRepo,
   featureSettingsRepo,
   filenameSettingsRepo,
+  graphqlContractRepo,
   solutionQuotaRepo,
   xTokenRepo,
 } from './repos'
@@ -53,6 +54,7 @@ export const nativeFetchTweetSolution = new NativeFetchTweetSolution(
     xApiClient: xApiClient,
     xTokenRepo: xTokenRepo,
     solutionQuotaRepo: solutionQuotaRepo,
+    graphqlContractRepo: graphqlContractRepo,
   },
   { quotaThreshold: 10, reservedQuota: 10 }
 )

@@ -12,6 +12,10 @@ import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
 import TweetApiFailed from '#domain/events/TweetApiFailed'
 import TweetParsingFailed from '#domain/events/TweetParsingFailed'
+import {
+  type DomFallbackTweetInput,
+  domFallbackToTweet,
+} from '#domain/factories/domFallbackToTweet'
 import { tweetToDownloadHistory } from '#domain/factories/tweetToDownloadHistory'
 import { tweetToAvailableTweetMediaFiles } from '#domain/factories/tweetToTweetMediaFiles'
 import type { ICache } from '#domain/repositories/cache'
@@ -53,6 +57,7 @@ import { metrics } from '@sentry/browser'
 
 export type DownloadTweetMediaCommand = {
   tweetInfo: TweetInfo
+  domFallback?: DomFallbackTweetInput
   xTransactionIdProvider?: TransactionIdProvider
 }
 
@@ -88,6 +93,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
 
   async process({
     tweetInfo,
+    domFallback,
     xTransactionIdProvider,
   }: DownloadTweetMediaCommand): Promise<DownloadTweetMediaResult> {
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.invoked', 1)
@@ -141,13 +147,32 @@ export class DownloadTweetMedia implements AsyncUseCase<
     await this.infra.eventPublisher.publishAll(...solution.events)
     await this.reportSolutionStatistics(solution.statistics)
 
-    return isErrorResult(tweetResult)
-      ? this.failDownload(tweetResult.error, tweetInfo)
-      : this.processDownload(
+    if (isErrorResult(tweetResult)) {
+      if (canUseDomFallback(domFallback)) {
+        if (__METRICS__)
+          metrics.count('usecase.downloadTweetMedia.domFallback.used', 1)
+        if (__DEV__)
+          // eslint-disable-next-line no-console
+          console.debug(
+            `Fallback to DOM snapshot for tweet (id: ${tweetInfo.tweetId})`
+          )
+
+        const fallbackTweet = domFallbackToTweet(tweetInfo, domFallback)
+        return this.processDownload(
           tweetInfo,
-          tweetResult.value,
+          fallbackTweet,
           xTransactionIdProvider
         )
+      }
+
+      return this.failDownload(tweetResult.error, tweetInfo)
+    }
+
+    return this.processDownload(
+      tweetInfo,
+      tweetResult.value,
+      xTransactionIdProvider
+    )
   }
 
   private async getCachedTweet(
@@ -335,6 +360,11 @@ export class DownloadTweetMedia implements AsyncUseCase<
     if (__DEV__) console.debug('Solution stats\n', JSON.stringify(statistics))
   }
 }
+
+const canUseDomFallback = (
+  domFallback?: DomFallbackTweetInput
+): domFallback is DomFallbackTweetInput =>
+  Boolean(domFallback && !domFallback.hasVideo && domFallback.images.length > 0)
 
 const isFulfilled = <T>(
   result: PromiseSettledResult<T>

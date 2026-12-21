@@ -17,11 +17,13 @@ import {
   downloadSettingsRepo,
   featureSettingsRepo,
   filenameSettingsRepo,
+  graphqlContractRepo,
   mediaPipeline,
   nativeFetchTweetSolution,
   threadsPostCache,
   tweetResponseCache,
 } from '#provider'
+import captureGraphQLContractHandler from './messageHandlers/captureGraphQLContract'
 import captureResponseHandler from './messageHandlers/captureResponse'
 import captureThreadsResponseHandler from './messageHandlers/captureThreadsResponse'
 import checkDownloadHistoryHandler from './messageHandlers/checkDownloadHistory'
@@ -72,6 +74,10 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
     .route(
       WebExtAction.CaptureResponse,
       captureResponseHandler({ tweetResponseCache })
+    )
+    .route(
+      WebExtAction.CaptureGraphQLContract,
+      captureGraphQLContractHandler({ graphqlContractRepo })
     )
     .route(
       WebExtAction.CaptureThreadsResponse,
